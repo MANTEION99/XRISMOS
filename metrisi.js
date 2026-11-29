@@ -37,7 +37,31 @@
   // Η σημαία ζει μόνο όσο είναι ανοιχτή η καρτέλα (sessionStorage) και δεν περιέχει κανένα στοιχείο.
   var first = 0;
   try { if (!sessionStorage.getItem("manteio_p")) { sessionStorage.setItem("manteio_p", "1"); first = 1; } } catch (e) {}
-  send({ t: "v", p: page, s: source(), r: ret, h: first });
+  // Η εφαρμογή από την οποία ανοίχτηκε η σελίδα, όταν ο σύνδεσμος δεν λέει πηγή (ο browser του Instagram, του TikTok, του Facebook).
+  function appSource() {
+    var a = navigator.userAgent || "";
+    if (/Instagram/i.test(a)) return "instagram";
+    if (/musical_ly|Bytedance|TikTok/i.test(a)) return "tiktok";
+    if (/FBAN|FBAV|FB_IAB/i.test(a)) return "facebook";
+    return "";
+  }
+  var src0 = source();
+  if (src0 === "agnosti" || src0 === "alli" || (first && src0 === "esoteriki")) src0 = appSource() || src0;
+  // Η πηγή της επίσκεψης ακολουθεί την επισκέπτρια ως την πληρωμή, μόνο όσο είναι ανοιχτή η καρτέλα (sessionStorage),
+  // μαζί με το σημείο από το οποίο μπήκε στην ερώτηση (π.χ. oroskopos-top). Μόνο ονόματα πηγών, κανένα προσωπικό στοιχείο.
+  try {
+    if (first || !sessionStorage.getItem("manteio_o")) sessionStorage.setItem("manteio_o", src0);
+    var e0 = (new URLSearchParams(location.search).get("src") || "").replace(/[^\w.-]/g, "").slice(0, 40);
+    if (e0) sessionStorage.setItem("manteio_e", e0);
+  } catch (e) {}
+  window.manteioOrigin = function () {
+    try {
+      var o = sessionStorage.getItem("manteio_o") || appSource() || "agnosti";
+      var en = sessionStorage.getItem("manteio_e") || "";
+      return o + (en ? "/" + en : "");
+    } catch (e) { return appSource(); }
+  };
+  send({ t: "v", p: page, s: src0, r: ret, h: first });
   var tool = page.replace(/^\//, "") || "arxiki";
   var once = {};
   function ev(name) { if (once[name]) return; once[name] = 1; send({ t: "e", e: name }); }

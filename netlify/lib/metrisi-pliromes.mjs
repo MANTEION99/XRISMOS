@@ -40,7 +40,21 @@ const inc = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 
 // Καλείται μόνο όταν η πληρωμή είναι επιβεβαιωμένη και οριστική (χρεωμένη κάρτα ή πληρωμένο IRIS).
 // id: ο κωδικός της πληρωμής (cs_... ή vv_...), tool: από τα στοιχεία της πληρωμής, ts: πότε έγινε.
-export async function recordPayment({ id, tool, method, ts }) {
+// Από πού ήρθε όποιος πλήρωσε: μόνο το όνομα της πηγής (Instagram, TikTok κ.λπ.), από το src της πληρωμής.
+function srcBucket(src) {
+  const f = String(src || "").toLowerCase().split("/")[0];
+  if (!f || f === "agnosti") return "agnosti";
+  if (/tiktok/.test(f)) return "tiktok";
+  if (/insta|^ig$/.test(f)) return "instagram";
+  if (/messenger/.test(f)) return "messenger";
+  if (/face|^fb$/.test(f)) return "facebook";
+  if (/google/.test(f)) return "google";
+  if (/youtube/.test(f)) return "youtube";
+  if (f === "esoteriki") return "esoteriki";
+  return "alli";
+}
+
+export async function recordPayment({ id, tool, method, ts, src }) {
   try {
     if (!id) return;
     const h = hashId(id), st = payStore();
@@ -63,6 +77,7 @@ export async function recordPayment({ id, tool, method, ts }) {
       inc(d.e, "pliromeni:" + page);
       inc(d.e, "tropos-pliromis:" + m);
       inc(d.e, "erotisi:" + stage);
+      inc(d.e, "pigi-pliromis:" + srcBucket(src));
       // Αν η απάντηση είχε ήδη ανοίξει πριν οριστικοποιηθεί η χρέωση, ξέρουμε ήδη αν ήταν νέα ή ξαναήρθε.
       if (rec.r === "n" || rec.r === "r") { d.pr = d.pr || {}; inc(d.pr, rec.r); }
     });
@@ -103,12 +118,13 @@ export async function recordSession(s) {
   try {
     if (!s || !s.id) return;
     const tool = (s.metadata && s.metadata.tool) || "";
-    if (s.viva) return recordPayment({ id: s.id, tool, method: "iris", ts: s.paid_at });
+    const src = (s.metadata && s.metadata.src) || "";
+    if (s.viva) return recordPayment({ id: s.id, tool, method: "iris", ts: s.paid_at, src });
     const pi = s.payment_intent && typeof s.payment_intent === "object" ? s.payment_intent : null;
     const final = pi ? pi.status === "succeeded" : s.payment_status === "paid";
     if (!final) return;
     const created = (pi && pi.created) || s.created;
-    return recordPayment({ id: s.id, tool, method: "karta", ts: created ? created * 1000 : Date.now() });
+    return recordPayment({ id: s.id, tool, method: "karta", ts: created ? created * 1000 : Date.now(), src });
   } catch (e) {
     console.error("[metrisi-pliromes]", e.message);
   }

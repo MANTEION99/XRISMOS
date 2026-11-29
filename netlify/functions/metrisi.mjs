@@ -32,7 +32,7 @@ export default async (req) => {
     const s = SOURCES.has(b.s) ? b.s : "alli";
     let e = clean(b.e, 40);
     // Παλιές εκδόσεις της σελίδας (από την προσωρινή μνήμη του κινητού) στέλνουν ακόμα πληρωμές: δεν τις μετράμε εδώ.
-    if (/^(pliromeni|tropos-pliromis|erotisi):/.test(e)) return json(200, { ok: true });
+    if (/^(pliromeni|tropos-pliromis|erotisi|pigi-pliromis):/.test(e)) return json(200, { ok: true });
     const r = b.r === 1 || b.r === "1" ? "r" : (b.r === 0 || b.r === "0" ? "n" : "");
     // Για τις πληρωμές κρατάμε μόνο ένα σύντομο αποτύπωμα της πληρωμής, για να μη μετριέται δύο φορές
     const u = b.u ? createHash("sha256").update(String(b.u)).digest("hex").slice(0, 16) : "";

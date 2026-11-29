@@ -438,7 +438,7 @@ export async function capturePayment(session) {
   if (!id || (typeof pi === "object" && pi.status !== "requires_capture")) return { ok: true, skipped: true };
   const r = await stripePost(`payment_intents/${id}/capture`);
   // Η δέσμευση έγινε οριστική χρέωση: τώρα μετράει η πληρωμή, στη μέρα που έγινε.
-  if (r.ok && session.id) await recordPayment({ id: session.id, tool: session.metadata && session.metadata.tool, method: "karta",
+  if (r.ok && session.id) await recordPayment({ id: session.id, tool: session.metadata && session.metadata.tool, method: "karta", src: session.metadata && session.metadata.src,
     ts: ((typeof pi === "object" && pi.created) || r.data.created || 0) * 1000 || Date.now() });
   return r;
 }

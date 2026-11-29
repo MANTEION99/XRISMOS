@@ -511,7 +511,7 @@
       const v = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (v && v.src && Date.now() - v.ts < DAYS * 86400000) return v.src;
     } catch (e) {}
-    return '';
+    return window.manteioOrigin ? window.manteioOrigin() : '';
   };
 })();
 
