@@ -14,7 +14,7 @@ export const unsubStore = () => getStore({ name: "apeggrafi", consistency: "stro
 export const PATHS = { epistrofi: "/epistrofi", erotima: "/erotima", agapi: "/agapi", alitheia: "/alitheia", symvatotita: "/symvatotita",
   oikonomika: "/oikonomika", numerology: "/arithmologia", taro: "/taro", xartis: "/xartis", paidi: "/paidi", tyxeres: "/tyxeres-meres" };
 export const TITLES = { epistrofi: "Θα επιστρέψει;", erotima: "Η δική μου ερώτηση", agapi: "Με σκέφτεται ακόμα;", alitheia: "Μου κρύβει κάτι;",
-  symvatotita: "Ταιριάζουμε;", oikonomika: "Τα οικονομικά μου", numerology: "Αριθμολογία", taro: "Ταρώ", xartis: "Ο Γενέθλιος Χάρτης σου", paidi: "Ο χάρτης του παιδιού", tyxeres: "Οι τυχερές μέρες της εβδομάδας" };
+  symvatotita: "Ταιριάζουμε;", oikonomika: "Τα οικονομικά και η δουλειά μου", numerology: "Αριθμολογία", taro: "Ταρώ", xartis: "Ο Γενέθλιος Χάρτης σου", paidi: "Ο χάρτης του παιδιού", tyxeres: "Οι τυχερές μέρες της εβδομάδας" };
 
 export function isAdmin(k) {
   k = String(k || "");
