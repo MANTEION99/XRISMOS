@@ -225,6 +225,12 @@
   .field.consent label{ flex:1; cursor:pointer; }
   .field.consent .cb-main{ display:block; color:#F5F1E8; font-size:14.5px; font-weight:600; line-height:1.45; }
   .field.consent .cb-sub{ display:block; color:#9C96AE; font-size:12.5px; font-weight:400; margin-top:3px; }
+  /* Ενημέρωση για τα email (soft opt-in): ξεκάθαρη πρόταση και κουτάκι για όποιον δεν θέλει. */
+  .field.consent.optout{ flex-wrap:wrap; border:0; background:none; box-shadow:none; padding:0; gap:8px; align-items:center; }
+  .field.consent.optout .cb-note{ flex:0 0 100%; margin:0; color:#cfc8b8; font-size:13.5px; line-height:1.5; }
+  .field.consent.optout input{ width:20px; height:20px; flex:0 0 20px; }
+  .field.consent.optout label{ color:#9C96AE; font-size:13px; font-weight:400; }
+  .field.consent.optout:has(input:checked){ background:none; box-shadow:none; }
   .typing::after{ content:'▍'; color:var(--gold); animation:blink 1s steps(2) infinite; margin-left:2px; }
   @keyframes blink{ 50%{ opacity:0; } }
   .seal-wrap{ position:relative; margin-top:18px; border-radius:12px; overflow:hidden; display:none; }
@@ -425,9 +431,9 @@
           <label for="email">Το email σου</label>
           <input type="email" id="email" placeholder="π.χ. maria@gmail.com" autocomplete="email" />
         </div>
-        <div class="field consent">
-          <input type="checkbox" id="consent" />
-          <label for="consent"><span class="cb-main">✦ Θέλω το Μαντείο να μου γράφει στο email όταν έρχεται κάτι σημαντικό στον ουρανό μου.</span><span class="cb-sub">Μπορείς να διαγραφείς με ένα πάτημα, όποτε θέλεις.</span></label>
+        <div class="field consent optout">
+          <p class="cb-note">✦ Το Μαντείο θα σου γράφει στο email όταν έρχεται κάτι σημαντικό στον ουρανό σου.</p>
+          <input type="checkbox" id="nomail" /><label for="nomail">Δεν θέλω να λαμβάνω email από το Μαντείο</label>
         </div>
       </div>
     <p class="error" id="err"></p>
@@ -954,7 +960,7 @@ async function submitTeaser() {
     const res = await fetch('/api/oracle-teaser', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tool: TOOL, ...f, email, consent: $('consent').checked, src: window.manteioSource ? window.manteioSource() : '' })
+      body: JSON.stringify({ tool: TOOL, ...f, email, consent: !$('nomail').checked, src: window.manteioSource ? window.manteioSource() : '' })
     });
 
     if (res.status === 409) {
