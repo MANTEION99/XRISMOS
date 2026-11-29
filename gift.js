@@ -31,7 +31,7 @@
   function after() {
     var q = new URLSearchParams(location.search);
     var sid = q.get("session_id") || "", rid = q.get("rid") || "", stage = q.get("stage") || "q1";
-    if (!/^(cs|vv)_/.test(sid) || !/^[0-9a-f-]{36}$/.test(rid) || stage !== "q1" || member()) return;
+    if (!/^(cs|vv)_/.test(sid) || !/^[0-9a-f-]{36}$/.test(rid) || stage !== "q1") return;
     var anchor = document.getElementById("fullWrap") || document.getElementById("days");
     if (!anchor || document.querySelector(".gfBox")) return;
     var box = document.createElement("div");
@@ -48,6 +48,12 @@
           if (x.ok && x.d.token) {
             try { localStorage.setItem("manteio_member", x.d.token); } catch (e) {}
             try { if (window.manteioEvent) manteioEvent("dwro-eklektoi:" + tool); } catch (e) {}
+            if (x.d.extended || x.d.member) {
+              var until = x.d.until ? new Date(x.d.until).toLocaleDateString("el-GR") : "";
+              box.innerHTML = "<h3>Το δώρο σου</h3><p>" + (x.d.extended ? "Ο μήνας σου στους Εκλεκτούς του ΜΑΝΤΕΙΟΥ μεγάλωσε ως τις " + until + "." : "Είσαι ήδη στους Εκλεκτούς του ΜΑΝΤΕΙΟΥ.") + "</p><button type='button'>Πήγαινε στη σελίδα σου</button>";
+              box.querySelector("button").onclick = function () { location.href = "/eklektoi"; };
+              return;
+            }
             location.href = "/eklektoi";
             return;
           }

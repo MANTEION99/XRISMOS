@@ -60,10 +60,17 @@ export default async (req) => {
     for (const s of readingStores()) { r = await s.get(rid, { type: "json" }).catch(() => null); if (r) break; }
     const email = String((r && r.email) || (paid.customer_details && paid.customer_details.email) || "").trim().toLowerCase();
     if (!email) return json(400, { error: "Δεν βρέθηκε το email σου. Στείλε μήνυμα στο Μαντείο." });
+    // Ξανά αγορά από το ίδιο email: ο μήνας δώρο μεγαλώνει κατά 30 μέρες, πάνω σε όσο έχει μείνει.
     const used = await st.get("gift:" + emailHash(email), { type: "json" });
     if (used && used.token) {
-      await st.setJSON("gsid:" + sid, { token: used.token });
-      return json(200, { token: used.token, already: true });
+      const old = await getMember(used.token);
+      if (old && old.gift && !old.sub) {
+        old.giftEnd = Math.max(Date.now(), old.giftEnd || 0) + GIFT_DAYS * 86400000;
+        await saveMember(old);
+        await st.setJSON("gsid:" + sid, { token: used.token });
+        return json(200, { token: used.token, extended: true, until: old.giftEnd });
+      }
+      if (old) { await st.setJSON("gsid:" + sid, { token: used.token }); return json(200, { token: used.token, member: true }); }
     }
     const inp = (r && r.inputs) || {};
     const birth = tool !== "paidi" && /^\d{4}-\d{2}-\d{2}$/.test(inp.dob1 || "") && isAdult(inp.dob1)
@@ -75,7 +82,7 @@ export default async (req) => {
     });
     await st.setJSON("gsid:" + sid, { token });
     await st.setJSON("gift:" + emailHash(email), { token, at: new Date().toISOString() });
-    return json(200, { token });
+    return json(200, { token, until: Date.now() + GIFT_DAYS * 86400000 });
   }
 
   const m = await getMember(b.token);
