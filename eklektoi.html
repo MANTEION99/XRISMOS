@@ -441,6 +441,14 @@ function renderMe(me, demo) {
   $("nextMonth").textContent = nextMonthLabel();
   if (me.cancelAt) $("subLine").textContent = `Η συνδρομή σου λήγει στις ${new Date(me.cancelAt * 1000).toLocaleDateString("el-GR")} και δεν θα ανανεωθεί.`;
   else if (me.periodEnd) $("subLine").textContent = `12,90€ τον μήνα, με κάρτα. Επόμενη ανανέωση: ${new Date(me.periodEnd * 1000).toLocaleDateString("el-GR")}.`;
+  if (me.status === "gift" || me.status === "gift_ended") {
+    show("portal", false);
+    $("subLine").textContent = me.active
+      ? `Δώρο του Μαντείου: είσαι στους Εκλεκτούς ως τις ${new Date(me.periodEnd * 1000).toLocaleDateString("el-GR")}. Μετά σταματά μόνο του, χωρίς καμία χρέωση.`
+      : "Ο δωρεάν μήνας σου στους Εκλεκτούς τελείωσε. Μπορείς να μπεις ξανά στην ομάδα από το παράθυρο πληρωμής της επόμενης ερώτησής σου.";
+    if (!me.active) show("qOpen", false);
+    return;
+  }
   if (!me.active && !demo) { $("subLine").textContent = "Η συνδρομή σου δεν είναι ενεργή."; show("qOpen", false); }
 }
 

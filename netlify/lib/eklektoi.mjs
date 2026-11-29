@@ -6,6 +6,9 @@ import { getStore } from "@netlify/blobs";
 export const PRICE_CENTS = 1290;
 export const NAME = "Οι Εκλεκτοί του Μαντείου";
 export const Q1_TOOLS = ["epistrofi", "agapi", "alitheia", "symvatotita", "oikonomika", "erotima", "numerology", "taro"];
+// Με την αγορά αυτών των υπηρεσιών (1η ερώτηση, τυχερές μέρες, χάρτες) δίνεται δώρο ένας μήνας στους Εκλεκτούς.
+export const GIFT_TOOLS = [...Q1_TOOLS, "tyxeres", "xartis", "paidi"];
+export const GIFT_DAYS = 30;
 export const store = () => getStore({ name: "eklektoi", consistency: "strong" });
 export const validToken = (t) => /^[0-9a-f]{32}$/.test(String(t || ""));
 export const monthKey = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit" }).format(d).slice(0, 7);
@@ -23,6 +26,11 @@ export async function saveMember(m) { await store().setJSON("m:" + m.token, m); 
 
 // Ενεργή συνδρομή: active ή trialing (και past_due όσο το Stripe ξαναπροσπαθεί τη χρέωση).
 export async function subStatus(m) {
+  // Δώρο με την αγορά: ένας μήνας χωρίς κάρτα και χωρίς ανανέωση. Σταματά μόνο του.
+  if (m && m.gift && !m.sub) {
+    const active = Date.now() < (m.giftEnd || 0);
+    return { active, status: active ? "gift" : "gift_ended", cancelAt: null, periodEnd: Math.floor((m.giftEnd || 0) / 1000) };
+  }
   if (!m || !m.sub) return { active: false, status: "none" };
   const s = await stripeGet(`subscriptions/${m.sub}`);
   const status = s.status || "unknown";

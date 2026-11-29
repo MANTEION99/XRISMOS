@@ -1,6 +1,6 @@
 // Η σελίδα των Εκλεκτών του Μαντείου: εγγραφή μετά την πληρωμή, στοιχεία μέλους, τυχερές μέρες, διαχείριση συνδρομής.
 import { json, isAdult, ADULTS_ONLY } from "../lib/epistrofi-common.mjs";
-import { store, getMember, saveMember, subStatus, stripeGet, monthKey, validToken } from "../lib/eklektoi.mjs";
+import { store, getMember, saveMember, subStatus, stripeGet, monthKey, validToken, GIFT_TOOLS, GIFT_DAYS } from "../lib/eklektoi.mjs";
 import { computeWeek } from "../lib/tyxeres.mjs";
 import { memberChart } from "../lib/eklektoi-chart.mjs";
 
@@ -41,6 +41,40 @@ export default async (req) => {
       createdAt: new Date().toISOString(), credits: {}, firstTool: (s.metadata && s.metadata.tool) || "", firstReading: (s.metadata && s.metadata.reading_id) || ""
     });
     await st.setJSON("sid:" + sid, { token });
+    return json(200, { token });
+  }
+
+  // Δώρο με την αγορά: ένας μήνας στους Εκλεκτούς, χωρίς κάρτα. Ένας ανά email, μία φορά.
+  if (action === "gift") {
+    const sid = String(b.sid || ""), rid = String(b.rid || ""), tool = String(b.tool || "");
+    if (!/^(cs|vv)_[A-Za-z0-9_]+$/.test(sid) || !/^[0-9a-f-]{36}$/.test(rid) || !GIFT_TOOLS.includes(tool)) return json(400, { error: "Λάθος αίτημα." });
+    const st = store();
+    const prev = await st.get("gsid:" + sid, { type: "json" });
+    if (prev && prev.token) return json(200, { token: prev.token });
+    const { verifyStripeSession } = await import("../lib/epistrofi-common.mjs");
+    let paid = await verifyStripeSession(sid, tool, rid);
+    if (!paid && tool === "xartis") paid = await verifyStripeSession(sid, "xartis_plus", rid);
+    if (!paid) return json(402, { error: "Δεν βρέθηκε η πληρωμή." });
+    const { readingStores, emailHash } = await import("../lib/anaktisi.mjs");
+    let r = null;
+    for (const s of readingStores()) { r = await s.get(rid, { type: "json" }).catch(() => null); if (r) break; }
+    const email = String((r && r.email) || (paid.customer_details && paid.customer_details.email) || "").trim().toLowerCase();
+    if (!email) return json(400, { error: "Δεν βρέθηκε το email σου. Στείλε μήνυμα στο Μαντείο." });
+    const used = await st.get("gift:" + emailHash(email), { type: "json" });
+    if (used && used.token) {
+      await st.setJSON("gsid:" + sid, { token: used.token });
+      return json(200, { token: used.token, already: true });
+    }
+    const inp = (r && r.inputs) || {};
+    const birth = tool !== "paidi" && /^\d{4}-\d{2}-\d{2}$/.test(inp.dob1 || "") && isAdult(inp.dob1)
+      ? { name: clip(inp.name1, 60), dob: inp.dob1, tob: /^\d{2}:\d{2}$/.test(inp.tob1 || "") ? inp.tob1 : "", pob: clip(inp.pob1, 60) } : null;
+    const token = crypto.randomUUID().replace(/-/g, "");
+    await saveMember({
+      token, gift: true, giftEnd: Date.now() + GIFT_DAYS * 86400000, email, name: clip(inp.name1, 60), birth,
+      createdAt: new Date().toISOString(), credits: {}, firstTool: tool, firstReading: rid
+    });
+    await st.setJSON("gsid:" + sid, { token });
+    await st.setJSON("gift:" + emailHash(email), { token, at: new Date().toISOString() });
     return json(200, { token });
   }
 
@@ -90,6 +124,7 @@ export default async (req) => {
   }
 
   if (action === "portal") {
+    if (!m.customer) return json(400, { error: "Ο μήνας σου είναι δώρο του Μαντείου και σταματά μόνο του, χωρίς χρέωση." });
     const origin = new URL(req.url).origin;
     const r = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
       method: "POST",
