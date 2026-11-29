@@ -255,7 +255,7 @@
       <p class="ss" id="sealSub"></p>
       <p class="power">Το σύμπαν δείχνει τι φέρνει η μέρα. Ο αριθμός δείχνει τον ρυθμό σου. Το χαρτί δείχνει τι κρύβει. Όταν συμφωνούν και τα τρία, η μέρα είναι δική σου.</p>
       <p class="value-note" id="valueNote"></p>
-      <div class="enter-btn" id="unlockBtn"><span class="ub-main">Δες τις τυχερές σου μέρες</span><span class="ub-price" id="ubPrice">ΜΟΝΟ&nbsp;20€</span></div>
+      <div class="enter-btn" id="unlockBtn"><span class="ub-main">Δες τις τυχερές σου μέρες</span><span class="ub-price" id="ubPrice">ΜΟΝΟ&nbsp;10€</span></div>
       <p class="value-note after">Ο χάρτης σου υπολογίζεται με τα ίδια αστρονομικά δεδομένα που χρησιμοποιούν οι επαγγελματίες αστρολόγοι, με ακρίβεια λεπτού.</p>
       <p class="offer-mini" id="offerMini"></p>
       <p class="pay-error" id="payErr"></p>
@@ -288,8 +288,8 @@ const early = () => athensDay() <= EARLY_UNTIL;
 
 // Η τιμή αλλάζει μόνη της μετά την Τετάρτη 2 Δεκεμβρίου (ώρα Ελλάδας).
 function priceUI(cents) {
-  const isEarly = cents ? cents < 2000 : early();
-  const c = cents || (isEarly ? 299 : 2000);
+  const isEarly = cents ? cents < 1000 : early();
+  const c = cents || (isEarly ? 299 : 1000);
   $("offer").style.display = isEarly ? "block" : "none";
   $("ubPrice").innerHTML = "ΜΟΝΟ&nbsp;" + eur(c);
   $("valueNote").textContent = `Σε αστρολόγο, μια προσωπική πρόβλεψη κοστίζει συνήθως από 40 έως 80€. Το Μαντείο σού δίνει όλη την εβδομάδα σου με ${eur(c)}.`;
@@ -468,6 +468,18 @@ async function loadFull(rid, sid) {
   const q = new URLSearchParams(location.search);
   const rid = q.get("rid"), sid = q.get("session_id");
   if (rid && sid) { loadFull(rid, sid); return; }
+  // Προσωπικός σύνδεσμος από το email «Ο χρησμός σου σε περιμένει»: ξανανοίγει την εβδομάδα της όπως την άφησε.
+  const rs = q.get("resume");
+  if (rs && /^[0-9a-f-]{36}$/.test(rs)) {
+    try { sessionStorage.setItem("manteio_o", "email"); } catch (e) {}
+    $("formBox").style.display = "block"; $("spin").style.display = "block";
+    fetch("/api/resume?rid=" + rs, { cache: "no-store" }).then(r => r.json()).then(d => {
+      history.replaceState(null, "", location.pathname);
+      if (d && d.tyxeres) { readingId = rs; show(d.tyxeres, false); }
+      else if (d && d.expired) err("Η εβδομάδα αυτής της πρόβλεψης έχει τελειώσει. Βάλε τα στοιχεία σου για τη νέα εβδομάδα.");
+    }).catch(() => {}).finally(() => { $("spin").style.display = "none"; });
+    return;
+  }
   if (rid) readingId = rid;
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");

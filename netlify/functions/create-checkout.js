@@ -34,7 +34,7 @@ const PRODUCTS = {
   imerologio: { name: "Οι καλές σου μέρες του 2027, προσωπικό ημερολόγιο", price: 4900 },
   paidi: { name: "Ο χάρτης του παιδιού ή του εγγονιού", price: 4900 },
   // Η τιμή ορίζεται τη στιγμή της πληρωμής: 2,99€ ως και τις 2/12/2026, μετά 4,99€.
-  tyxeres: { name: "Οι τυχερές μέρες της εβδομάδας", price: 2000 }
+  tyxeres: { name: "Οι τυχερές μέρες της εβδομάδας", price: 1000 }
 };
 
 // Ίδιος κανόνας με το netlify/lib/imerologio.mjs (priceNow).
@@ -46,7 +46,7 @@ function imerologioPrice(now = new Date()) {
 // Ίδιος κανόνας με το netlify/lib/tyxeres.mjs (priceNow).
 function tyxeresPrice(now = new Date()) {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-  return 2000;
+  return 1000;
 }
 
 // Το Stripe REST API περιμένουν form-urlencoded body με bracket notation για nested δεδομένα

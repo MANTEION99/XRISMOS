@@ -51,6 +51,7 @@ function srcBucket(src) {
   if (/google/.test(f)) return "google";
   if (/youtube/.test(f)) return "youtube";
   if (f === "esoteriki") return "esoteriki";
+  if (f === "email") return "email";
   return "alli";
 }
 

@@ -67,7 +67,7 @@
         price = d >= "2026-11-27" && d <= "2026-11-30" ? 1499 : 4900;
       } else if (tool === "tyxeres") {
         var d2 = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-        price = 2000;
+        price = 1000;
       } else price = { xartis: 6900, xartis_plus: 9900, paidi: 4900 }[tool] || 0;
     }
     return { name: name, price: price ? eur(price) : "" };
