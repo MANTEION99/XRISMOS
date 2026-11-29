@@ -83,6 +83,7 @@
   .field.consent.optout .cb-note{ flex:0 0 100%; margin:0; color:#cfc8b8; font-size:13.5px; line-height:1.5; }
   .field.consent.optout input{ width:20px; height:20px; flex:0 0 20px; }
   .field.consent.optout label{ color:#9C96AE; font-size:13px; font-weight:400; }
+  .field.consent.optout .cb-link{ color:#D9B25C; text-decoration:underline; }
   .field.consent.optout:has(input:checked){ background:none; box-shadow:none; }
   .hint{ font-size:12px; color:var(--muted); margin-top:5px; line-height:1.5; }
   .error{ color:#e58a9a; font-size:14px; margin:4px 0 12px; display:none; }
@@ -237,8 +238,13 @@
         <div class="hint">Αν γεννήθηκες σε χωριό, γράψε την κοντινότερη πόλη.</div></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="π.χ. maria@gmail.com" autocomplete="email"></div>
       <div class="field consent optout">
-          <p class="cb-note">✦ Το Μαντείο θα σου γράφει στο email όταν βλέπει κάτι σημαντικό στα άστρα σου.</p>
-          <input type="checkbox" id="nomail" /><label for="nomail">Δεν θέλω να λαμβάνω email από το Μαντείο</label>
+          <input type="checkbox" id="nomail" hidden />
+          <p class="cb-note" id="mailNote"></p>
+          <script>(function(){var c=document.getElementById("nomail"),n=document.getElementById("mailNote");
+            var on="✦ Με τη δωρεάν απάντηση θα λαμβάνεις και περιοδικά email από το Μαντείο, βασισμένα στον δικό σου αστρολογικό χάρτη. Αν δεν τα θέλεις, <a href=\"#\" class=\"cb-link\">πάτησε εδώ</a>.";
+            var off="Εντάξει, δεν θα λαμβάνεις email από το Μαντείο. <a href=\"#\" class=\"cb-link\">Άλλαξα γνώμη</a>";
+            function draw(){n.innerHTML=c.checked?off:on;n.querySelector("a").onclick=function(e){e.preventDefault();c.checked=!c.checked;draw();};}
+            draw();})();</script>
         </div>
       <div class="field wk"><label>Ποιες μέρες θέλεις να δεις;</label>
         <label class="wk-opt"><input type="radio" name="wk" value="today" checked><span><b>7 μέρες από σήμερα</b><i id="wkTodayLab"></i></span></label>
