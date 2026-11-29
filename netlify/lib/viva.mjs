@@ -111,15 +111,25 @@ export async function vivaConfirm(transactionId, orderCode) {
     await st.setJSON(String(orderCode), rec);
   } else {
     console.error("[viva] not confirmed", orderCode, d.statusId, d.amount);
+    // Με την IRIS η τράπεζα μπορεί να αργήσει λίγα δευτερόλεπτα. Κρατάμε τη συναλλαγή,
+    // ώστε το site να ξαναρωτήσει τη Viva αργότερα, αντί να τη θεωρήσει χαμένη.
+    if (!rec.pendingTx || rec.pendingTx !== transactionId) {
+      rec.pendingTx = transactionId; rec.lastStatus = d.statusId || "";
+      await st.setJSON(String(orderCode), rec);
+    }
   }
-  return { rec, ok };
+  return { rec, ok, status: d.statusId || "" };
 }
 
 // Για τον υπόλοιπο κώδικα: η πληρωμή της Viva μοιάζει με «session» του Stripe με id vv_<orderCode>.
 export async function vivaSession(sessionId, tool, readingId) {
   const m = /^vv_(\d{6,20})$/.exec(String(sessionId || ""));
   if (!m) return null;
-  const rec = await vivaOrders().get(m[1], { type: "json" });
+  let rec = await vivaOrders().get(m[1], { type: "json" });
+  // Πληρωμή που την ώρα της επιστροφής ήταν ακόμα «σε εξέλιξη»: ξαναρωτάμε τη Viva τώρα.
+  if (rec && !rec.paid && rec.pendingTx) {
+    try { rec = (await vivaConfirm(rec.pendingTx, m[1])).rec || rec; } catch (e) { console.error("[viva] recheck", e.message); }
+  }
   if (!rec || !rec.paid) return null;
   if (tool && rec.tool !== tool) return null;
   if (readingId && rec.readingId !== readingId) return null;
