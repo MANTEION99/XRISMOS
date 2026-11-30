@@ -1,7 +1,7 @@
 // Σελίδα διαχείρισης «Δεύτερη ευκαιρία» (manteio.live/anaktisi): ποιοι πήραν δωρεάν απάντηση και δεν πλήρωσαν.
 // GET ?k=ΚΩΔΙΚΟΣ: η λίστα. POST { k, action: "send", rid }: στέλνει το email μέσω Brevo και το σημειώνει.
 // POST { k, action: "sent", rid }: σημειώνει μόνο ότι στάλθηκε.
-import { readingStores, sentStore, unsubStore, isAdmin, pickCandidates, allDocs, PATHS, TITLES, unsubLink, emailHash, composeEmail } from "../lib/anaktisi.mjs";
+import { readingStores, sentStore, unsubStore, isAdmin, pickCandidates, allDocs, PATHS, TITLES, unsubLink, emailHash, composeEmail, pickOutage, outageKey } from "../lib/anaktisi.mjs";
 import { sendBrevo } from "../lib/brevo.mjs";
 import { getStore } from "@netlify/blobs";
 import { loadAll, toCSV } from "../lib/pelates-export.mjs";
@@ -17,6 +17,18 @@ export default async (req) => {
     if (b.action === "sent" && /^[0-9a-f-]{36}$/.test(String(b.rid || ""))) {
       await sentStore().setJSON(b.rid, { sentAt: new Date().toISOString() });
       return json(200, { ok: true });
+    }
+    if (b.action === "outage-send" && /^[0-9a-f-]{36}$/.test(String(b.rid || ""))) {
+      const cur = await sentStore().get(outageKey(b.rid), { type: "json" }).catch(() => null);
+      if (cur && cur.state !== "error") return json(200, cur);
+      await sentStore().setJSON(outageKey(b.rid), { state: "queued", at: new Date().toISOString() });
+      await fetch(`${u.origin}/.netlify/functions/anaktisi-outage-background`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: b.k, rid: b.rid, origin: u.origin }) }).catch(() => {});
+      return json(202, { state: "queued" });
+    }
+    if (b.action === "outage-status" && Array.isArray(b.rids)) {
+      const out = {};
+      for (const rid of b.rids.slice(0, 200)) if (/^[0-9a-f-]{36}$/.test(String(rid))) out[rid] = await sentStore().get(outageKey(rid), { type: "json" }).catch(() => null);
+      return json(200, out);
     }
     if (b.action === "export") {
       const csv = toCSV(await loadAll(7));
@@ -93,7 +105,25 @@ export default async (req) => {
       link: `${u.origin}${PATHS[tool]}?resume=${d.id}`, unsub: unsubLink(u.origin, d.email)
     };
   });
-  return json(200, { count: list.length, list });
+  // Βλάβη 26 έως 29/11: όσοι δεν πήραν ποτέ τη δωρεάν απάντηση.
+  let outage = [];
+  if (Date.now() < Date.parse("2027-01-31")) {
+    const emails = getStore({ name: "free-teaser-emails", consistency: "strong" });
+    const firstFree = async (d) => {
+      const tool = d.tool || "epistrofi";
+      const v = await emails.get(tool === "epistrofi" ? d.email : `${tool}:${d.email}`).catch(() => null);
+      return v === d.id;
+    };
+    const outDocs = await recentDocs(Math.ceil((Date.now() - Date.parse("2026-11-26T00:00:00Z")) / 86400000) + 1);
+    const picked = await pickOutage(outDocs, { firstFree, unsub: unsubList });
+    const states = await Promise.all(picked.map(d => sentStore().get(outageKey(d.id), { type: "json" }).catch(() => null)));
+    outage = picked.map((d, i) => ({
+      rid: d.id, tool: d.tool || "epistrofi", title: TITLES[d.tool || "epistrofi"], email: d.email,
+      name1: (d.inputs && d.inputs.name1) || "", name2: (d.inputs && d.inputs.name2) || "", question: (d.inputs && d.inputs.question) || "",
+      createdAt: d.createdAt, state: states[i] || null
+    }));
+  }
+  return json(200, { count: list.length, list, outage });
 };
 
 export const config = { path: "/api/anaktisi" };

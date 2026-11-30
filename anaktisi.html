@@ -3,7 +3,7 @@
 <style>body{margin:0;background:#0B0A16;color:#F5F1E8;font:15px/1.5 Inter,Arial,sans-serif}.wrap{max-width:640px;margin:0 auto;padding:22px 14px 60px}h1{color:#D9B25C;font-size:22px;margin:0 0 6px}input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(217,178,92,.35);background:#0f0d22;color:#F5F1E8}button,a.b{display:inline-block;background:#D9B25C;color:#14122a;border:0;border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer;margin:8px 6px 0 0;text-decoration:none;font-size:14px}button.s{background:transparent;color:#D9B25C;border:1px solid #D9B25C}.c{border:1px solid rgba(217,178,92,.3);border-radius:12px;padding:12px;margin:10px 0;background:#121028}.n{font-weight:600;font-size:16px}.m{color:#9C96AE;font-size:13px}.hide{display:none}.done{opacity:.4}</style></head>
 <body><div class="wrap"><h1>Δεύτερη ευκαιρία</h1><div class="m">Όσοι πήραν δωρεάν απάντηση τις τελευταίες 3 μέρες και δεν πλήρωσαν. Πάτα «Στείλε» και το email φεύγει από το Μαντείο (mantio@manteio.live). <a href="/pelates" style="color:#D9B25C">Πελάτες</a></div>
 <div id="login"><input id="k" type="password" placeholder="Κωδικός (ο ίδιος με τη Μέτρηση)"><button id="go">Μπες</button><div id="e" style="color:#f0a0ac"></div></div>
-<div id="main" class="hide"><div class="c"><div class="n">Δοκιμή στο email μου</div><input id="te" type="email" placeholder="Το email σου"><button id="tb">Στείλε δοκιμή</button><div id="tm" class="m"></div></div><div id="sum" class="m"></div><div id="list"></div></div></div>
+<div id="main" class="hide"><div class="c"><div class="n">Δοκιμή στο email μου</div><input id="te" type="email" placeholder="Το email σου"><button id="tb">Στείλε δοκιμή</button><div id="tm" class="m"></div></div><div id="osec"></div><div id="sum" class="m"></div><div id="list"></div></div></div>
 <script>
 const $=id=>document.getElementById(id); let K=""; try{K=sessionStorage.getItem("ek_k")||""}catch(e){}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -15,12 +15,29 @@ async function send(rid,el,btn){
   if(r.ok){el.classList.add("done");btn.textContent="Στάλθηκε ✓"}
   else{btn.disabled=false;btn.textContent="Στείλε";el.querySelector(".err").textContent=d.error||"Κάτι πήγε στραβά."}
 }
+const ST={queued:"Ετοιμάζεται...",working:"Γράφεται η απάντηση...",sent:"Στάλθηκε ✓",skip:"Δεν στάλθηκε",error:"Σφάλμα, ξαναπάτα"};
+function oState(el,v){const btn=el.querySelector("button");const m=el.querySelector(".err");
+  if(!v){btn.disabled=false;btn.textContent="Στείλε";return}
+  btn.textContent=ST[v.state]||v.state;btn.disabled=v.state!=="error";m.textContent=v.error||"";if(v.state==="sent")el.classList.add("done")}
+async function poll(rid,el){for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,4000));
+  const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"outage-status",rids:[rid]})});
+  const d=await r.json().catch(()=>({}));const v=d[rid];oState(el,v);if(v&&["sent","skip","error"].includes(v.state)){if(v.state==="sent")OSENT++;$("ocnt").textContent=OSENT;return}}}
+let OSENT=0;
+function renderOutage(list){if(!list||!list.length){$("osec").innerHTML="";return}
+  $("osec").innerHTML=`<div class="c" style="border-color:#f0a0ac"><div class="n">Δεν πήραν απάντηση λόγω βλάβης (${list.length})</div><div class="m">Χρησμοί 26 έως 29/11. Πατάς «Στείλε»: το Μαντείο γράφει τώρα τη δωρεάν απάντηση και τη στέλνει με email μαζί με συγγνώμη. Καλύτερα έως 60 την ημέρα. Στάλθηκαν τώρα: <b id="ocnt">0</b></div></div>`+
+  list.map((x,i)=>`<div class="c" id="o${i}"><div class="n">${esc(cap(x.name1))}${x.name2?` <span class="m">για ${esc(cap(x.name2))}</span>`:""}</div>
+  <div>${esc(x.title)}</div><div class="m">${esc(x.email)} · ${new Date(x.createdAt).toLocaleString("el-GR")}</div>
+  ${x.question?`<div class="m">«${esc(x.question)}»</div>`:""}<button class="ob">Στείλε</button><div class="err" style="color:#f0a0ac;font-size:13px"></div></div>`).join("")+`<div class="n" style="margin-top:18px">Δεύτερη ευκαιρία</div>`;
+  list.forEach((x,i)=>{const el=$("o"+i);oState(el,x.state);if(x.state&&["queued","working"].includes(x.state.state))poll(x.rid,el);
+    el.querySelector("button").onclick=async()=>{const b=el.querySelector("button");b.disabled=true;b.textContent="Ετοιμάζεται...";
+      const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"outage-send",rid:x.rid})});
+      const d=await r.json().catch(()=>({}));oState(el,d);poll(x.rid,el)}})}
 async function load(){
   $("e").textContent="Φορτώνει...";
   const r=await fetch("/api/anaktisi?k="+encodeURIComponent(K));const d=await r.json().catch(()=>({}));
   if(!r.ok){$("e").textContent=d.error||"Λάθος";return}
   try{sessionStorage.setItem("ek_k",K)}catch(e){} $("login").classList.add("hide");$("main").classList.remove("hide");
-  FIRST=(d.list[0]&&d.list[0].rid)||"";
+  FIRST=(d.list[0]&&d.list[0].rid)||"";renderOutage(d.outage);
   $("sum").textContent=d.count?`${d.count} για email`:"Δεν υπάρχει κανείς αυτή τη στιγμή.";
   $("list").innerHTML=d.list.map((x,i)=>`<div class="c" id="c${i}"><div class="n">${esc(cap(x.name1))}${x.name2?` <span class="m">για ${esc(cap(x.name2))}</span>`:""}</div>
   <div>${esc(x.title)}</div><div class="m">${esc(x.email)} · ${new Date(x.createdAt).toLocaleString("el-GR")}</div>
