@@ -186,10 +186,22 @@ exports.handler = async function (event) {
       };
     }
 
+    // Αρχείο για τη σελίδα «Πελάτες»: ερώτηση, στοιχεία, email και απάντηση. Μια αποτυχία εδώ δεν σταματά τον χρησμό.
+    const qStore = getStore({ name: "epistrofi-questions", consistency: "strong" });
+    const qKey = String(session_id).replace(/[^\w-]/g, "").slice(0, 120);
+    const qRec = {
+      id: qKey, tool: "epistrofi", kind: "question", stage: String(stage || "q2").slice(0, 5),
+      inputs: { name1, dob1, tob1, pob1, name2, dob2, tob2, pob2 },
+      email: String((paid.customer_details && paid.customer_details.email) || "").trim().toLowerCase(),
+      question: String(question || "").slice(0, 600), paidSession: session_id, full: "", createdAt: new Date().toISOString()
+    };
+    try { await qStore.setJSON(qKey, qRec); } catch (e) {}
+
     const text = await generate({ name1, dob1, tob1, pob1, name2, dob2, tob2, pob2, question, stage });
 
     // Ερώτηση που δεν απαντιέται (υγεία, νομικά, ακατανόητη): η πληρωμή ΔΕΝ καταναλώνεται.
     if (question && /\[\s*ΑΝΑΚΑΤΕΥΘΥΝΣΗ\s*\]/.test(text)) {
+      try { await qStore.setJSON(qKey, { ...qRec, redirect: true }); } catch (e) {}
       return {
         statusCode: 200,
         headers: { "Content-Type": "application/json" },
@@ -198,6 +210,7 @@ exports.handler = async function (event) {
     }
 
     await usedSessions.setJSON(session_id, { reading: text, tool: "epistrofi", at: new Date().toISOString() });
+    try { await qStore.setJSON(qKey, { ...qRec, full: text }); } catch (e) {}
     await capturePayment(paid);
 
     return {

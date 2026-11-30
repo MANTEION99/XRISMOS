@@ -21,7 +21,7 @@ export default async (req) => {
       const recent = !q;
       if (!recent && q.length < 3) return json(400, { error: "Γράψε τουλάχιστον 3 γράμματα." });
       const [docs, orders] = await Promise.all([
-        Promise.all(readingStores().map(allDocs)).then(a => a.flat()),
+        Promise.all([...readingStores(), getStore({ name: "epistrofi-questions", consistency: "strong" })].map(allDocs)).then(a => a.flat()),
         allDocs(getStore({ name: "viva-orders", consistency: "strong" })).catch(() => [])
       ]);
       const hit = (d) => [d.email, d.inputs && d.inputs.name1, d.inputs && d.inputs.name2].some(v => String(v || "").toLowerCase().includes(q));
@@ -36,7 +36,7 @@ export default async (req) => {
           rid: d.id, tool: d.tool || "epistrofi", title: TITLES[d.tool || "epistrofi"] || d.tool, kind: d.kind || "main", stage: d.stage || "",
           createdAt: d.createdAt, email: d.email || "", name1: i.name1 || "", dob1: i.dob1 || "", tob1: i.tob1 || "", pob1: i.pob1 || "",
           name2: i.name2 || "", dob2: i.dob2 || "", tob2: i.tob2 || "", pob2: i.pob2 || "",
-          question: d.question || i.question || "", paid: !!(d.paidSession || d.full || d.released),
+          question: d.question || i.question || "", paid: !!((d.paidSession && !d.redirect) || d.full || d.released),
           teaser: d.teaser || "", full: d.full || d.partial || "", genError: d.genError || "",
           viva: (byRid.get(d.id) || []).map(o => ({ amount: (o.amount || 0) / 100, paid: !!o.paid, status: o.lastStatus || "", createdAt: o.createdAt, paidAt: o.paidAt || "", orderCode: o.orderCode, email: o.email || "" }))
         };
