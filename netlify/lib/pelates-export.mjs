@@ -34,23 +34,34 @@ export async function loadAll() {
       method: vivaPaid.length ? "IRIS/Viva" : (paid && d.paidSession ? "κάρτα" : ""),
       freeAnswer: d.teaser ? "ναι" : "όχι",
       paidAnswer: paid ? (d.full ? "ναι" : "ΟΧΙ") : "",
-      email: d.email || ""
+      email: d.email || "",
+      teaserText: d.teaser || "",
+      fullText: d.full || ""
     };
   }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
 const COLS = [["day", "Ημερομηνία"], ["time", "Ώρα"], ["tool", "Εργαλείο"], ["kind", "Είδος"], ["name1", "Όνομα"], ["dob1", "Γέννηση"], ["tob1", "Ώρα γέννησης"], ["pob1", "Τόπος γέννησης"],
   ["name2", "Άλλο πρόσωπο"], ["dob2", "Γέννηση άλλου"], ["tob2", "Ώρα άλλου"], ["pob2", "Τόπος άλλου"], ["question", "Ερώτηση"], ["story", "Τι έγραψε"],
-  ["paid", "Πλήρωσε"], ["method", "Τρόπος"], ["amount", "Ποσό IRIS (€)"], ["freeAnswer", "Βγήκε δωρεάν απάντηση"], ["paidAnswer", "Βγήκε πληρωμένη απάντηση"], ["email", "Email"]];
+  ["paid", "Πλήρωσε"], ["method", "Τρόπος"], ["amount", "Ποσό IRIS (€)"], ["freeAnswer", "Βγήκε δωρεάν απάντηση"], ["paidAnswer", "Βγήκε πληρωμένη απάντηση"], ["email", "Email"],
+  ["teaserText", "Δωρεάν απάντηση"], ["fullText", "Πληρωμένη απάντηση"]];
+const LONG = new Set(["teaserText", "fullText"]);
 
 export function toCSV(rows) {
-  const cell = (v) => {
+  const cell = (v, long) => {
     if (typeof v === "boolean") v = v ? "ναι" : "όχι";
     if (typeof v === "number") v = v ? String(v).replace(".", ",") : "";
-    v = String(v ?? "").replace(/\r?\n/g, " ");
+    v = String(v ?? "");
+    if (long) {
+      // Το Excel χωρά έως 32.767 χαρακτήρες σε ένα κελί· οι πολύ μεγάλες απαντήσεις (π.χ. γενέθλιος χάρτης) κόβονται.
+      v = v.replace(/\r\n/g, "\n");
+      if (v.length > 32000) v = v.slice(0, 32000) + " [...συνεχίζει στη σελίδα Πελάτες]";
+      return v ? `"${v.replace(/"/g, '""')}"` : "";
+    }
+    v = v.replace(/\r?\n/g, " ");
     return /[;"]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
   };
-  return "﻿" + [COLS.map(c => c[1]).join(";"), ...rows.map(r => COLS.map(c => cell(r[c[0]])).join(";"))].join("\r\n");
+  return "﻿" + [COLS.map(c => c[1]).join(";"), ...rows.map(r => COLS.map(c => cell(r[c[0]], LONG.has(c[0]))).join(";"))].join("\r\n");
 }
 
 export async function paymentsOfDay(day) {
