@@ -90,7 +90,9 @@ exports.handler = async function (event) {
     if (product && tool === "imerologio") product.price = imerologioPrice();
     if (product && tool === "tyxeres") product.price = tyxeresPrice();
 
-    if (!product || !returnUrl) {
+    // Εγγραφή στους Εκλεκτούς από τη σελίδα /eklektoi (χωρίς ερώτηση εργαλείου): δεν χρειάζεται προϊόν χρησμού.
+    const directSub = provider === "eklektoi" && tool === "eklektoi";
+    if ((!product && !directSub) || !returnUrl) {
       return { statusCode: 400, body: JSON.stringify({ error: "Άγνωστο εργαλείο ή λείπει το returnUrl." }) };
     }
 
@@ -115,7 +117,7 @@ exports.handler = async function (event) {
     // Οι Εκλεκτοί του Μαντείου: μηνιαία συνδρομή (μόνο κάρτα). Η ερώτηση που άνοιξε την πληρωμή περιλαμβάνεται.
     if (provider === "eklektoi") {
       const Q1 = ["epistrofi", "agapi", "alitheia", "symvatotita", "oikonomika", "erotima", "numerology", "taro"];
-      if (!Q1.includes(tool)) return { statusCode: 400, body: JSON.stringify({ error: "Η συνδρομή δεν ισχύει για αυτή την υπηρεσία." }) };
+      if (!Q1.includes(tool) && !directSub) return { statusCode: 400, body: JSON.stringify({ error: "Η συνδρομή δεν ισχύει για αυτή την υπηρεσία." }) };
       const origin = new URL(returnUrl).origin;
       const subBody = toFormBody({
         mode: "subscription",

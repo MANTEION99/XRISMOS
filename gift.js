@@ -64,7 +64,8 @@
     };
   }
 
-  function run() { promo(); after(); }
+  // Πριν την πληρωμή δεν δείχνουμε πια το δώρο της συνδρομής (μένει μόνο το κουτί μετά την πληρωμή).
+  function run() { after(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   // Οι σελίδες χτίζουν μέρος του περιεχομένου αργότερα (π.χ. η εβδομάδα στις τυχερές μέρες): ξαναδοκιμάζουμε λίγες φορές.
   var n = 0, iv = setInterval(function () { run(); if (++n > 20) clearInterval(iv); }, 1500);

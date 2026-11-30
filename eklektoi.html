@@ -119,8 +119,11 @@
 
   <div class="card hide" id="none">
     <h2>Πώς μπαίνεις στην ομάδα</h2>
-    <p>Διάλεξε την ερώτηση που σε καίει, γράψε τα στοιχεία σου και δες δωρεάν την πρώτη απάντηση. Στο τέλος πατάς «Μπες στην ομάδα των Εκλεκτών του Μαντείου» και η πλήρης απάντηση είναι η πρώτη σου ερώτηση ως μέλος.</p>
-    <p class="muted">12,90€ τον μήνα, μόνο με κάρτα, γιατί η IRIS δεν υποστηρίζει μηνιαίες χρεώσεις. Ακυρώνεις όποτε θέλεις.</p>
+    <p>Πάτα το κουμπί, πλήρωσε με κάρτα, και αμέσως έχεις τη σελίδα σου και την πρώτη σου ερώτηση.</p>
+    <button class="btn" type="button" id="joinBtn">Μπες στους Εκλεκτούς του Μαντείου<br><span style="font-size:.85em;font-weight:400">12,90€ τον μήνα</span></button>
+    <div class="err" id="joinErr"></div>
+    <p class="muted">Μόνο με κάρτα, Apple Pay ή Google Pay, γιατί η IRIS δεν υποστηρίζει μηνιαίες χρεώσεις. Ακυρώνεις όποτε θέλεις.</p>
+    <p style="margin-top:16px">Ή ξεκίνα από την ερώτηση που σε καίει και δες πρώτα δωρεάν την απάντηση:</p>
     <div class="grid">
       <a href="/epistrofi?src=eklektoi-join"><b>Η Επιστροφή</b>Θα γυρίσει;</a>
       <a href="/agapi?src=eklektoi-join"><b>Η Αγάπη</b>Με σκέφτεται ακόμα;</a>
@@ -470,6 +473,18 @@ async function start() {
     $("portal").onclick = () => alert("Στην πραγματική σελίδα εδώ ανοίγει η σελίδα του Stripe για διαχείριση ή ακύρωση.");
     return;
   }
+  const jb = $("joinBtn");
+  if (jb) jb.onclick = async () => {
+    jb.disabled = true; const old = jb.innerHTML; jb.textContent = "Ανοίγει η ασφαλής πληρωμή...";
+    try { window.manteioEvent && manteioEvent("eklektoi-koumpi-eggrafis"); } catch (e) {}
+    try {
+      const r = await fetch("/.netlify/functions/create-checkout", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool: "eklektoi", provider: "eklektoi", returnUrl: location.origin + "/eklektoi", src: (window.manteioSource && manteioSource()) || "" }) });
+      const d = await r.json().catch(() => ({}));
+      if (d.url) { location.href = d.url; return; }
+      throw new Error();
+    } catch (e) { jb.disabled = false; jb.innerHTML = old; $("joinErr").textContent = "Δεν άνοιξε η πληρωμή. Δοκίμασε ξανά σε λίγο."; $("joinErr").style.display = "block"; }
+  };
   let token = q.get("m") || "";
   if (q.get("sid")) {
     const r = await api({ action: "join", sid: q.get("sid") });
@@ -477,7 +492,7 @@ async function start() {
       token = r.d.token;
       show("welcome");
       const ret = q.get("ret") || "";
-      if (/^https:\/\/[^/]*manteio\.live\//.test(ret) || ret.startsWith(location.origin + "/")) {
+      if ((/^https:\/\/[^/]*manteio\.live\//.test(ret) || ret.startsWith(location.origin + "/")) && !/\/eklektoi(\?|$)/.test(ret)) {
         $("seeAnswer").href = ret + (ret.includes("?") ? "&" : "?") + "session_id=mb_" + token;
         show("seeAnswer");
       }
