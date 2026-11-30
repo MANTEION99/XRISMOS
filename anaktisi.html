@@ -23,7 +23,7 @@ ${x.link}
 
 Αν δεν θέλεις να λαμβάνεις άλλα email από το Μαντείο, πάτησε εδώ:
 ${x.unsub}`;
-  return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(x.email)+"&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+  return "https://mail.google.com/mail/u/astroaiuk2025@gmail.com/?view=cm&fs=1&to="+encodeURIComponent(x.email)+"&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
 }
 async function sent(rid,el){
   const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"sent",rid})});
