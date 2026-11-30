@@ -3,7 +3,7 @@
 <style>body{margin:0;background:#0B0A16;color:#F5F1E8;font:15px/1.5 Inter,Arial,sans-serif}.wrap{max-width:640px;margin:0 auto;padding:22px 14px 60px}h1{color:#D9B25C;font-size:22px;margin:0 0 6px}input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(217,178,92,.35);background:#0f0d22;color:#F5F1E8}button,a.b{display:inline-block;background:#D9B25C;color:#14122a;border:0;border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer;margin:8px 6px 0 0;text-decoration:none;font-size:14px}button.s{background:transparent;color:#D9B25C;border:1px solid #D9B25C}.c{border:1px solid rgba(217,178,92,.3);border-radius:12px;padding:12px;margin:10px 0;background:#121028}.n{font-weight:600;font-size:16px}.m{color:#9C96AE;font-size:13px}.hide{display:none}.done{opacity:.4}</style></head>
 <body><div class="wrap"><h1>Δεύτερη ευκαιρία</h1><div class="m">Όσοι πήραν δωρεάν απάντηση τις τελευταίες 3 μέρες και δεν πλήρωσαν. Πάτα «Στείλε» και το email φεύγει από το Μαντείο (mantio@manteio.live).</div>
 <div id="login"><input id="k" type="password" placeholder="Κωδικός (ο ίδιος με τη Μέτρηση)"><button id="go">Μπες</button><div id="e" style="color:#f0a0ac"></div></div>
-<div id="main" class="hide"><div class="c"><div class="n">Δοκιμή στο email μου</div><input id="te" type="email" placeholder="Το email σου"><button id="tb">Στείλε δοκιμή</button><div id="tm" class="m"></div></div><div id="sum" class="m"></div><div id="list"></div></div></div>
+<div id="main" class="hide"><div class="c"><div class="n">Αναζήτηση πελάτη</div><input id="sq" placeholder="Email ή όνομα"><button id="sb">Βρες</button><div id="sm" class="m"></div><div id="sr"></div></div><div class="c"><div class="n">Δοκιμή στο email μου</div><input id="te" type="email" placeholder="Το email σου"><button id="tb">Στείλε δοκιμή</button><div id="tm" class="m"></div></div><div id="sum" class="m"></div><div id="list"></div></div></div>
 <script>
 const $=id=>document.getElementById(id); let K=""; try{K=sessionStorage.getItem("ek_k")||""}catch(e){}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -28,6 +28,26 @@ async function load(){
   ${x.consent?`<button class="b" data-i="${i}">Στείλε</button>`:`<div class="m">Δεν θέλει email από το Μαντείο.</div>`}<div class="err" style="color:#f0a0ac;font-size:13px"></div></div>`).join("");
   document.querySelectorAll("button.b").forEach(b=>b.onclick=()=>{const x=d.list[+b.dataset.i];send(x.rid,$("c"+b.dataset.i),b)});
 }
+const TT={q2:"2η ερώτηση",q3:"3η ερώτηση"};
+const pre=t=>`<div style="white-space:pre-wrap;background:#0f0d22;border-radius:8px;padding:8px;margin-top:6px;font-size:14px;max-height:260px;overflow:auto">${esc(t)}</div>`;
+const row=(l,v)=>v?`<div><span class="m">${l}:</span> ${esc(v)}</div>`:"";
+$("sb").onclick=async()=>{const q=$("sq").value.trim();$("sm").textContent="Ψάχνει...";$("sr").innerHTML="";
+  const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"search",q})});
+  const d=await r.json().catch(()=>({}));if(!r.ok){$("sm").textContent=d.error||"Λάθος";return}
+  $("sm").textContent=d.count?`Βρέθηκαν ${d.count}`:"Δεν βρέθηκε τίποτα.";
+  $("sr").innerHTML=d.list.map((x,i)=>`<div class="c"><div class="n">${esc(x.title)}${x.kind==="question"?` <span class="m">(${TT[x.stage]||"ερώτηση"})</span>`:""}</div>
+  <div class="m">${new Date(x.createdAt).toLocaleString("el-GR")} · ${x.paid?"Πλήρωσε":"Δεν πλήρωσε"}</div>
+  <div style="margin-top:6px"><b>${esc(x.email)}</b> <button class="s cp" data-t="${esc(x.email)}">Αντιγραφή email</button></div>
+  ${row("Όνομα",cap(x.name1))}${row("Γέννηση",[x.dob1,x.tob1,x.pob1].filter(Boolean).join(" · "))}
+  ${row("Άλλο πρόσωπο",cap(x.name2))}${row("Γέννηση άλλου",[x.dob2,x.tob2,x.pob2].filter(Boolean).join(" · "))}
+  ${x.question?`<div style="margin-top:6px"><span class="m">Ερώτηση:</span> «${esc(x.question)}»</div>`:""}
+  ${x.viva.map(o=>`<div class="m">Viva/IRIS: ${o.amount}€ · ${o.paid?"πληρώθηκε":"δεν αναγνωρίστηκε"+(o.status?" ("+esc(o.status)+")":"")} · κωδικός ${esc(o.orderCode)}</div>`).join("")}
+  ${x.teaser?`<div style="margin-top:8px" class="m">Δωρεάν απάντηση</div>${pre(x.teaser)}`:""}
+  ${x.full?`<div style="margin-top:8px" class="m">Πληρωμένη απάντηση <button class="s cp" data-t="${esc(x.full)}">Αντιγραφή</button></div>${pre(x.full)}`:(x.paid||x.viva.some(o=>o.paid)?`<div style="margin-top:8px;color:#f0a0ac">Δεν βγήκε απάντηση${x.genError?": "+esc(x.genError):""}</div>`:"")}
+  </div>`).join("");
+  document.querySelectorAll(".cp").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.t).then(()=>{b.textContent="Αντιγράφηκε ✓"})});
+};
+$("sq").onkeydown=e=>{if(e.key==="Enter")$("sb").click()};
 let FIRST="";
 $("tb").onclick=async()=>{const to=$("te").value.trim();if(!to){$("tm").textContent="Γράψε το email σου.";return}
   $("tb").disabled=true;$("tm").textContent="Στέλνεται...";try{localStorage.setItem("ek_te",to)}catch(e){}

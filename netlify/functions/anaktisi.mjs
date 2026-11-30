@@ -3,6 +3,7 @@
 // POST { k, action: "sent", rid }: σημειώνει μόνο ότι στάλθηκε.
 import { readingStores, sentStore, unsubStore, isAdmin, pickCandidates, allDocs, PATHS, TITLES, unsubLink, emailHash, composeEmail } from "../lib/anaktisi.mjs";
 import { sendBrevo } from "../lib/brevo.mjs";
+import { getStore } from "@netlify/blobs";
 
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
@@ -14,6 +15,30 @@ export default async (req) => {
     if (b.action === "sent" && /^[0-9a-f-]{36}$/.test(String(b.rid || ""))) {
       await sentStore().setJSON(b.rid, { sentAt: new Date().toISOString() });
       return json(200, { ok: true });
+    }
+    if (b.action === "search") {
+      const q = String(b.q || "").trim().toLowerCase();
+      if (q.length < 3) return json(400, { error: "Γράψε τουλάχιστον 3 γράμματα." });
+      const [docs, orders] = await Promise.all([
+        Promise.all(readingStores().map(allDocs)).then(a => a.flat()),
+        allDocs(getStore({ name: "viva-orders", consistency: "strong" })).catch(() => [])
+      ]);
+      const hit = (d) => [d.email, d.inputs && d.inputs.name1, d.inputs && d.inputs.name2].some(v => String(v || "").toLowerCase().includes(q));
+      const found = docs.filter(d => d && d.id && hit(d)).sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)).slice(0, 40);
+      const byRid = new Map();
+      for (const o of orders) if (o && o.readingId) { if (!byRid.has(o.readingId)) byRid.set(o.readingId, []); byRid.get(o.readingId).push(o); }
+      const list = found.map(d => {
+        const i = d.inputs || {};
+        return {
+          rid: d.id, tool: d.tool || "epistrofi", title: TITLES[d.tool || "epistrofi"] || d.tool, kind: d.kind || "main", stage: d.stage || "",
+          createdAt: d.createdAt, email: d.email || "", name1: i.name1 || "", dob1: i.dob1 || "", tob1: i.tob1 || "", pob1: i.pob1 || "",
+          name2: i.name2 || "", dob2: i.dob2 || "", tob2: i.tob2 || "", pob2: i.pob2 || "",
+          question: d.question || i.question || "", paid: !!(d.paidSession || d.full || d.released),
+          teaser: d.teaser || "", full: d.full || d.partial || "", genError: d.genError || "",
+          viva: (byRid.get(d.id) || []).map(o => ({ amount: (o.amount || 0) / 100, paid: !!o.paid, status: o.lastStatus || "", createdAt: o.createdAt, paidAt: o.paidAt || "", orderCode: o.orderCode, email: o.email || "" }))
+        };
+      });
+      return json(200, { count: list.length, list });
     }
     if (b.action === "test") {
       const to = String(b.to || "").trim().toLowerCase();
