@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="el"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><title>Δεύτερη ευκαιρία</title>
 <style>body{margin:0;background:#0B0A16;color:#F5F1E8;font:15px/1.5 Inter,Arial,sans-serif}.wrap{max-width:640px;margin:0 auto;padding:22px 14px 60px}h1{color:#D9B25C;font-size:22px;margin:0 0 6px}input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(217,178,92,.35);background:#0f0d22;color:#F5F1E8}button,a.b{display:inline-block;background:#D9B25C;color:#14122a;border:0;border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer;margin:8px 6px 0 0;text-decoration:none;font-size:14px}button.s{background:transparent;color:#D9B25C;border:1px solid #D9B25C}.c{border:1px solid rgba(217,178,92,.3);border-radius:12px;padding:12px;margin:10px 0;background:#121028}.n{font-weight:600;font-size:16px}.m{color:#9C96AE;font-size:13px}.hide{display:none}.done{opacity:.4}</style></head>
-<body><div class="wrap"><h1>Δεύτερη ευκαιρία</h1><div class="m">Όσοι πήραν δωρεάν απάντηση τις τελευταίες 3 μέρες και δεν πλήρωσαν. Πάτα «Στείλε» και το email φεύγει από το Μαντείο (mantio@manteio.live).</div>
+<body><div class="wrap"><h1>Δεύτερη ευκαιρία</h1><div class="m">Όσοι πήραν δωρεάν απάντηση τις τελευταίες 3 μέρες και δεν πλήρωσαν. Πάτα «Στείλε» και το email φεύγει από το Μαντείο (mantio@manteio.live). <a href="/pelates" style="color:#D9B25C">Πελάτες</a></div>
 <div id="login"><input id="k" type="password" placeholder="Κωδικός (ο ίδιος με τη Μέτρηση)"><button id="go">Μπες</button><div id="e" style="color:#f0a0ac"></div></div>
-<div id="main" class="hide"><div class="c"><div class="n">Αναζήτηση πελάτη</div><input id="sq" placeholder="Email ή όνομα (άφησέ το κενό για τις τελευταίες 7 μέρες)"><button id="sb">Βρες</button><div id="sm" class="m"></div><div id="sr"></div></div><div class="c"><div class="n">Δοκιμή στο email μου</div><input id="te" type="email" placeholder="Το email σου"><button id="tb">Στείλε δοκιμή</button><div id="tm" class="m"></div></div><div id="sum" class="m"></div><div id="list"></div></div></div>
+<div id="main" class="hide"><div class="c"><div class="n">Δοκιμή στο email μου</div><input id="te" type="email" placeholder="Το email σου"><button id="tb">Στείλε δοκιμή</button><div id="tm" class="m"></div></div><div id="sum" class="m"></div><div id="list"></div></div></div>
 <script>
 const $=id=>document.getElementById(id); let K=""; try{K=sessionStorage.getItem("ek_k")||""}catch(e){}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -20,7 +20,7 @@ async function load(){
   const r=await fetch("/api/anaktisi?k="+encodeURIComponent(K));const d=await r.json().catch(()=>({}));
   if(!r.ok){$("e").textContent=d.error||"Λάθος";return}
   try{sessionStorage.setItem("ek_k",K)}catch(e){} $("login").classList.add("hide");$("main").classList.remove("hide");
-  FIRST=(d.list[0]&&d.list[0].rid)||"";search("");
+  FIRST=(d.list[0]&&d.list[0].rid)||"";
   $("sum").textContent=d.count?`${d.count} για email`:"Δεν υπάρχει κανείς αυτή τη στιγμή.";
   $("list").innerHTML=d.list.map((x,i)=>`<div class="c" id="c${i}"><div class="n">${esc(cap(x.name1))}${x.name2?` <span class="m">για ${esc(cap(x.name2))}</span>`:""}</div>
   <div>${esc(x.title)}</div><div class="m">${esc(x.email)} · ${new Date(x.createdAt).toLocaleString("el-GR")}</div>
@@ -28,30 +28,6 @@ async function load(){
   ${x.consent?`<button class="b" data-i="${i}">Στείλε</button>`:`<div class="m">Δεν θέλει email από το Μαντείο.</div>`}<div class="err" style="color:#f0a0ac;font-size:13px"></div></div>`).join("");
   document.querySelectorAll("button.b").forEach(b=>b.onclick=()=>{const x=d.list[+b.dataset.i];send(x.rid,$("c"+b.dataset.i),b)});
 }
-const TT={q2:"2η ερώτηση",q3:"3η ερώτηση"};
-const pre=t=>`<div style="white-space:pre-wrap;background:#0f0d22;border-radius:8px;padding:8px;margin-top:6px;font-size:14px;max-height:260px;overflow:auto">${esc(t)}</div>`;
-const row=(l,v)=>v?`<div><span class="m">${l}:</span> ${esc(v)}</div>`:"";
-async function search(q){$("sm").textContent="Φορτώνει...";$("sr").innerHTML="";
-  const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"search",q})});
-  const d=await r.json().catch(()=>({}));if(!r.ok){$("sm").textContent=d.error||"Λάθος";return}
-  $("sm").textContent=q?(d.count?`Βρέθηκαν ${d.count}`:"Δεν βρέθηκε τίποτα."):`Όλοι οι χρησμοί των τελευταίων 7 ημερών: ${d.count}`;
-  $("sr").innerHTML=d.list.map(x=>{const vpaid=x.viva.some(o=>o.paid);const paid=x.paid||vpaid;const bad=paid&&!x.full;
-  return `<div class="c" style="${bad?"border-color:#f0a0ac":""}"><div class="n">${esc(x.title)}${x.kind==="question"?` <span class="m">(${TT[x.stage]||"ερώτηση"})</span>`:""}</div>
-  <div class="m">${new Date(x.createdAt).toLocaleString("el-GR")} · <b style="color:${bad?"#f0a0ac":paid?"#9be3b0":"#9C96AE"}">${bad?"Πλήρωσε, χωρίς απάντηση":paid?"Πλήρωσε":"Δωρεάν"}</b></div>
-  <div style="margin-top:6px"><b>${esc(x.email)}</b> <button class="s cp" data-t="${esc(x.email)}">Αντιγραφή email</button></div>
-  ${row("Όνομα",cap(x.name1))}${row("Γέννηση",[x.dob1,x.tob1,x.pob1].filter(Boolean).join(" · "))}
-  ${row("Άλλο πρόσωπο",cap(x.name2))}${row("Γέννηση άλλου",[x.dob2,x.tob2,x.pob2].filter(Boolean).join(" · "))}
-  ${x.question?`<div style="margin-top:6px"><span class="m">Ερώτηση:</span> «${esc(x.question)}»</div>`:""}
-  ${x.viva.map(o=>`<div class="m">Viva/IRIS: ${o.amount}€ · ${o.paid?"πληρώθηκε":"δεν αναγνωρίστηκε"+(o.status?" ("+esc(o.status)+")":"")} · κωδικός ${esc(o.orderCode)}</div>`).join("")}
-  ${bad?`<div style="margin-top:6px;color:#f0a0ac">Δεν βγήκε απάντηση${x.genError?": "+esc(x.genError):""}</div>`:""}
-  ${(x.teaser||x.full)?`<details style="margin-top:8px"><summary style="cursor:pointer;color:#D9B25C">Δες απάντηση</summary>
-    ${x.teaser?`<div class="m" style="margin-top:8px">Δωρεάν απάντηση</div>${pre(x.teaser)}`:""}
-    ${x.full?`<div class="m" style="margin-top:8px">Πληρωμένη απάντηση <button class="s cp" data-t="${esc(x.full)}">Αντιγραφή</button></div>${pre(x.full)}`:""}</details>`:""}
-  </div>`}).join("");
-  document.querySelectorAll(".cp").forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.t).then(()=>{b.textContent="Αντιγράφηκε ✓"})});
-}
-$("sb").onclick=()=>search($("sq").value.trim());
-$("sq").onkeydown=e=>{if(e.key==="Enter")$("sb").click()};
 let FIRST="";
 $("tb").onclick=async()=>{const to=$("te").value.trim();if(!to){$("tm").textContent="Γράψε το email σου.";return}
   $("tb").disabled=true;$("tm").textContent="Στέλνεται...";try{localStorage.setItem("ek_te",to)}catch(e){}
