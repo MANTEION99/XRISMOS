@@ -24,7 +24,8 @@ export default async (req) => {
   const p = {
     name1: nameCase(b.name1), dob1: clip(b.dob1, 10), tob1: clip(b.tob1, 5), pob1: clip(b.pob1, 60),
     name2: nameCase(b.name2), dob2: clip(b.dob2, 10), tob2: clip(b.tob2, 5), pob2: clip(b.pob2, 60),
-    question: clip(b.question, 400)
+    question: clip(b.question, 400),
+    story: clip(b.story, 600)
   };
   // Ο χάρτης του παιδιού: φύλο και σχέση με όποιον τον παραγγέλνει.
   if (t.child) {

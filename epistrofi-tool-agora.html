@@ -392,6 +392,11 @@
         <input type="text" id="pob2" placeholder="π.χ. Θεσσαλονίκη" />
         <div class="time-note" style="font-size:12px;opacity:0.7;margin-top:6px;line-height:1.4;">Αν γεννήθηκες σε χωριό, γράψε την κοντινότερη πόλη.</div>
       </div>
+      <div class="field">
+        <label for="story">Πες στο Μαντείο τι έγινε μεταξύ σας (προαιρετικό)</label>
+        <textarea id="story" maxlength="600" rows="4" placeholder="π.χ. Χωρίσαμε πριν από 3 μήνες. Δεν ήταν δική μου απόφαση. Μιλάμε ακόμα κάπου κάπου. Θέλω να μάθω αν υπάρχει ελπίδα."></textarea>
+        <div class="time-note" style="font-size:12px;opacity:0.7;margin-top:6px;line-height:1.4;">Όσα περισσότερα γράψεις, τόσο πιο προσωπική θα είναι η απάντηση του Μαντείου.</div>
+      </div>
       <div id="emailFields">
         <div class="divider">ΠΟΥ ΝΑ ΣΟΥ ΤΟΝ ΚΡΑΤΗΣΟΥΜΕ</div>
         <div class="field">
@@ -599,14 +604,15 @@ function setLoadingText(t) {
 }
 function fillSavedFields() {
   if (!savedFields) return;
-  ['name1','dob1','tob1','pob1','name2','dob2','tob2','pob2'].forEach(k => { if ($(k)) $(k).value = savedFields[k] || ''; });
+  ['name1','dob1','tob1','pob1','name2','dob2','tob2','pob2','story'].forEach(k => { if ($(k)) $(k).value = savedFields[k] || ''; });
   if (window.syncDateFields) window.syncDateFields();
 }
 function readFields() {
   const v = (id) => $(id).value.trim();
   return {
     name1: v('name1'), dob1: $('dob1').value, tob1: $('tob1').value, pob1: v('pob1'),
-    name2: v('name2'), dob2: $('dob2').value, tob2: $('tob2').value, pob2: v('pob2')
+    name2: v('name2'), dob2: $('dob2').value, tob2: $('tob2').value, pob2: v('pob2'),
+    story: $('story') ? $('story').value.trim() : ''
   };
 }
 // Διορθώνει τα συνηθισμένα λάθη στο email πριν τον έλεγχο: ελληνικό πληκτρολόγιο, κενά, κόμμα αντί για τελεία,
@@ -864,7 +870,7 @@ $('enterBtn').addEventListener('click', () => {
   try { localStorage.setItem(ENTERED_KEY, '1'); } catch (e) {}
 });
 // Ό,τι γράφει στη φόρμα κρατιέται, ώστε μια ανανέωση να μην το σβήνει.
-['name1','dob1','tob1','pob1','name2','dob2','tob2','pob2'].forEach(k => {
+['name1','dob1','tob1','pob1','name2','dob2','tob2','pob2','story'].forEach(k => {
   const el = $(k);
   if (el) el.addEventListener('input', () => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readFields())); } catch (e) {}

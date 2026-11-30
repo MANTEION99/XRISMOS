@@ -431,6 +431,11 @@
         <div class="time-note">Αν γεννήθηκες σε χωριό, γράψε την κοντινότερη πόλη.</div>
       </div>
 
+      <div class="field">
+        <label for="story">Πες στο Μαντείο τι έγινε μεταξύ σας (προαιρετικό)</label>
+        <textarea id="story" maxlength="600" rows="4" placeholder="π.χ. Βγαίνουμε 2 μήνες. Μας αρέσουν τα ίδια, αλλά τσακωνόμαστε συχνά. Θέλω να μάθω αν έχουμε μέλλον μαζί."></textarea>
+        <div class="time-note" style="font-size:12px;opacity:0.7;margin-top:6px;line-height:1.4;">Όσα περισσότερα γράψεις, τόσο πιο προσωπική θα είναι η απάντηση του Μαντείου.</div>
+      </div>
       <div id="emailFields">
         <div class="divider">ΠΟΥ ΝΑ ΣΟΥ ΤΟΝ ΚΡΑΤΗΣΟΥΜΕ</div>
         <div class="field">
@@ -551,7 +556,7 @@ const TEASER_KEY = KEY('teaser');
 const ENTERED_KEY = KEY('entered');
 const EMAIL_KEY = 'manteio_email';
 const ERR_MARK = '<<<ΣΦΑΛΜΑ>>>';
-const FIELD_IDS = ['name1', 'dob1', 'tob1', 'pob1', 'name2', 'dob2', 'tob2', 'pob2', 'question'];
+const FIELD_IDS = ['name1', 'dob1', 'tob1', 'pob1', 'name2', 'dob2', 'tob2', 'pob2', 'question', 'story'];
 const params = new URLSearchParams(window.location.search);
 const sessionId = params.get('session_id');
 const readingIdParam = params.get('rid');

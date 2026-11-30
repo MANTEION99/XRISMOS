@@ -595,15 +595,23 @@ export function skyFor(toolId, p, data) {
   return skyBlock(p, data.charts, hasTime(p.tob1), new Date(), t.skySpec || null);
 }
 
+// Όσα έγραψε η πελάτισσα για την κατάσταση (προαιρετικό πεδίο στα εργαλεία της αγάπης).
+function storyBlock(p) {
+  const s = String((p && p.story) || "").trim();
+  if (!s) return "";
+  return `\n\nΤι έγραψε ο/η ${p.name1} για την κατάσταση, με δικά του/της λόγια: «${s}»
+Λάβε το υπόψη για να γίνει η απάντηση πιο προσωπική και να μιλά για τη δική του/της ιστορία. Μην το επαναλαμβάνεις αυτούσιο, μην αλλάζεις τα αστρολογικά δεδομένα εξαιτίας του, και αν αναφέρει θέματα υγείας, νομικά ή χρήματα, μην δώσεις συμβουλές γι' αυτά.`;
+}
+
 export function teaserPromptFor(toolId, p, data) {
   const t = TOOLS[toolId];
-  const prompt = t.teaser(p, dataBlock(toolId, p, data));
+  const prompt = t.teaser(p, dataBlock(toolId, p, data) + storyBlock(p));
   // Όπου η πελάτισσα γράφει δική της ερώτηση, ο κανόνας ασφαλείας ισχύει ήδη από τη δωρεάν αρχή.
   return t.needQuestion ? `${REDIRECT_RULES}\n\nΑν η ερώτηση ΔΕΝ ανήκει σε καμία από αυτές τις περιπτώσεις, ακολουθείς κανονικά τις οδηγίες:\n\n${prompt}` : prompt;
 }
 
 export function fullPromptFor(toolId, p, data, teaser) {
-  return TOOLS[toolId].full(p, dataBlock(toolId, p, data), teaser, skyFor(toolId, p, data));
+  return TOOLS[toolId].full(p, dataBlock(toolId, p, data) + storyBlock(p), teaser, skyFor(toolId, p, data));
 }
 
 // 2η και 3η ερώτηση: ίδια δεδομένα, νέα ερώτηση, με τους κανόνες για ερωτήσεις εκτός θέματος.
@@ -623,7 +631,7 @@ export function questionPromptFor(toolId, p, data, previous, question, stage = "
   const ownSource = { astro2: "τον ΔΙΚΟ ΤΗΣ χάρτη μόνο", astro1: "τον χάρτη της", numerology: "τους αριθμούς της", taro: "τα ίδια τρία χαρτιά", open: "τον χάρτη της" }[t.kind];
   return `${voice(t.kind === "taro" ? "η αναγνώστρια ταρώ" : t.kind === "numerology" ? "η αριθμολόγος" : "ο αστρολόγος", "")}
 
-${dataBlock(toolId, p, data)}
+${dataBlock(toolId, p, data)}${storyBlock(p)}
 
 ${sky}
 

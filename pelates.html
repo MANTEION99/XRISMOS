@@ -23,6 +23,7 @@ async function search(q){$("sm").textContent="Φορτώνει...";$("sr").inner
   ${row("Όνομα",cap(x.name1))}${row("Γέννηση",[x.dob1,x.tob1,x.pob1].filter(Boolean).join(" · "))}
   ${row("Άλλο πρόσωπο",cap(x.name2))}${row("Γέννηση άλλου",[x.dob2,x.tob2,x.pob2].filter(Boolean).join(" · "))}
   ${x.question?`<div style="margin-top:6px"><span class="m">Ερώτηση:</span> «${esc(x.question)}»</div>`:""}
+  ${x.story?`<div style="margin-top:6px"><span class="m">Τι έγραψε:</span> «${esc(x.story)}»</div>`:""}
   ${x.viva.map(o=>`<div class="m">Viva/IRIS: ${o.amount}€ · ${o.paid?"πληρώθηκε":"δεν αναγνωρίστηκε"+(o.status?" ("+esc(o.status)+")":"")} · κωδικός ${esc(o.orderCode)}</div>`).join("")}
   ${bad?`<div style="margin-top:6px;color:#f0a0ac">Δεν βγήκε απάντηση${x.genError?": "+esc(x.genError):""}</div>`:""}
   ${(x.teaser||x.full)?`<details style="margin-top:8px"><summary style="cursor:pointer;color:#D9B25C">Δες απάντηση</summary>

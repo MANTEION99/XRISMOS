@@ -23,7 +23,8 @@ export default async (req) => {
     name1: nameCase(b.name1), dob1: clip(b.dob1, 10), tob1: clip(b.tob1, 5), pob1: clip(b.pob1, 60),
     lat1: b.lat1, lon1: b.lon1, tzone1: b.tzone1,
     name2: nameCase(b.name2), dob2: clip(b.dob2, 10), tob2: clip(b.tob2, 5), pob2: clip(b.pob2, 60),
-    lat2: b.lat2, lon2: b.lon2, tzone2: b.tzone2
+    lat2: b.lat2, lon2: b.lon2, tzone2: b.tzone2,
+    story: String(b.story || "").trim().slice(0, 600)
   };
   const email = normalizeEmail(b.email);
   const marketingConsent = b.consent === true;
