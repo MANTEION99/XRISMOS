@@ -18,13 +18,16 @@ export default async (req) => {
     }
     if (b.action === "search") {
       const q = String(b.q || "").trim().toLowerCase();
-      if (q.length < 3) return json(400, { error: "Γράψε τουλάχιστον 3 γράμματα." });
+      const recent = !q;
+      if (!recent && q.length < 3) return json(400, { error: "Γράψε τουλάχιστον 3 γράμματα." });
       const [docs, orders] = await Promise.all([
         Promise.all(readingStores().map(allDocs)).then(a => a.flat()),
         allDocs(getStore({ name: "viva-orders", consistency: "strong" })).catch(() => [])
       ]);
       const hit = (d) => [d.email, d.inputs && d.inputs.name1, d.inputs && d.inputs.name2].some(v => String(v || "").toLowerCase().includes(q));
-      const found = docs.filter(d => d && d.id && hit(d)).sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)).slice(0, 40);
+      const since = Date.now() - 7 * 86400000;
+      const found = docs.filter(d => d && d.id && d.email && (recent ? Date.parse(d.createdAt || 0) >= since : hit(d)))
+        .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)).slice(0, recent ? 300 : 40);
       const byRid = new Map();
       for (const o of orders) if (o && o.readingId) { if (!byRid.has(o.readingId)) byRid.set(o.readingId, []); byRid.get(o.readingId).push(o); }
       const list = found.map(d => {
