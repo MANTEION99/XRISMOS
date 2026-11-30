@@ -96,9 +96,10 @@ export function composeEmail(d, origin) {
     ? ["Ρώτησες το Μαντείο:", `«${q}»`, "Είσαι ένα βήμα πριν μάθεις την απάντηση."]
     : [HOOKS[tool] || `Ο χρησμός σου «${TITLES[tool]}» έμεινε στη μέση.`];
   const kept = "Ο χρησμός σου έμεινε στη μέση. Το Μαντείο τον κράτησε για σένα, όπως τον άφησες.";
-  const gift = "Και κάτι ακόμα: με τον χρησμό σου παίρνεις δώρο έναν μήνα στους Εκλεκτούς του ΜΑΝΤΕΙΟΥ. Το Μαντείο παρακολουθεί τον χάρτη σου και σου γράφει πριν από κάθε σημαντική στιγμή, σαν να έχεις τον δικό σου αστρολόγο.";
+  const giftHead = "Με τον χρησμό σου, 1 μήνας στους Εκλεκτούς του ΜΑΝΤΕΙΟΥ";
+  const gift = "Εκεί το Μαντείο παρακολουθεί τον χάρτη σου και σου γράφει πριν από κάθε σημαντική στιγμή, σαν να έχεις τον δικό σου αστρολόγο.";
   const subject = "Ο χρησμός σου σε περιμένει";
-  const text = [greet, "", ...hookLines, "", kept, "", "Δες ολόκληρο τον χρησμό σου εδώ:", link, "", gift, "",
+  const text = [greet, "", ...hookLines, "", kept, "", "Δες ολόκληρο τον χρησμό σου εδώ:", link, "", "ΔΩΡΟ", giftHead, "", gift, "",
     "Δες τι περιλαμβάνουν οι Εκλεκτοί του Μαντείου:", eklektoi, "", "Με αγάπη,", "Το Μαντείο", "",
     "Αν δεν θέλεις να λαμβάνεις άλλα email από το Μαντείο, πάτησε εδώ:", unsub].join("\n");
   const p = (s, st = "") => `<p style="margin:0 0 16px;${st}">${s}</p>`;
@@ -107,6 +108,8 @@ export function composeEmail(d, origin) {
   const html = `<!DOCTYPE html><html lang="el"><body style="margin:0;background:#0B0A16"><div style="max-width:560px;margin:0 auto;padding:28px 20px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.6;color:#F5F1E8;background:#0B0A16">
 <p style="margin:0 0 22px;text-align:center;color:#D9B25C;letter-spacing:3px;font-size:13px">ΤΟ ΜΑΝΤΕΙΟ</p>
 ${p(escH(greet))}${hookHtml}${p(escH(kept))}${btn(link, "Δες ολόκληρο τον χρησμό σου")}
+<p style="margin:6px 0 4px;text-align:center;color:#D9B25C;letter-spacing:3px;font-weight:bold">ΔΩΡΟ</p>
+<p style="margin:0 0 16px;text-align:center;font-weight:bold">${escH(giftHead)}</p>
 ${p(escH(gift))}${btn(eklektoi, "Δες τι περιλαμβάνουν οι Εκλεκτοί")}
 ${p("Με αγάπη,<br>Το Μαντείο")}
 <p style="margin:28px 0 0;font-size:12px;color:#9C96AE;text-align:center">Αν δεν θέλεις να λαμβάνεις άλλα email από το Μαντείο, <a href="${escH(unsub)}" style="color:#9C96AE">πάτησε εδώ</a>.</p>
