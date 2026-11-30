@@ -1,35 +1,19 @@
 <!DOCTYPE html>
 <html lang="el"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><title>Δεύτερη ευκαιρία</title>
 <style>body{margin:0;background:#0B0A16;color:#F5F1E8;font:15px/1.5 Inter,Arial,sans-serif}.wrap{max-width:640px;margin:0 auto;padding:22px 14px 60px}h1{color:#D9B25C;font-size:22px;margin:0 0 6px}input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(217,178,92,.35);background:#0f0d22;color:#F5F1E8}button,a.b{display:inline-block;background:#D9B25C;color:#14122a;border:0;border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer;margin:8px 6px 0 0;text-decoration:none;font-size:14px}button.s{background:transparent;color:#D9B25C;border:1px solid #D9B25C}.c{border:1px solid rgba(217,178,92,.3);border-radius:12px;padding:12px;margin:10px 0;background:#121028}.n{font-weight:600;font-size:16px}.m{color:#9C96AE;font-size:13px}.hide{display:none}.done{opacity:.4}</style></head>
-<body><div class="wrap"><h1>Δεύτερη ευκαιρία</h1><div class="m">Όσοι πήραν δωρεάν απάντηση τις τελευταίες 3 μέρες και δεν πλήρωσαν. Πάτα «Άνοιξε email», στείλε το από το Gmail, και μετά «Στάλθηκε».</div>
+<body><div class="wrap"><h1>Δεύτερη ευκαιρία</h1><div class="m">Όσοι πήραν δωρεάν απάντηση τις τελευταίες 3 μέρες και δεν πλήρωσαν. Πάτα «Στείλε» και το email φεύγει από το Μαντείο (mantio@manteio.live).</div>
 <div id="login"><input id="k" type="password" placeholder="Κωδικός (ο ίδιος με τη Μέτρηση)"><button id="go">Μπες</button><div id="e" style="color:#f0a0ac"></div></div>
 <div id="main" class="hide"><div id="sum" class="m"></div><div id="list"></div></div></div>
 <script>
 const $=id=>document.getElementById(id); let K=""; try{K=sessionStorage.getItem("ek_k")||""}catch(e){}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cap=s=>{s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):""};
-function mail(x){
-  const name=cap(x.name1);
-  const subject="Ο χρησμός σου σε περιμένει";
-  const body=`${name?`Γεια σου ${name},`:"Γεια σου,"}
-
-Ο χρησμός σου στο «${x.title}» έμεινε στη μέση. Το Μαντείο τον κράτησε για σένα, όπως τον άφησες, μαζί με όλα τα στοιχεία σου.
-
-Μπορείς να τον δεις ολόκληρο εδώ:
-${x.link}
-
-Και κάτι ακόμα: με τον χρησμό σου παίρνεις δώρο έναν μήνα στους Εκλεκτούς του ΜΑΝΤΕΙΟΥ. Το Μαντείο παρακολουθεί τον χάρτη σου και σου γράφει πριν από κάθε σημαντική στιγμή, σαν να έχεις τον δικό σου αστρολόγο.
-
-Με αγάπη,
-Το Μαντείο
-
-Αν δεν θέλεις να λαμβάνεις άλλα email από το Μαντείο, πάτησε εδώ:
-${x.unsub}`;
-  return "https://mail.google.com/mail/u/astroaiuk2025@gmail.com/?view=cm&fs=1&to="+encodeURIComponent(x.email)+"&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
-}
-async function sent(rid,el){
-  const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"sent",rid})});
-  if(r.ok){el.classList.add("done");el.querySelector(".s").textContent="Στάλθηκε ✓";el.querySelector(".s").disabled=true}
+async function send(rid,el,btn){
+  btn.disabled=true;btn.textContent="Στέλνεται...";
+  const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"send",rid})});
+  const d=await r.json().catch(()=>({}));
+  if(r.ok){el.classList.add("done");btn.textContent="Στάλθηκε ✓"}
+  else{btn.disabled=false;btn.textContent="Στείλε";el.querySelector(".err").textContent=d.error||"Κάτι πήγε στραβά."}
 }
 async function load(){
   $("e").textContent="Φορτώνει...";
@@ -38,9 +22,10 @@ async function load(){
   try{sessionStorage.setItem("ek_k",K)}catch(e){} $("login").classList.add("hide");$("main").classList.remove("hide");
   $("sum").textContent=d.count?`${d.count} για email`:"Δεν υπάρχει κανείς αυτή τη στιγμή.";
   $("list").innerHTML=d.list.map((x,i)=>`<div class="c" id="c${i}"><div class="n">${esc(cap(x.name1))}${x.name2?` <span class="m">για ${esc(cap(x.name2))}</span>`:""}</div>
-  <div>${esc(x.title)}</div><div class="m">${esc(x.email)} · ${new Date(x.createdAt).toLocaleString("el-GR")}${x.consent?" · συγκατάθεση ✓":""}</div>
-  <a class="b" href="${esc(mail(x))}" target="_blank" rel="noopener">Άνοιξε email</a><button class="s" data-i="${i}">Στάλθηκε</button></div>`).join("");
-  document.querySelectorAll("button.s").forEach(b=>b.onclick=()=>{const x=d.list[+b.dataset.i];sent(x.rid,$("c"+b.dataset.i))});
+  <div>${esc(x.title)}</div><div class="m">${esc(x.email)} · ${new Date(x.createdAt).toLocaleString("el-GR")}</div>
+  ${x.question?`<div class="m">«${esc(x.question)}»</div>`:""}
+  ${x.consent?`<button class="b" data-i="${i}">Στείλε</button>`:`<div class="m">Δεν θέλει email από το Μαντείο.</div>`}<div class="err" style="color:#f0a0ac;font-size:13px"></div></div>`).join("");
+  document.querySelectorAll("button.b").forEach(b=>b.onclick=()=>{const x=d.list[+b.dataset.i];send(x.rid,$("c"+b.dataset.i),b)});
 }
 $("go").onclick=()=>{K=$("k").value;load()}; if(K)load();
 </script></body></html>
