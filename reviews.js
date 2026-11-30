@@ -50,6 +50,8 @@
   }
 
   // Κάτω από τον δωρεάν χρησμό: πρώτα οι κριτικές αγοραστριών (αν υπάρχουν), μετά τα σχόλια του Facebook.
+  // Για το παράθυρο πληρωμής (pay-choice.js): πρώτα οι κριτικές πελατών, μετά τα σχόλια του Facebook. Καμία νέα κλήση.
+  window.manteioProof = FB_COMMENTS.map(function (c) { return { who: c[0], text: c[1] }; });
   function renderProof() {
     var box = document.getElementById('socialProof');
     if (!box || box.dataset.done) return;
@@ -72,6 +74,10 @@
       reviewsWrap.appendChild(el('p', 'proof-sub', stars(Math.round(d.avg)) + '  ' + String(d.avg).replace('.', ',') + ' από 5 · ' + d.count + (d.count === 1 ? ' κριτική' : ' κριτικές')));
       var s = el('div', 'proof-strip');
       d.items.forEach(function (it) { s.appendChild(card(it.name, it.text || '', { rating: it.rating, tool: it.tool })); });
+      try {
+        var rv = d.items.filter(function (it) { return it.text; }).map(function (it) { return { who: it.name, text: it.text, rating: it.rating }; });
+        window.manteioProof = rv.concat(FB_COMMENTS.map(function (c) { return { who: c[0], text: c[1] }; }));
+      } catch (e) {}
       reviewsWrap.appendChild(s);
     }).catch(function () {});
   }
