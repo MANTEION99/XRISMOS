@@ -64,7 +64,7 @@
   send({ t: "v", p: page, s: src0, r: ret, h: first });
   var tool = page.replace(/^\//, "") || "arxiki";
   var once = {};
-  function ev(name) { if (once[name]) return; once[name] = 1; send({ t: "e", e: name }); }
+  function ev(name) { if (once[name]) return; once[name] = 1; send({ t: "e", e: name, r: ret }); }
   window.manteioEvent = ev;
   var of = window.fetch;
   if (of) window.fetch = function (u) {

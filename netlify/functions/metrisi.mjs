@@ -56,6 +56,8 @@ export default async (req) => {
         if (u) { data.u = data.u || {}; if (data.u[u]) break; data.u[u] = 1; }
         data.e[e] = (data.e[e] || 0) + 1;
         if (r && e.startsWith("pliromeni:")) { data.pr = data.pr || {}; data.pr[r] = (data.pr[r] || 0) + 1; }
+        // Πάτησαν πληρωμή: νέοι (n) ή ξαναήρθαν (r), συνολικά και ανά εργαλείο
+        if (r && e.startsWith("pliromi-koumpi:")) { data.kr = data.kr || {}; data.kr[r] = (data.kr[r] || 0) + 1; const kt = e.slice(15) + ":" + r; data.ktr = data.ktr || {}; data.ktr[kt] = (data.ktr[kt] || 0) + 1; }
       }
       const opt = cur && cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true };
       const res = await st.setJSON(day, data, opt);
