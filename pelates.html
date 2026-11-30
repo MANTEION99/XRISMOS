@@ -3,7 +3,7 @@
 <style>body{margin:0;background:#0B0A16;color:#F5F1E8;font:15px/1.5 Inter,Arial,sans-serif}.wrap{max-width:640px;margin:0 auto;padding:22px 14px 60px}h1{color:#D9B25C;font-size:22px;margin:0 0 6px}input{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid rgba(217,178,92,.35);background:#0f0d22;color:#F5F1E8}button,a.b{display:inline-block;background:#D9B25C;color:#14122a;border:0;border-radius:10px;padding:9px 12px;font-weight:600;cursor:pointer;margin:8px 6px 0 0;text-decoration:none;font-size:14px}button.s{background:transparent;color:#D9B25C;border:1px solid #D9B25C}.c{border:1px solid rgba(217,178,92,.3);border-radius:12px;padding:12px;margin:10px 0;background:#121028}.n{font-weight:600;font-size:16px}.m{color:#9C96AE;font-size:13px}.hide{display:none}.done{opacity:.4}</style></head>
 <body><div class="wrap"><h1>Πελάτες</h1><div class="m">Όλοι οι χρησμοί των τελευταίων 7 ημερών, δωρεάν και πληρωμένοι. <a href="/anaktisi" style="color:#D9B25C">Δεύτερη ευκαιρία</a></div>
 <div id="login"><input id="k" type="password" placeholder="Κωδικός (ο ίδιος με τη Μέτρηση)"><button id="go">Μπες</button><div id="e" style="color:#f0a0ac"></div></div>
-<div id="main" class="hide"><div class="c"><div class="n">Αναζήτηση</div><input id="sq" placeholder="Email ή όνομα (άφησέ το κενό για τις τελευταίες 7 μέρες)"><button id="sb">Βρες</button><div id="sm" class="m"></div><div id="sr"></div></div></div></div>
+<div id="main" class="hide"><button id="dl" style="margin:0 0 10px">Κατέβασε αρχείο (Excel)</button><div class="c"><div class="n">Αναζήτηση</div><input id="sq" placeholder="Email ή όνομα (άφησέ το κενό για τις τελευταίες 7 μέρες)"><button id="sb">Βρες</button><div id="sm" class="m"></div><div id="sr"></div></div></div></div>
 <script>
 
 const $=id=>document.getElementById(id); let K=""; try{K=sessionStorage.getItem("ek_k")||""}catch(e){}
@@ -34,6 +34,10 @@ async function search(q){$("sm").textContent="Φορτώνει...";$("sr").inner
 }
 $("sb").onclick=()=>search($("sq").value.trim());
 $("sq").onkeydown=e=>{if(e.key==="Enter")$("sb").click()};
+$("dl").onclick=async()=>{const b=$("dl");b.disabled=true;b.textContent="Ετοιμάζεται...";
+  const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"export"})});
+  if(r.ok){const blob=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="xrismoi-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();b.textContent="Κατέβασε αρχείο (Excel)"}
+  else b.textContent="Λάθος, δοκίμασε ξανά";b.disabled=false};
 async function enter(){$("e").textContent="Φορτώνει...";
   const r=await fetch("/api/anaktisi?k="+encodeURIComponent(K));
   if(!r.ok){$("e").textContent="Λάθος κωδικός.";return}

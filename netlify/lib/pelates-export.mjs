@@ -1,0 +1,62 @@
+// Αρχείο πελατών (για Excel) και ημερήσια σύνοψη: όλοι οι χρησμοί με στοιχεία, ερώτηση, πληρωμή και αν βγήκε απάντηση.
+import { getStore } from "@netlify/blobs";
+import { readingStores, allDocs, TITLES } from "./anaktisi.mjs";
+
+const STAGE = { q2: "2η ερώτηση", q3: "3η ερώτηση" };
+const athens = (iso) => {
+  const d = new Date(iso || 0);
+  if (isNaN(d)) return ["", ""];
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+  const g = (t) => (f.find(p => p.type === t) || {}).value || "";
+  return [`${g("year")}-${g("month")}-${g("day")}`, `${g("hour")}:${g("minute")}`];
+};
+
+export async function loadAll() {
+  const [docs, orders] = await Promise.all([
+    Promise.all([...readingStores(), getStore({ name: "epistrofi-questions", consistency: "strong" })].map(allDocs)).then(a => a.flat()),
+    allDocs(getStore({ name: "viva-orders", consistency: "strong" })).catch(() => [])
+  ]);
+  const byRid = new Map();
+  for (const o of orders) if (o && o.readingId) { if (!byRid.has(o.readingId)) byRid.set(o.readingId, []); byRid.get(o.readingId).push(o); }
+  return docs.filter(d => d && d.id && d.email).map(d => {
+    const i = d.inputs || {}, tool = d.tool || "epistrofi";
+    const viva = byRid.get(d.id) || [];
+    const vivaPaid = viva.filter(o => o.paid);
+    const paid = !!((d.paidSession && !d.redirect) || d.full || d.released || vivaPaid.length);
+    const [day, time] = athens(d.createdAt);
+    return {
+      day, time, createdAt: d.createdAt || "", tool: TITLES[tool] || tool,
+      kind: d.kind === "question" ? (STAGE[d.stage] || "ερώτηση") : "πρώτος χρησμός",
+      name1: i.name1 || "", dob1: i.dob1 || "", tob1: i.tob1 || "", pob1: i.pob1 || "",
+      name2: i.name2 || "", dob2: i.dob2 || "", tob2: i.tob2 || "", pob2: i.pob2 || "",
+      question: d.question || i.question || "", story: i.story || "",
+      paid, amount: vivaPaid.reduce((s, o) => s + (o.amount || 0) / 100, 0),
+      method: vivaPaid.length ? "IRIS/Viva" : (paid && d.paidSession ? "κάρτα" : ""),
+      freeAnswer: d.teaser ? "ναι" : "όχι",
+      paidAnswer: paid ? (d.full ? "ναι" : "ΟΧΙ") : "",
+      email: d.email || ""
+    };
+  }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+const COLS = [["day", "Ημερομηνία"], ["time", "Ώρα"], ["tool", "Εργαλείο"], ["kind", "Είδος"], ["name1", "Όνομα"], ["dob1", "Γέννηση"], ["tob1", "Ώρα γέννησης"], ["pob1", "Τόπος γέννησης"],
+  ["name2", "Άλλο πρόσωπο"], ["dob2", "Γέννηση άλλου"], ["tob2", "Ώρα άλλου"], ["pob2", "Τόπος άλλου"], ["question", "Ερώτηση"], ["story", "Τι έγραψε"],
+  ["paid", "Πλήρωσε"], ["method", "Τρόπος"], ["amount", "Ποσό IRIS (€)"], ["freeAnswer", "Βγήκε δωρεάν απάντηση"], ["paidAnswer", "Βγήκε πληρωμένη απάντηση"], ["email", "Email"]];
+
+export function toCSV(rows) {
+  const cell = (v) => {
+    if (typeof v === "boolean") v = v ? "ναι" : "όχι";
+    if (typeof v === "number") v = v ? String(v).replace(".", ",") : "";
+    v = String(v ?? "").replace(/\r?\n/g, " ");
+    return /[;"]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+  };
+  return "﻿" + [COLS.map(c => c[1]).join(";"), ...rows.map(r => COLS.map(c => cell(r[c[0]])).join(";"))].join("\r\n");
+}
+
+export async function paymentsOfDay(day) {
+  try {
+    const d = await getStore({ name: "metrisi", consistency: "strong" }).get(day, { type: "json" });
+    const e = (d && d.e) || {};
+    return Object.entries(e).filter(([k]) => k.startsWith("pliromeni:")).reduce((s, [, v]) => s + (Number(v) || 0), 0);
+  } catch (e) { return null; }
+}

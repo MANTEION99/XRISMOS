@@ -4,6 +4,7 @@
 import { readingStores, sentStore, unsubStore, isAdmin, pickCandidates, allDocs, PATHS, TITLES, unsubLink, emailHash, composeEmail } from "../lib/anaktisi.mjs";
 import { sendBrevo } from "../lib/brevo.mjs";
 import { getStore } from "@netlify/blobs";
+import { loadAll, toCSV } from "../lib/pelates-export.mjs";
 
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
@@ -15,6 +16,10 @@ export default async (req) => {
     if (b.action === "sent" && /^[0-9a-f-]{36}$/.test(String(b.rid || ""))) {
       await sentStore().setJSON(b.rid, { sentAt: new Date().toISOString() });
       return json(200, { ok: true });
+    }
+    if (b.action === "export") {
+      const csv = toCSV(await loadAll());
+      return new Response(csv, { status: 200, headers: { "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "no-store" } });
     }
     if (b.action === "search") {
       const q = String(b.q || "").trim().toLowerCase();
