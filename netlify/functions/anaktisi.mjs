@@ -15,6 +15,16 @@ export default async (req) => {
       await sentStore().setJSON(b.rid, { sentAt: new Date().toISOString() });
       return json(200, { ok: true });
     }
+    if (b.action === "test") {
+      const to = String(b.to || "").trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return json(400, { error: "Γράψε σωστό email." });
+      let d = null;
+      if (/^[0-9a-f-]{36}$/.test(String(b.rid || ""))) for (const st of readingStores()) { d = await st.get(b.rid, { type: "json" }).catch(() => null); if (d) break; }
+      if (!d) d = { id: "00000000-0000-0000-0000-000000000000", tool: "oikonomika", email: to, inputs: { name1: "Μαρία", question: "Πότε θα ξεχρεώσω;" } };
+      const m = composeEmail({ ...d, email: to }, u.origin);
+      try { await sendBrevo({ to, ...m, subject: "[Δοκιμή] " + m.subject }); return json(200, { ok: true }); }
+      catch (e) { console.error(e); return json(502, { error: "Η αποστολή απέτυχε: " + e.message }); }
+    }
     if (b.action === "send" && /^[0-9a-f-]{36}$/.test(String(b.rid || ""))) {
       if (await sentStore().get(b.rid)) return json(409, { error: "Έχει ήδη σταλεί." });
       let d = null;
