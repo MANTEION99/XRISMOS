@@ -1,6 +1,7 @@
 // Αρχείο πελατών (για Excel) και ημερήσια σύνοψη: όλοι οι χρησμοί με στοιχεία, ερώτηση, πληρωμή και αν βγήκε απάντηση.
 import { getStore } from "@netlify/blobs";
-import { readingStores, allDocs, TITLES } from "./anaktisi.mjs";
+import { allDocs, TITLES } from "./anaktisi.mjs";
+import { recentDocs } from "./pelates-index.mjs";
 
 const STAGE = { q2: "2η ερώτηση", q3: "3η ερώτηση" };
 const athens = (iso) => {
@@ -11,9 +12,9 @@ const athens = (iso) => {
   return [`${g("year")}-${g("month")}-${g("day")}`, `${g("hour")}:${g("minute")}`];
 };
 
-export async function loadAll() {
+export async function loadAll(days = 7) {
   const [docs, orders] = await Promise.all([
-    Promise.all([...readingStores(), getStore({ name: "epistrofi-questions", consistency: "strong" })].map(allDocs)).then(a => a.flat()),
+    recentDocs(days),
     allDocs(getStore({ name: "viva-orders", consistency: "strong" })).catch(() => [])
   ]);
   const byRid = new Map();

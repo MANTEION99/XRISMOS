@@ -7,7 +7,7 @@ const athensDay = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/At
 
 export default async () => {
   const day = athensDay(new Date(Date.now() - 3600000));
-  const rows = (await loadAll()).filter(r => r.day === day);
+  const rows = (await loadAll(2)).filter(r => r.day === day);
   const main = rows.filter(r => r.kind === "πρώτος χρησμός").length;
   const paid = rows.filter(r => r.paid).length;
   const noAnswer = rows.filter(r => r.paid && r.paidAnswer === "ΟΧΙ");

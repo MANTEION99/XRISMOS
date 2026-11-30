@@ -5,6 +5,7 @@ import { readingStores, sentStore, unsubStore, isAdmin, pickCandidates, allDocs,
 import { sendBrevo } from "../lib/brevo.mjs";
 import { getStore } from "@netlify/blobs";
 import { loadAll, toCSV } from "../lib/pelates-export.mjs";
+import { recentDocs } from "../lib/pelates-index.mjs";
 
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
@@ -18,7 +19,7 @@ export default async (req) => {
       return json(200, { ok: true });
     }
     if (b.action === "export") {
-      const csv = toCSV(await loadAll());
+      const csv = toCSV(await loadAll(7));
       return new Response(csv, { status: 200, headers: { "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "no-store" } });
     }
     if (b.action === "search") {
@@ -26,7 +27,7 @@ export default async (req) => {
       const recent = !q;
       if (!recent && q.length < 3) return json(400, { error: "Γράψε τουλάχιστον 3 γράμματα." });
       const [docs, orders] = await Promise.all([
-        Promise.all([...readingStores(), getStore({ name: "epistrofi-questions", consistency: "strong" })].map(allDocs)).then(a => a.flat()),
+        recent ? recentDocs(7) : Promise.all([...readingStores(), getStore({ name: "epistrofi-questions", consistency: "strong" })].map(allDocs)).then(a => a.flat()),
         allDocs(getStore({ name: "viva-orders", consistency: "strong" })).catch(() => [])
       ]);
       const hit = (d) => [d.email, d.inputs && d.inputs.name1, d.inputs && d.inputs.name2].some(v => String(v || "").toLowerCase().includes(q));
@@ -78,12 +79,12 @@ export default async (req) => {
     return json(400, { error: "Λάθος αίτημα." });
   }
   if (!isAdmin(u.searchParams.get("k"))) return json(401, { error: "Λάθος κωδικός." });
+  const days = Math.min(14, Math.max(1, parseInt(u.searchParams.get("d") || "3", 10) || 3));
   const [docs, sentList, unsubList] = await Promise.all([
-    Promise.all(readingStores().map(allDocs)).then(a => a.flat()),
+    recentDocs(days + 1),
     sentStore().list().then(r => new Set(r.blobs.map(b => b.key))),
     unsubStore().list().then(r => new Set(r.blobs.map(b => b.key)))
   ]);
-  const days = Math.min(14, Math.max(1, parseInt(u.searchParams.get("d") || "3", 10) || 3));
   const list = pickCandidates(docs, { days, sent: sentList, unsub: unsubList }).map(d => {
     const tool = d.tool || "epistrofi";
     return {
