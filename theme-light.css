@@ -1,0 +1,169 @@
+/* Το Μαντείο: φωτεινό θέμα, άσπρο του πάγου, μίνιμαλ.
+   Φορτώνεται τελευταίο σε κάθε σελίδα. Για επιστροφή στο σκούρο, αφαιρείται η γραμμή <link> από τις σελίδες. */
+:root{
+  --ice:#f6f9fb; --white:#ffffff; --ink-main:#1c2230; --ink-soft:#3c4655; --ink-mute:#5f6b7a;
+  --hair:#e4eaef; --accent:#1f5f6b; --btn:#14181d;
+
+  --bg:var(--ice) !important; --bg-deep:var(--white) !important; --bg-panel:var(--white) !important;
+  --navy:var(--ice) !important; --navy-2:var(--white) !important; --card:var(--white) !important;
+  --gold:var(--accent) !important; --gold-bright:var(--ink-main) !important; --gold-dim:var(--accent) !important; --gold-deep:var(--accent) !important;
+  --paper:var(--ink-main) !important; --ink:var(--ink-main) !important; --ink-dim:var(--ink-mute) !important; --muted:var(--ink-mute) !important;
+  --line:var(--hair) !important; --glow:transparent !important; --violet:var(--hair) !important; --ruby:var(--accent) !important;
+}
+html,body{ background:var(--ice) !important; background-image:none !important; color:var(--ink-main) !important; }
+.cosmos-bg,.bg,.backdrop-stars{ background:var(--ice) !important; background-image:none !important; }
+.stars,.frame-corner,.corner{ display:none !important; }
+*{ text-shadow:none !important; }
+h1,h2,h3,h4{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; background:none !important; filter:none !important; font-weight:600 !important; }
+p{ color:var(--ink-soft); }
+
+/* κάρτες και κουτιά */
+.feat,.qcard,.cover,.cover-inner,.card,.panel,.box,[class*="-card"],[class*="-box"],[class*="-panel"]{
+  background:var(--white) !important; background-image:none !important;
+  border:1px solid var(--hair) !important; box-shadow:none !important; animation:none !important;
+}
+.feat{ margin-bottom:2.8rem !important; padding:22px 20px !important; border-radius:16px !important; }
+.feat h2{ font-size:1.45rem !important; }
+.fb-card{ border:none !important; box-shadow:0 2px 14px rgba(28,34,48,.07) !important; }
+.feat .top,.feat .free,.free-tag span,.free-tag strong,.fb-who{ color:var(--accent) !important; }
+.feat p,.fb-what{ color:var(--ink-main) !important; }
+
+/* φωτογραφίες: χωρίς περίγραμμα, στρογγυλές γωνίες */
+img{ box-shadow:none !important; }
+.hero-portrait,.feat img,.illus,.cover img{ border:none !important; border-radius:14px !important; }
+
+/* κουμπιά: σκούρο γραφίτη, λευκά γράμματα */
+a.cta,.cta,.feat a,button,.btn,[class*="btn"]{
+  background:var(--btn) !important; background-image:none !important;
+  color:#ffffff !important; -webkit-text-fill-color:#ffffff !important;
+  border:none !important; box-shadow:none !important; border-radius:6px !important;
+  font-weight:500 !important; letter-spacing:.02em !important; animation:none !important;
+}
+.feat a{ max-width:280px; margin:0 auto; }
+
+/* σήμα ΝΕΟ */
+.feat.feat-new .neo,#ekFloat b{
+  background:var(--white) !important; color:var(--accent) !important; border:1px solid var(--accent) !important;
+  animation:none !important; box-shadow:none !important; font-size:11px !important; padding:5px 10px !important;
+}
+.feat.feat-new .neo{ top:-12px !important; }
+#ekFloat{ background:var(--white) !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; box-shadow:0 2px 10px rgba(28,34,48,.08) !important; }
+
+.sigil-divider .line,.sigil-divider .line.right{ background:var(--hair) !important; }
+.sigil-divider{ color:var(--accent) !important; }
+.asked-arrow{ border-color:var(--hair) !important; color:var(--ink-main) !important; background:var(--white) !important; }
+
+/* πεδία φόρμας */
+input,select,textarea{ background:var(--white) !important; color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+
+/* εσωτερικά πλαίσια, μπάρες, σύνδεσμοι */
+.card-inner,.panel-inner,[class$="-inner"]{ background:var(--white) !important; background-image:none !important; border:1px solid var(--hair) !important; box-shadow:none !important; }
+.topbar,header,.hdr,.header{ background:var(--white) !important; background-image:none !important; border-bottom:1px solid var(--hair) !important; box-shadow:none !important; color:var(--ink-main) !important; }
+a{ color:var(--accent); }
+.m.user .b{ background:var(--btn) !important; background-image:none !important; color:#fff !important; }
+.m .b{ background:var(--white) !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+.mrow .card-img,.day.blur .card-back,.seal .wax{ background:var(--white) !important; border-color:var(--hair) !important; }
+.sub,.lead,.subtitle{ color:var(--ink-mute) !important; }
+.topbar .all,a.all{ background:var(--btn) !important; background-image:none !important; color:#fff !important; -webkit-text-fill-color:#fff !important; border:none !important; box-shadow:none !important; }
+
+/* ===== Κομμάτια με χρώματα γραμμένα μέσα στη σελίδα (αρχική: Χριστούγεννα, Ωροσκόπος, Συνομιλία κλπ) ===== */
+[style*="border:1.5px solid #D9B25C"],[style*="border:1px solid #D9B25C"],[style*="border:1px solid rgba(217,178,92"]{ border-color:var(--hair) !important; }
+[style*="background:rgba(11,10,22"],[style*="background:rgba(217,178,92"],[style*="background:linear-gradient(180deg,rgba(47,93,70"],[style*="background:linear-gradient(135deg,rgba(217,178,92"]{ background:var(--white) !important; background-image:none !important; }
+section.xmas > div,.free-asc > a,.members-chat > a{ background:var(--white) !important; background-image:none !important; border:1px solid var(--hair) !important; }
+[style*="color:#D9B25C"]{ color:var(--accent) !important; }
+strong[style*="color:#D9B25C"]{ color:var(--ink-main) !important; }
+[style*="color:#F5F1E8"],[style*="color:#E9E3D3"],[style*="color:#e9e3d3"],[style*="color:#cfc8b8"]{ color:var(--ink-soft) !important; }
+[style*="linear-gradient(135deg,#D9B25C"],[style*="background:#D9B25C"]{ background:var(--btn) !important; background-image:none !important; color:#fff !important; border-radius:6px !important; font-weight:500 !important; }
+img[style*="#D9B25C"]{ border:none !important; }
+
+/* μπάρα «Ασφαλείς πληρωμές» */
+#tbar{ background:rgba(255,255,255,.95) !important; color:var(--ink-main) !important; border-bottom:1px solid var(--hair) !important; }
+#tbar b{ color:var(--ink-main) !important; }
+#tbar span[style*="conic-gradient"]{ background:radial-gradient(circle,#fff 0 33%,transparent 35%),conic-gradient(#2670b5 0 25%,#169c96 0 50%,#f68d22 0 75%,#ee3b38 0) !important; }
+.tnote{ color:var(--ink-mute) !important; }
+
+/* ερώτηση 18+ */
+#mag{ background:rgba(28,34,48,.45) !important; }
+#mag .bx{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; box-shadow:0 10px 40px rgba(28,34,48,.18) !important; }
+#mag h2{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#mag p{ color:var(--ink-soft) !important; }
+#mag .n{ background:var(--white) !important; color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+
+/* μήνυμα cookies */
+#mcb{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; box-shadow:0 6px 24px rgba(28,34,48,.12) !important; }
+#mcb .n{ background:var(--white) !important; color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+
+/* κουμπί βοήθειας κάτω δεξιά */
+#mhBtn{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; box-shadow:0 2px 10px rgba(28,34,48,.12) !important; border-radius:50% !important; }
+#mhBtn svg{ stroke:var(--ink-main) !important; color:var(--ink-main) !important; }
+#mhPop{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; box-shadow:0 6px 24px rgba(28,34,48,.12) !important; }
+#mhPop h4{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#mhPop p{ color:var(--ink-soft) !important; }
+#mhX{ background:none !important; color:var(--ink-mute) !important; -webkit-text-fill-color:var(--ink-mute) !important; }
+.mhL a{ background:var(--btn) !important; color:#fff !important; }
+
+/* δώρο */
+.gfPromo,.gfBox{ background:var(--white) !important; background-image:none !important; border:1px solid var(--hair) !important; }
+.gfPromo b,.gfBox h3{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+.gfPromo span,.gfBox p{ color:var(--ink-soft) !important; }
+
+/* παράθυρο πληρωμής */
+#pcBg{ background:rgba(28,34,48,.45) !important; }
+#pcBox{ background:var(--white) !important; border:1px solid var(--hair) !important; }
+#pcBox h3{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#pcBox button{ background:var(--white) !important; color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; border:1px solid var(--hair) !important; border-radius:12px !important; font-weight:400 !important; }
+#pcBox b{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#pcBox span{ color:var(--ink-mute) !important; -webkit-text-fill-color:var(--ink-mute) !important; }
+#pcBox #pcIris{ border:1.5px solid var(--ink-main) !important; background:var(--white) !important; }
+#pcBox #pcIris b{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#pcBox .pcRing{ background:radial-gradient(circle,#fff 0 33%,transparent 35%),conic-gradient(#2670b5 0 25%,#169c96 0 50%,#f68d22 0 75%,#ee3b38 0) !important; }
+#pcBox #pcX{ border:none !important; background:none !important; color:var(--ink-mute) !important; -webkit-text-fill-color:var(--ink-mute) !important; }
+#pcBox .pcAp{ background:#000 !important; border:1px solid #000 !important; }
+#pcBox .pcAp b,#pcBox .pcAp span{ color:#fff !important; -webkit-text-fill-color:#fff !important; }
+#pcBox .pcGp{ background:#fff !important; border:1px solid #dadce0 !important; }
+#pcWhat .pcName{ color:var(--ink-main) !important; }
+#pcBox .pcGp b,#pcBox .pcGp span{ color:#5f6368 !important; -webkit-text-fill-color:#5f6368 !important; }
+.pcWait{ background:rgba(28,34,48,.45) !important; }
+.pcWait > div{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; }
+.pcWait div[style*="border-top-color"]{ border-color:var(--hair) !important; border-top-color:var(--ink-main) !important; }
+
+/* γράμματα πιο μεγάλα και πιο σκούρα για να διαβάζονται άνετα */
+.feat h2{ font-size:1.75rem !important; }
+.feat p,.intro p,.hero .sub{ font-size:1.1rem !important; color:var(--ink-main) !important; }
+p{ color:var(--ink-main); }
+.sub,.lead,.subtitle{ font-size:1.08rem !important; color:var(--ink-soft) !important; }
+.feat .top,.feat .free{ font-size:1rem !important; }
+[style*="font-size:14.5px"]{ font-size:16.5px !important; }
+[style*="font-size:13.5px"]{ font-size:15.5px !important; }
+[style*="font-size:12px"],[style*="font-size:11.5px"]{ font-size:13px !important; }
+.feat a,a.cta,.cta,.btn,[class*="btn"],button{ font-size:1.05rem !important; }
+.tnote{ font-size:14px !important; }
+
+/* μικρά σχέδια: από χρυσό σε πετρόλ */
+svg [stroke="#D9B25C" i],svg [stroke="#d9b45f" i],svg [stroke="#d4af37" i],svg [stroke="#8a6420" i],svg [stroke="#F5F1E8" i]{ stroke:var(--accent) !important; }
+svg [fill="#D9B25C" i],svg [fill="#d4af37" i],svg [fill="#F6DD8A" i],svg [fill="#F0D78C" i]{ fill:var(--accent) !important; }
+
+/* ανοιχτά γράμματα γραμμένα μέσα στη σελίδα: γίνονται σκούρα */
+[style*="color:#F4EEDF" i],[style*="color:#d8cfb8" i],[style*="color:#F5F1E8" i],[style*="color:#cfc8b8" i],[style*="color:#E9E3D3" i],[style*="color:#d8d1e2" i],[style*="color:#d8d2c4" i],[style*="color:#cfc8d9" i],[style*="color:#e6e0d1" i],[style*="color:#F2DFA8" i],[style*="color:#f3d98b" i]{ color:var(--ink-soft) !important; }
+[style*="color:#9C96AE" i],[style*="color:#9d97b5" i]{ color:var(--ink-mute) !important; }
+[style*="color:#d9b45f" i],[style*="color:#7a5a18" i]{ color:var(--accent) !important; }
+[style*="color:#f0a0ac" i],[style*="color:#e58a9a" i],[style*="color:#e8a090" i]{ color:#b3261e !important; }
+.btn [style*="color"],[class*="btn"] [style*="color"],button [style*="color"]{ color:#fff !important; }
+#unlockBtn .ub-price,#unlockBtn .ub-main{ color:#fff !important; }
+
+/* κλειδωμένη απάντηση */
+.seal-overlay{ background:linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.9) 40%, #fff 100%) !important; }
+.seal-blur,.reading,.info,.cp-what,.question-head .qt,.spread-card .card-name,.wait-steps li.done,.error.redirect-msg{ color:var(--ink-main) !important; }
+.seal-title{ color:var(--ink-main) !important; }
+.field.consent .cb-main{ color:var(--ink-main) !important; }
+.field.consent.optout .cb-note{ color:var(--ink-mute) !important; }
+.spread-card .frame,.mrow .card-img{ background:var(--white) !important; border-color:var(--hair) !important; box-shadow:none !important; }
+.pct,.num,.glyph,#rGlyph{ background:var(--white) !important; background-image:none !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; box-shadow:none !important; }
+.composer,form.composer{ background:var(--white) !important; background-image:none !important; border-top:1px solid var(--hair) !important; }
+.lightbox{ background:rgba(28,34,48,.85) !important; }
+.c,div.c{ background:var(--white) !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+.offer,.testimonial{ background:var(--white) !important; background-image:none !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+.av,.cam,.link,#myLink{ background:var(--white) !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+.pill.p-tyxeri{ background:var(--accent) !important; color:#fff !important; }
+.tyxeres .wax,div.wax{ color:#fff !important; }
+.reason .mark{ color:var(--accent) !important; }
