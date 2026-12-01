@@ -167,3 +167,11 @@ svg [fill="#D9B25C" i],svg [fill="#d4af37" i],svg [fill="#F6DD8A" i],svg [fill="
 .pill.p-tyxeri{ background:var(--accent) !important; color:#fff !important; }
 .tyxeres .wax,div.wax{ color:#fff !important; }
 .reason .mark{ color:var(--accent) !important; }
+
+/* Κίτρινα γράμματα που έμεναν πάνω σε άσπρο: γίνονται μαύρα για να διαβάζονται. */
+.field.consent .cb-link, .cb-link{ color:var(--ink-main) !important; }
+#pcWhat .pcPrice, #pcBox .pcPrice{ color:var(--ink-main) !important; }
+.gfPromo b{ color:var(--ink-main) !important; }
+#mcb .n{ color:var(--ink-main) !important; }
+/* «Ασφαλείς πληρωμές με:» στο παράθυρο πληρωμής: μαύρο και έντονο */
+#pcBox [style*="E9E3D3"]{ color:var(--ink-main) !important; font-weight:700 !important; }
