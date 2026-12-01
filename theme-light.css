@@ -175,3 +175,20 @@ svg [fill="#D9B25C" i],svg [fill="#d4af37" i],svg [fill="#F6DD8A" i],svg [fill="
 #mcb .n{ color:var(--ink-main) !important; }
 /* «Ασφαλείς πληρωμές με:» στο παράθυρο πληρωμής: μαύρο και έντονο */
 #pcBox [style*="E9E3D3"]{ color:var(--ink-main) !important; font-weight:700 !important; }
+
+/* Δώρα Χριστουγέννων: λίγο πιο γιορτινό, χωρίς υπερβολές (ισχύει μόνο όσο φαίνεται η ενότητα, ως 6/1/2027) */
+#xmas > div{ position:relative; overflow:hidden; border:1.5px solid #c9a6a6 !important;
+  background:linear-gradient(180deg,#fbf3f1 0%,#f6f9f6 100%) !important; }
+#xmas > div::before{ content:""; position:absolute; inset:0; pointer-events:none; opacity:.55;
+  background-image:
+    radial-gradient(circle,#c8d6cf 1.2px,transparent 1.6px),
+    radial-gradient(circle,#e6c9c9 1.2px,transparent 1.6px);
+  background-size:46px 46px,58px 58px; background-position:8px 10px,30px 34px; }
+#xmas > div > *{ position:relative; }
+#xmas #xmasTop{ color:#9b1c2e !important; font-weight:600; }
+#xmas a{ background:#ffffff !important; border:1px solid #ead6d6 !important; border-top:3px solid #9b1c2e !important; }
+#xmas a::after{ content:""; position:absolute; top:-3px; right:22px; width:26px; height:30px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 30'%3E%3Cpath d='M9 0h8v30l-4-4-4 4z' fill='%239b1c2e'/%3E%3C/svg%3E") no-repeat center/contain; }
+#xmas a strong{ color:var(--ink-main) !important; }
+#xmas #xmasPrice, #xmas a > span:nth-of-type(2){ color:#9b1c2e !important; font-weight:600; }
+#xmas a{ position:relative; }
