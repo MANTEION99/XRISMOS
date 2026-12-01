@@ -73,7 +73,7 @@
       if (/\/api\/oroskopos/.test(s)) ev("oroskopos");
       else if (/teaser/.test(s)) ev("dorean:" + tool);
       // Η προετοιμασία της πληρωμής (warm=1) γίνεται μόνη της όταν φαίνεται το κουμπί: δεν είναι πάτημα.
-      else if (/create-checkout|synomilia-buy/.test(s) && !/warm=1/.test(s)) ev("pliromi-koumpi:" + tool);
+      else if (/create-checkout|synomilia-buy/.test(s) && !/warm=1/.test(s) && !(window.__mPayCounted && Date.now() - window.__mPayCounted < 600000)) ev("pliromi-koumpi:" + tool);
       else if (/-full|epistrofi-agora/.test(s)) {
         // Άνοιξε την πληρωμένη απάντηση. Η ίδια η πληρωμή μετριέται στον server, όταν την επιβεβαιώσει το Stripe ή η Viva.
         // Εδώ στέλνουμε μόνο ότι άνοιξε, για τη γραμμή «Ξαναείδαν την απάντηση που πλήρωσαν».

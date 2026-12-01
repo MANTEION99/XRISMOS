@@ -111,6 +111,8 @@
     return "<div style='text-align:center;margin:0 0 14px;font:600 16px/1.45 Inter,Arial,sans-serif;color:#F5F1E8'>Η απάντησή σου είναι έτοιμη. Ξεκλείδωσέ την τώρα.</div>";
   }
   function choose(tool) {
+    // Μέτρηση: το πάτημα του κουμπιού πληρωμής μετριέται εδώ, τη στιγμή που ανοίγει το παράθυρο.
+    try { window.__mPayCounted = Date.now(); if (window.manteioEvent) manteioEvent("pliromi-koumpi:" + (location.pathname.replace(/\.html$/, "").replace(/-tool-agora$/, "").replace(/^\//, "") || "arxiki")); } catch (e) {}
     return new Promise(function (res) {
       css();
             var bg = document.createElement("div"); bg.id = "pcBg";
