@@ -6,6 +6,7 @@ import {
   readingsStore, verifyStripeSession, capturePayment, fullPrompt, skyBlock, streamClaude
 } from "../lib/epistrofi-common.mjs";
 import textCheck from "../lib/text-check.cjs";
+import { emailPaidAnswer } from "../lib/paid-email.mjs";
 const { fixText, audit } = textCheck;
 
 export default async (req) => {
@@ -86,6 +87,8 @@ export default async (req) => {
     await readings.setJSON(readingId, {
       ...(await readings.get(readingId, { type: "json" })), paymentIntent: piId, captured: !!cap.ok, capturedAt: new Date().toISOString()
     });
+    // Η Σφραγισμένη Πρόβλεψη και στο email της (μία φορά· δεν σταματά ποτέ τη ροή).
+    await emailPaidAnswer(readings, readingId);
   } catch (e) {
     console.error("[full-bg] failed", e);
     clearInterval(beat);
