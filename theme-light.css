@@ -65,3 +65,64 @@ a{ color:var(--accent); }
 .mrow .card-img,.day.blur .card-back,.seal .wax{ background:var(--white) !important; border-color:var(--hair) !important; }
 .sub,.lead,.subtitle{ color:var(--ink-mute) !important; }
 .topbar .all,a.all{ background:var(--btn) !important; background-image:none !important; color:#fff !important; -webkit-text-fill-color:#fff !important; border:none !important; box-shadow:none !important; }
+
+/* ===== Κομμάτια με χρώματα γραμμένα μέσα στη σελίδα (αρχική: Χριστούγεννα, Ωροσκόπος, Συνομιλία κλπ) ===== */
+[style*="border:1.5px solid #D9B25C"],[style*="border:1px solid #D9B25C"],[style*="border:1px solid rgba(217,178,92"]{ border-color:var(--hair) !important; }
+[style*="background:rgba(11,10,22"],[style*="background:rgba(217,178,92"],[style*="background:linear-gradient(180deg,rgba(47,93,70"],[style*="background:linear-gradient(135deg,rgba(217,178,92"]{ background:var(--white) !important; background-image:none !important; }
+section.xmas > div,.free-asc > a,.members-chat > a{ background:var(--white) !important; background-image:none !important; border:1px solid var(--hair) !important; }
+[style*="color:#D9B25C"]{ color:var(--accent) !important; }
+strong[style*="color:#D9B25C"]{ color:var(--ink-main) !important; }
+[style*="color:#F5F1E8"],[style*="color:#E9E3D3"],[style*="color:#e9e3d3"],[style*="color:#cfc8b8"]{ color:var(--ink-soft) !important; }
+[style*="linear-gradient(135deg,#D9B25C"],[style*="background:#D9B25C"]{ background:var(--btn) !important; background-image:none !important; color:#fff !important; border-radius:6px !important; font-weight:500 !important; }
+img[style*="#D9B25C"]{ border:none !important; }
+
+/* μπάρα «Ασφαλείς πληρωμές» */
+#tbar{ background:rgba(255,255,255,.95) !important; color:var(--ink-main) !important; border-bottom:1px solid var(--hair) !important; }
+#tbar b{ color:var(--ink-main) !important; }
+#tbar span[style*="conic-gradient"]{ background:radial-gradient(circle,#fff 0 33%,transparent 35%),conic-gradient(#2670b5 0 25%,#169c96 0 50%,#f68d22 0 75%,#ee3b38 0) !important; }
+.tnote{ color:var(--ink-mute) !important; }
+
+/* ερώτηση 18+ */
+#mag{ background:rgba(28,34,48,.45) !important; }
+#mag .bx{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; box-shadow:0 10px 40px rgba(28,34,48,.18) !important; }
+#mag h2{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#mag p{ color:var(--ink-soft) !important; }
+#mag .n{ background:var(--white) !important; color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+
+/* μήνυμα cookies */
+#mcb{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; box-shadow:0 6px 24px rgba(28,34,48,.12) !important; }
+#mcb .n{ background:var(--white) !important; color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+
+/* κουμπί βοήθειας κάτω δεξιά */
+#mhBtn{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; box-shadow:0 2px 10px rgba(28,34,48,.12) !important; border-radius:50% !important; }
+#mhBtn svg{ stroke:var(--ink-main) !important; color:var(--ink-main) !important; }
+#mhPop{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; box-shadow:0 6px 24px rgba(28,34,48,.12) !important; }
+#mhPop h4{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#mhPop p{ color:var(--ink-soft) !important; }
+#mhX{ background:none !important; color:var(--ink-mute) !important; -webkit-text-fill-color:var(--ink-mute) !important; }
+.mhL a{ background:var(--btn) !important; color:#fff !important; }
+
+/* δώρο */
+.gfPromo,.gfBox{ background:var(--white) !important; background-image:none !important; border:1px solid var(--hair) !important; }
+.gfPromo b,.gfBox h3{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+.gfPromo span,.gfBox p{ color:var(--ink-soft) !important; }
+
+/* παράθυρο πληρωμής */
+#pcBg{ background:rgba(28,34,48,.45) !important; }
+#pcBox{ background:var(--white) !important; border:1px solid var(--hair) !important; }
+#pcBox h3{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#pcBox button{ background:var(--white) !important; color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; border:1px solid var(--hair) !important; border-radius:12px !important; font-weight:400 !important; }
+#pcBox b{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#pcBox span{ color:var(--ink-mute) !important; -webkit-text-fill-color:var(--ink-mute) !important; }
+#pcBox #pcIris{ border:1.5px solid var(--ink-main) !important; background:var(--white) !important; }
+#pcBox #pcIris b{ color:var(--ink-main) !important; -webkit-text-fill-color:var(--ink-main) !important; }
+#pcBox .pcRing{ background:radial-gradient(circle,#fff 0 33%,transparent 35%),conic-gradient(#2670b5 0 25%,#169c96 0 50%,#f68d22 0 75%,#ee3b38 0) !important; }
+#pcBox #pcX{ border:none !important; background:none !important; color:var(--ink-mute) !important; -webkit-text-fill-color:var(--ink-mute) !important; }
+#pcBox .pcAp{ background:#000 !important; border:1px solid #000 !important; }
+#pcBox .pcAp b,#pcBox .pcAp span{ color:#fff !important; -webkit-text-fill-color:#fff !important; }
+#pcBox .pcGp{ background:#fff !important; border:1px solid #dadce0 !important; }
+#pcWhat .pcName{ color:var(--ink-main) !important; }
+#pcBox .pcGp b,#pcBox .pcGp span{ color:#5f6368 !important; -webkit-text-fill-color:#5f6368 !important; }
+.pcWait{ background:rgba(28,34,48,.45) !important; }
+.pcWait > div{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; }
+.pcWait div[style*="border-top-color"]{ border-color:var(--hair) !important; border-top-color:var(--ink-main) !important; }
