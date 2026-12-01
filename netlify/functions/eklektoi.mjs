@@ -34,6 +34,19 @@ export default async (req) => {
     if (prev && prev.token) return json(200, { token: prev.token });
     const s = await stripeGet(`checkout/sessions/${sid}`);
     if (s.mode !== "subscription" || s.status !== "complete" || !s.subscription) return json(402, { error: "Δεν βρέθηκε ολοκληρωμένη συνδρομή." });
+    // Συνέχεια από τον δωρεάν μήνα: το ίδιο μέλος γίνεται συνδρομητής, με τον χάρτη και τα στοιχεία του.
+    const cont = s.metadata && s.metadata.cont;
+    if (validToken(cont)) {
+      const old = await getMember(cont);
+      if (old && !old.sub) {
+        old.sub = s.subscription; old.customer = s.customer;
+        old.email = old.email || (s.customer_details && s.customer_details.email) || "";
+        old.subSince = new Date().toISOString();
+        await saveMember(old);
+        await st.setJSON("sid:" + sid, { token: old.token });
+        return json(200, { token: old.token });
+      }
+    }
     const token = crypto.randomUUID().replace(/-/g, "");
     await saveMember({
       token, sub: s.subscription, customer: s.customer, email: (s.customer_details && s.customer_details.email) || "",
