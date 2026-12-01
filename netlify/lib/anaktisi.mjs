@@ -36,7 +36,8 @@ const toolOf = (d) => d.tool || "epistrofi";
 
 // Η λίστα: δωρεάν απάντηση τις τελευταίες `days` μέρες (και πριν από τουλάχιστον 2 ώρες), καμία πληρωμή
 // στο ίδιο εργαλείο με το ίδιο email, δεν έχει σταλεί ήδη, δεν έχει κάνει απεγγραφή. Ένα ανά email και εργαλείο.
-export function pickCandidates(docs, { now = Date.now(), days = 3, sent = new Set(), unsub = new Set() } = {}) {
+// Το αυτόματο email (anaktisi-auto) περνά minAgeMs = 30 λεπτά· η σελίδα διαχείρισης κρατά τις 2 ώρες.
+export function pickCandidates(docs, { now = Date.now(), days = 3, sent = new Set(), unsub = new Set(), minAgeMs = 2 * 3600000 } = {}) {
   const paidKeys = new Set();
   for (const d of docs) if (d && d.email && isPaid(d)) paidKeys.add(toolOf(d) + ":" + d.email);
   const best = new Map();
@@ -49,7 +50,7 @@ export function pickCandidates(docs, { now = Date.now(), days = 3, sent = new Se
     if (tool === "tyxeres") { const end = d.data && d.data.week && d.data.week.end; if (!end || end < athensToday(now)) continue; }
     else if (!d.teaser) continue;
     const t = Date.parse(d.createdAt || "");
-    if (!t || now - t > days * 86400000 || now - t < 2 * 3600000) continue;
+    if (!t || now - t > days * 86400000 || now - t < minAgeMs) continue;
     const key = tool + ":" + d.email;
     if (paidKeys.has(key) || sent.has(d.id) || unsub.has(emailHash(d.email))) continue;
     const cur = best.get(key);
