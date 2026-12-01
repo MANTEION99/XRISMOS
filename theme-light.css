@@ -126,3 +126,15 @@ img[style*="#D9B25C"]{ border:none !important; }
 .pcWait{ background:rgba(28,34,48,.45) !important; }
 .pcWait > div{ background:var(--white) !important; border:1px solid var(--hair) !important; color:var(--ink-main) !important; }
 .pcWait div[style*="border-top-color"]{ border-color:var(--hair) !important; border-top-color:var(--ink-main) !important; }
+
+/* γράμματα πιο μεγάλα και πιο σκούρα για να διαβάζονται άνετα */
+.feat h2{ font-size:1.75rem !important; }
+.feat p,.intro p,.hero .sub{ font-size:1.1rem !important; color:var(--ink-main) !important; }
+p{ color:var(--ink-main); }
+.sub,.lead,.subtitle{ font-size:1.08rem !important; color:var(--ink-soft) !important; }
+.feat .top,.feat .free{ font-size:1rem !important; }
+[style*="font-size:14.5px"]{ font-size:16.5px !important; }
+[style*="font-size:13.5px"]{ font-size:15.5px !important; }
+[style*="font-size:12px"],[style*="font-size:11.5px"]{ font-size:13px !important; }
+.feat a,a.cta,.cta,.btn,[class*="btn"],button{ font-size:1.05rem !important; }
+.tnote{ font-size:14px !important; }
