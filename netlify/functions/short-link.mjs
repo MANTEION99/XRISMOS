@@ -3,7 +3,7 @@
 // Αν ο κωδικός ξεκινά με όνομα εργαλείου και παύλα (π.χ. agapi-21krios), πάει σε εκείνο το εργαλείο.
 // Νέοι κωδικοί δεν θέλουν καμία αλλαγή εδώ: οποιοσδήποτε κωδικός δουλεύει.
 
-const TOOLS = ["erotima", "epistrofi", "agapi", "alitheia", "symvatotita", "oikonomika", "arithmologia", "taro"];
+const TOOLS = ["erotima", "epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "oikonomika", "arithmologia", "taro"];
 
 export default async (req, context) => {
   const raw = String(context.params?.code || "").toLowerCase();

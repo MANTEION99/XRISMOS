@@ -10,6 +10,9 @@ const PRODUCTS = {
   oikonomika_q2: { name: "Μια Φωτισμένη Οικονομική Αρχή — 2η ερώτηση", price: 1199 },
   oikonomika_q3: { name: "Μια Φωτισμένη Οικονομική Αρχή — 3η ερώτηση", price: 799 },
   symvatotita: { name: "Ταιριάζετε; Η Συναστρία σας", price: 1999 },
+  gamos: { name: "Θα παντρευτούμε; Το μέλλον της σχέσης σας", price: 1999 },
+  gamos_q2: { name: "Θα παντρευτούμε; 2η ερώτηση", price: 1199 },
+  gamos_q3: { name: "Θα παντρευτούμε; 3η ερώτηση", price: 799 },
   symvatotita_q2: { name: "Ταιριάζετε; — 2η ερώτηση", price: 1199 },
   symvatotita_q3: { name: "Ταιριάζετε; — 3η ερώτηση", price: 799 },
   erotima: { name: "Ρώτα το Μαντείο", price: 1999 },
@@ -116,7 +119,7 @@ exports.handler = async function (event) {
 
     // Οι Εκλεκτοί του Μαντείου: μηνιαία συνδρομή (μόνο κάρτα). Η ερώτηση που άνοιξε την πληρωμή περιλαμβάνεται.
     if (provider === "eklektoi") {
-      const Q1 = ["epistrofi", "agapi", "alitheia", "symvatotita", "oikonomika", "erotima", "numerology", "taro"];
+      const Q1 = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "oikonomika", "erotima", "numerology", "taro"];
       if (!Q1.includes(tool) && !directSub) return { statusCode: 400, body: JSON.stringify({ error: "Η συνδρομή δεν ισχύει για αυτή την υπηρεσία." }) };
       const origin = new URL(returnUrl).origin;
       const subBody = toFormBody({
