@@ -138,3 +138,32 @@ p{ color:var(--ink-main); }
 [style*="font-size:12px"],[style*="font-size:11.5px"]{ font-size:13px !important; }
 .feat a,a.cta,.cta,.btn,[class*="btn"],button{ font-size:1.05rem !important; }
 .tnote{ font-size:14px !important; }
+
+/* μικρά σχέδια: από χρυσό σε πετρόλ */
+svg [stroke="#D9B25C" i],svg [stroke="#d9b45f" i],svg [stroke="#d4af37" i],svg [stroke="#8a6420" i],svg [stroke="#F5F1E8" i]{ stroke:var(--accent) !important; }
+svg [fill="#D9B25C" i],svg [fill="#d4af37" i],svg [fill="#F6DD8A" i],svg [fill="#F0D78C" i]{ fill:var(--accent) !important; }
+
+/* ανοιχτά γράμματα γραμμένα μέσα στη σελίδα: γίνονται σκούρα */
+[style*="color:#F4EEDF" i],[style*="color:#d8cfb8" i],[style*="color:#F5F1E8" i],[style*="color:#cfc8b8" i],[style*="color:#E9E3D3" i],[style*="color:#d8d1e2" i],[style*="color:#d8d2c4" i],[style*="color:#cfc8d9" i],[style*="color:#e6e0d1" i],[style*="color:#F2DFA8" i],[style*="color:#f3d98b" i]{ color:var(--ink-soft) !important; }
+[style*="color:#9C96AE" i],[style*="color:#9d97b5" i]{ color:var(--ink-mute) !important; }
+[style*="color:#d9b45f" i],[style*="color:#7a5a18" i]{ color:var(--accent) !important; }
+[style*="color:#f0a0ac" i],[style*="color:#e58a9a" i],[style*="color:#e8a090" i]{ color:#b3261e !important; }
+.btn [style*="color"],[class*="btn"] [style*="color"],button [style*="color"]{ color:#fff !important; }
+#unlockBtn .ub-price,#unlockBtn .ub-main{ color:#fff !important; }
+
+/* κλειδωμένη απάντηση */
+.seal-overlay{ background:linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.9) 40%, #fff 100%) !important; }
+.seal-blur,.reading,.info,.cp-what,.question-head .qt,.spread-card .card-name,.wait-steps li.done,.error.redirect-msg{ color:var(--ink-main) !important; }
+.seal-title{ color:var(--ink-main) !important; }
+.field.consent .cb-main{ color:var(--ink-main) !important; }
+.field.consent.optout .cb-note{ color:var(--ink-mute) !important; }
+.spread-card .frame,.mrow .card-img{ background:var(--white) !important; border-color:var(--hair) !important; box-shadow:none !important; }
+.pct,.num,.glyph,#rGlyph{ background:var(--white) !important; background-image:none !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; box-shadow:none !important; }
+.composer,form.composer{ background:var(--white) !important; background-image:none !important; border-top:1px solid var(--hair) !important; }
+.lightbox{ background:rgba(28,34,48,.85) !important; }
+.c,div.c{ background:var(--white) !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+.offer,.testimonial{ background:var(--white) !important; background-image:none !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+.av,.cam,.link,#myLink{ background:var(--white) !important; color:var(--ink-main) !important; border:1px solid var(--hair) !important; }
+.pill.p-tyxeri{ background:var(--accent) !important; color:#fff !important; }
+.tyxeres .wax,div.wax{ color:#fff !important; }
+.reason .mark{ color:var(--accent) !important; }
