@@ -108,7 +108,7 @@
       }).join("") + "</div>";
   }
   function head() {
-    return "<div style='text-align:center;margin:0 0 14px;font:600 16px/1.45 Inter,Arial,sans-serif;color:#F5F1E8'>Η απάντησή σου ετοιμάζεται...</div>";
+    return "<div style='text-align:center;margin:0 0 14px;font:600 16px/1.45 Inter,Arial,sans-serif;color:#F5F1E8'>Η απάντησή σου είναι έτοιμη. Ξεκλείδωσέ την τώρα.</div>";
   }
   function choose(tool) {
     return new Promise(function (res) {
