@@ -192,3 +192,4 @@ svg [fill="#D9B25C" i],svg [fill="#d4af37" i],svg [fill="#F6DD8A" i],svg [fill="
 #xmas a strong{ color:var(--ink-main) !important; }
 #xmas #xmasPrice, #xmas a > span:nth-of-type(2){ color:#9b1c2e !important; font-weight:600; }
 #xmas a{ position:relative; }
+#xmas a > span:last-child{ background:#1f4d3a !important; color:#ffffff !important; border-color:#1f4d3a !important; }
