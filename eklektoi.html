@@ -141,6 +141,13 @@
   </div>
 
   <div id="member" class="hide">
+    <div class="card hide" id="contBox">
+      <h2 id="contH">Μείνε στους Εκλεκτούς</h2>
+      <p id="contP"></p>
+      <button class="btn" type="button" id="contBtn">Συνέχισε στους Εκλεκτούς<br><span style="font-size:.85em;font-weight:400">12,90€ τον μήνα</span></button>
+      <div class="err" id="contErr"></div>
+      <p class="muted">Με κάρτα, Apple Pay ή Google Pay. Κρατάς τη σελίδα σου, τον χάρτη και τα στοιχεία σου. Ακυρώνεις όποτε θέλεις.</p>
+    </div>
     <div class="card">
       <h2>Τα στοιχεία σου</h2>
       <form id="birthForm">
@@ -449,8 +456,15 @@ function renderMe(me, demo) {
     show("portal", false);
     $("subLine").textContent = me.active
       ? `Δώρο του Μαντείου: είσαι στους Εκλεκτούς ως τις ${new Date(me.periodEnd * 1000).toLocaleDateString("el-GR")}. Μετά σταματά μόνο του, χωρίς καμία χρέωση.`
-      : "Ο δωρεάν μήνας σου στους Εκλεκτούς τελείωσε. Μπορείς να μπεις ξανά στην ομάδα από το παράθυρο πληρωμής της επόμενης ερώτησής σου.";
+      : "Ο δωρεάν μήνας σου στους Εκλεκτούς τελείωσε.";
     if (!me.active) show("qOpen", false);
+    const left = Math.ceil((me.periodEnd * 1000 - Date.now()) / 86400000);
+    if (!me.active || left <= 5 || q.get("synexeia")) {
+      show("contBox");
+      $("contP").textContent = me.active
+        ? `Ο δωρεάν μήνας σου τελειώνει στις ${new Date(me.periodEnd * 1000).toLocaleDateString("el-GR")}. ${left > 2 ? "Αν συνεχίσεις τώρα, η πρώτη χρέωση γίνεται μόνο όταν τελειώσει το δώρο σου." : "Συνέχισε για να μη χάσεις τη σελίδα σου και τα μηνύματα του Μαντείου."}`
+        : "Ο δωρεάν μήνας σου τελείωσε. Συνέχισε για να έχεις ξανά την ερώτηση του μήνα, τις τυχερές σου μέρες κάθε εβδομάδα και τα μηνύματα του Μαντείου πριν από κάθε σημαντική στιγμή του χάρτη σου.";
+    }
     return;
   }
   if (!me.active && !demo) { $("subLine").textContent = "Η συνδρομή σου δεν είναι ενεργή."; show("qOpen", false); }
@@ -487,6 +501,18 @@ async function start() {
     } catch (e) { jb.disabled = false; jb.innerHTML = old; $("joinErr").textContent = "Δεν άνοιξε η πληρωμή. Δοκίμασε ξανά σε λίγο."; $("joinErr").style.display = "block"; }
   };
   let token = q.get("m") || "";
+  const cb = $("contBtn");
+  if (cb) cb.onclick = async () => {
+    cb.disabled = true; const old = cb.innerHTML; cb.textContent = "Ανοίγει η ασφαλής πληρωμή...";
+    try { window.manteioEvent && manteioEvent("eklektoi-synexeia"); } catch (e) {}
+    try {
+      const r = await fetch("/.netlify/functions/create-checkout", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool: "eklektoi", provider: "eklektoi", cont: token, returnUrl: location.origin + "/eklektoi", src: "eklektoi-synexeia" }) });
+      const d = await r.json().catch(() => ({}));
+      if (d.url) { location.href = d.url; return; }
+      throw new Error();
+    } catch (e) { cb.disabled = false; cb.innerHTML = old; $("contErr").textContent = "Δεν άνοιξε η πληρωμή. Δοκίμασε ξανά σε λίγο."; $("contErr").style.display = "block"; }
+  };
   if (q.get("sid")) {
     const r = await api({ action: "join", sid: q.get("sid") });
     if (r.ok && r.d.token) {

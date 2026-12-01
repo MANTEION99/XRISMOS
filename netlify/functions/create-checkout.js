@@ -88,7 +88,7 @@ exports.handler = async function (event) {
   }
 
   try {
-    const { tool, returnUrl, reading_id, src, provider } = JSON.parse(event.body);
+    const { tool, returnUrl, reading_id, src, provider, cont } = JSON.parse(event.body);
     const product = PRODUCTS[tool] && { ...PRODUCTS[tool] };
     if (product && tool === "imerologio") product.price = imerologioPrice();
     if (product && tool === "tyxeres") product.price = tyxeresPrice();
@@ -122,13 +122,24 @@ exports.handler = async function (event) {
       const Q1 = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "oikonomika", "erotima", "numerology", "taro"];
       if (!Q1.includes(tool) && !directSub) return { statusCode: 400, body: JSON.stringify({ error: "Η συνδρομή δεν ισχύει για αυτή την υπηρεσία." }) };
       const origin = new URL(returnUrl).origin;
+      // Συνέχεια μετά τον δωρεάν μήνα: δένεται με το ίδιο μέλος (κρατά χάρτη και στοιχεία).
+      // Αν ο δωρεάν μήνας τρέχει ακόμα, η πρώτη χρέωση γίνεται όταν τελειώσει, όχι σήμερα.
+      let trialEnd = 0;
+      if (directSub && /^[0-9a-f]{32}$/.test(String(cont || ""))) {
+        metadata.cont = String(cont);
+        try {
+          const { getMember } = await import("../lib/eklektoi.mjs");
+          const gm = await getMember(metadata.cont);
+          if (gm && gm.gift && !gm.sub && (gm.giftEnd || 0) > Date.now() + 49 * 3600000) trialEnd = Math.floor(gm.giftEnd / 1000);
+        } catch (e) {}
+      }
       const subBody = toFormBody({
         mode: "subscription",
         success_url: `${origin}/eklektoi?sid={CHECKOUT_SESSION_ID}&ret=${encodeURIComponent(returnUrl)}`,
         cancel_url: cancelUrl,
         line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: 1290, recurring: { interval: "month" }, product_data: { name: "Οι Εκλεκτοί του Μαντείου" } } }],
         metadata: { ...metadata, kind: "eklektoi" },
-        subscription_data: { metadata: { ...metadata, kind: "eklektoi" } }
+        subscription_data: { metadata: { ...metadata, kind: "eklektoi" }, ...(trialEnd ? { trial_end: trialEnd } : {}) }
       }).replace(encodeURIComponent("{CHECKOUT_SESSION_ID}"), "{CHECKOUT_SESSION_ID}");
       const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
         method: "POST",
