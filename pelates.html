@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id); let K=""; try{K=sessionStorage.getItem(
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cap=s=>{s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):""};
 const TT={q2:"2η ερώτηση",q3:"3η ερώτηση"};
-const pre=t=>`<div style="white-space:pre-wrap;background:#0f0d22;border-radius:8px;padding:8px;margin-top:6px;font-size:14px;max-height:260px;overflow:auto">${esc(t)}</div>`;
+const pre=t=>`<div style="white-space:pre-wrap;background:#f1f4f7;color:#1a1a1a;border:1px solid #dde3ea;border-radius:8px;padding:8px;margin-top:6px;font-size:14px;max-height:260px;overflow:auto">${esc(t)}</div>`;
 const row=(l,v)=>v?`<div><span class="m">${l}:</span> ${esc(v)}</div>`:"";
 async function search(q){$("sm").textContent="Φορτώνει...";$("sr").innerHTML="";
   const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"search",q})});
