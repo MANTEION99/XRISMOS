@@ -1,6 +1,6 @@
 /* Μέσα στη Σφραγισμένη Πρόβλεψη, πριν από την πληρωμή:
-   1. Θολό ποσοστό (π.χ. πιθανότητα επιστροφής). Ο αριθμός φανερώνεται μόνο στην πληρωμένη απάντηση.
-   2. Η πρώτη σημαντική στιγμή του χάρτη της: φαίνεται μόνο ο μήνας, η μέρα είναι θολή.
+   1. Κρυμμένο ποσοστό «ΝΝ%?» (π.χ. πιθανότητα επιστροφής). Ο αριθμός φανερώνεται μόνο στην πληρωμένη απάντηση.
+   2. Η πρώτη σημαντική στιγμή του χάρτη της: φαίνεται μόνο ο μήνας, η μέρα κρύβεται με τελείες.
       Η ημερομηνία υπολογίζεται από τον πραγματικό ουρανό και η πληρωμένη απάντηση γράφει την ίδια. */
 (function () {
   var P = location.pathname.replace(/\.html$/, "").replace(/-tool-agora$/, "").replace(/^\//, "");
@@ -30,9 +30,6 @@
     ".psDate b{font-weight:700}";
   document.head.appendChild(css);
 
-  // Ο αριθμός κάτω από τη θολούρα δεν είναι ο αληθινός: ο αληθινός βγαίνει μόνο στην πληρωμένη απάντηση.
-  function fakePct() { return 40 + Math.floor(Math.random() * 55); }
-
   function render() {
     var ov = document.querySelector("#seal .seal-overlay");
     if (!ov) return;
@@ -40,7 +37,7 @@
     if (PCT[P] && !ov.querySelector(".pct-lock") && !ov.querySelector(".psPctBox")) {
       var b = document.createElement("div");
       b.className = "psBox psPctBox";
-      b.innerHTML = '<div class="psPct"><span class="psBlur" aria-hidden="true">' + fakePct() + '</span>%<span class="psQ">?</span></div><div class="psLbl">' + PCT[P] + '</div><div class="psSub">Ανοίγει μαζί με τη Σφραγισμένη Πρόβλεψή σου</div>';
+      b.innerHTML = '<div class="psPct">ΝΝ%<span class="psQ">?</span></div><div class="psLbl">' + PCT[P] + '</div><div class="psSub">Ανοίγει μαζί με τη Σφραγισμένη Πρόβλεψή σου</div>';
       ov.insertBefore(b, wax || ov.firstChild);
     }
     var old = ov.querySelector(".psDate");
@@ -53,8 +50,7 @@
     var box = old || document.createElement("div");
     box.className = "psDate";
     // Μόνο ο μήνας φαίνεται. Χωρίς «σε Χ μέρες», γιατί μαζί με τον μήνα θα φανέρωνε την ημερομηνία.
-    box.innerHTML = "Η πρώτη σημαντική στιγμή του χάρτη σου είναι στις <span class=\"psBlur\" aria-hidden=\"true\">" + d.getUTCDate() +
-      "</span> <b>" + MONTHS[d.getUTCMonth()] + "</b>" + (days <= 14 ? " και είναι πολύ κοντά." : ".");
+    box.innerHTML = "Η πρώτη σημαντική στιγμή του χάρτη σου είναι στις ... <b>" + MONTHS[d.getUTCMonth()] + "</b>" + (days <= 14 ? " και είναι πολύ κοντά." : ".");
     if (!old) ov.insertBefore(box, ov.querySelector(".psPctBox") || ov.querySelector(".pct-lock") || wax || ov.firstChild);
   }
 
