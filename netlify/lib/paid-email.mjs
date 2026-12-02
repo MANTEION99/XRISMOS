@@ -17,7 +17,8 @@ export function composePaidEmail(d) {
   const subject = "Η Σφραγισμένη Πρόβλεψή σου";
   const greet = name ? `Γεια σου ${name},` : "Γεια σου,";
   const intro = "Αυτή είναι η Σφραγισμένη Πρόβλεψή σου, όπως τη γράψαμε για σένα. Κράτησέ τη, για να τη διαβάζεις όποτε θέλεις.";
-  const paras = String(d.full || "").trim().split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean);
+  const clean = String(d.full || "").replace(/^\s*\[\s*ΠΟΣΟΣΤΟ\s*:\s*\d+\s*\]\s*/, "").replace(/\[\s*ΣΥΜΒΟΥΛΗ\s*\]\s*:?\s*/g, "\n\nΗ συμβουλή του Μαντείου\n\n").replace(/\[\s*ΑΝΑΚΑΤΕΥΘΥΝΣΗ\s*\]/g, "");
+  const paras = clean.trim().split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean);
   const link = PATHS[tool] ? ORIGIN + PATHS[tool] : ORIGIN;
   const help = "Αν κάτι στην απάντησή σου δεν το καταλάβεις, γράψε στο Instagram του Μαντείου (to_manteio) ή απάντησε σε αυτό το email.";
   const text = [greet, "", intro, "", `${title}${stage}`, q ? `«${q}»` : "", "", ...paras.flatMap(p => [p, ""]), help, "", "Με αγάπη,", "Το Μαντείο", "", link].join("\n");
