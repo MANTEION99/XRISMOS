@@ -41,7 +41,11 @@ ${p("Με αγάπη,<br>Το Μαντείο")}
 }
 
 // Στέλνει μία φορά ανά χρησμό. Επιστρέφει true αν στάλθηκε τώρα.
+// Σταματημένο στις 2/12/2026: η πληρωμένη απάντηση ΔΕΝ στέλνεται πια σε email. Για να ξαναμπεί, PAID_EMAIL_ON = true.
+const PAID_EMAIL_ON = false;
+
 export async function emailPaidAnswer(readings, readingId) {
+  if (!PAID_EMAIL_ON) return false;
   try {
     const d = await readings.get(readingId, { type: "json" });
     if (!d || !d.full || !d.email || d.fullEmailedAt || /pliromes2021/i.test(d.email)) return false;
