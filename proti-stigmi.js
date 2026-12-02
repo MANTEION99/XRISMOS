@@ -39,7 +39,7 @@
     if (PCT[P] && !ov.querySelector(".pct-lock") && !ov.querySelector(".psPctBox")) {
       var b = document.createElement("div");
       b.className = "psBox psPctBox";
-      b.innerHTML = '<div class="psPct psBlur" aria-hidden="true">' + fakePct() + '%</div><div class="psLbl">' + PCT[P] + '</div><div class="psSub">Ανοίγει μαζί με τη Σφραγισμένη Πρόβλεψή σου</div>';
+      b.innerHTML = '<div class="psPct"><span class="psBlur" aria-hidden="true">' + fakePct() + '</span>%</div><div class="psLbl">' + PCT[P] + '</div><div class="psSub">Ανοίγει μαζί με τη Σφραγισμένη Πρόβλεψή σου</div>';
       ov.insertBefore(b, wax || ov.firstChild);
     }
     var old = ov.querySelector(".psDate");
