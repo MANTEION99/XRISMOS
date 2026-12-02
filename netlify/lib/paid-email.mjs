@@ -50,10 +50,23 @@ export async function emailPaidAnswer(readings, readingId) {
     const d = await readings.get(readingId, { type: "json" });
     if (!d || !d.full || !d.email || d.fullEmailedAt || /pliromes2021/i.test(d.email)) return false;
     if (!PAID_EMAIL_ON && !NATAL.has(d.tool)) return false;
-    const id = await sendBrevo({ to: d.email, ...(NATAL.has(d.tool) ? composeNatalEmail(d, readingId) : composePaidEmail(d)) });
+    let msg, pdf = false;
+    if (NATAL.has(d.tool)) {
+      // Ο χάρτης φεύγει ως βιβλίο PDF. Αν το PDF αποτύχει, φεύγει το κείμενο μέσα στο email, για να μη μείνει ο πελάτης χωρίς τίποτα.
+      try {
+        const { renderNatalPdf } = await import("./natal-pdf.mjs"); // φορτώνεται μόνο για τον χάρτη
+        const buf = await renderNatalPdf(d, ORIGIN);
+        msg = { ...composeNatalPdfEmail(d, readingId), attachment: [{ name: natalPdfName(d), content: buf.toString("base64") }] };
+        pdf = true;
+      } catch (e) {
+        console.error("[paid-email] pdf", readingId, e.message);
+        msg = composeNatalEmail(d, readingId);
+      }
+    } else msg = composePaidEmail(d);
+    const id = await sendBrevo({ to: d.email, ...msg });
     const cur = await readings.get(readingId, { type: "json" });
-    await readings.setJSON(readingId, { ...cur, fullEmailedAt: new Date().toISOString(), fullEmailId: id });
-    console.log("[paid-email] στάλθηκε", readingId);
+    await readings.setJSON(readingId, { ...cur, fullEmailedAt: new Date().toISOString(), fullEmailId: id, fullEmailPdf: pdf });
+    console.log("[paid-email] στάλθηκε", readingId, pdf ? "με PDF" : "");
     return true;
   } catch (e) {
     console.error("[paid-email]", readingId, e.message);
@@ -100,6 +113,47 @@ ${body}
 <p class="s" style="margin-top:24px">${escH(help)}</p>
 <p class="s" style="font-weight:bold;color:#1c2230">${escH(disc)}</p>
 <p>Με αγάπη,<br>Το Μαντείο</p>
+</div></body></html>`;
+  return { subject, text, html };
+}
+
+/* ---------- Το email που συνοδεύει το PDF του χάρτη ---------- */
+const natalPdfName = (d) => {
+  const n = capName(String((d.inputs && d.inputs.name1) || "").trim().split(/\s+/)[0]).replace(/[^\p{L}\p{N}]/gu, "");
+  return `${d.tool === "paidi" ? "Ο χάρτης του παιδιού" : "Ο Γενέθλιος Χάρτης"}${n ? " - " + n : ""}.pdf`;
+};
+
+export function composeNatalPdfEmail(d, readingId) {
+  const child = d.tool === "paidi";
+  const name = capName(String((d.inputs && d.inputs.name1) || "").trim().split(/\s+/)[0]);
+  const page = d.paidSession && PATHS[d.tool]
+    ? `${ORIGIN}${PATHS[d.tool]}?rid=${encodeURIComponent(readingId)}&session_id=${encodeURIComponent(d.paidSession)}` : "";
+  const subject = child ? "Ο χάρτης του παιδιού σας είναι έτοιμος" : "Ο Γενέθλιος Χάρτης σου είναι έτοιμος";
+  const greet = child ? "Γεια σας," : (name ? `Γεια σου ${name},` : "Γεια σου,");
+  const lines = child ? [
+    "ο χάρτης του παιδιού σας είναι έτοιμος. Τον βρίσκετε συνημμένο σε αυτό το email: ένα βιβλίο γραμμένο μόνο για το παιδί σας, πάνω στον ουρανό της στιγμής που ήρθε στον κόσμο.",
+    "Κρατήστε τον. Είναι ένα δώρο που θα μπορεί να ανοίγει και το ίδιο όταν μεγαλώσει."
+  ] : [
+    "ο Γενέθλιος Χάρτης σου είναι έτοιμος. Τον βρίσκεις συνημμένο σε αυτό το email: ένα βιβλίο γραμμένο μόνο για σένα, πάνω στον ουρανό της στιγμής που γεννήθηκες.",
+    "Κράτησέ τον. Είναι δικός σου για πάντα, για να τον ανοίγεις όποτε θέλεις."
+  ];
+  const btn = child ? "Δείτε τον χάρτη και στη σελίδα" : "Δες τον χάρτη σου και στη σελίδα";
+  const help = child ? "Αν κάτι δεν το καταλάβετε, γράψτε στο Instagram του Μαντείου (to_manteio) ή απαντήστε σε αυτό το email."
+                     : "Αν κάτι δεν το καταλάβεις, γράψε στο Instagram του Μαντείου (to_manteio) ή απάντησε σε αυτό το email.";
+  const disc = "Το Μαντείο προσφέρει περιεχόμενο ψυχαγωγικού και πνευματικού χαρακτήρα. Δεν υποκαθιστά ιατρική, νομική, οικονομική ή ψυχολογική συμβουλή, και οι αναλύσεις δεν αποτελούν εγγύηση μελλοντικών γεγονότων.";
+  const cover = `${ORIGIN}/pdf/img/${child ? "cover-paidi" : "cover"}.jpg`;
+  const text = [greet, "", ...lines.flatMap(l => [l, ""]), ...(page ? [btn + ":", page, ""] : []), help, "", disc, "", "Με αγάπη,", "Το Μαντείο"].join("\n");
+  const html = `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"></head>
+<body style="margin:0;background:#0d1628;">
+<div style="max-width:560px;margin:0 auto;padding:34px 22px;background:#0d1628;font-family:Georgia,serif;color:#efe3c4;">
+<p style="margin:0 0 22px;text-align:center;letter-spacing:4px;font-size:12px;color:#c9a24a;">ΤΟ ΜΑΝΤΕΙΟ</p>
+<p style="margin:0 0 26px;text-align:center;"><img src="${cover}" width="240" alt="" style="width:240px;max-width:70%;height:auto;border:1px solid #c9a24a;"></p>
+<p style="margin:0 0 14px;font-size:17px;line-height:1.65;">${escH(greet)}</p>
+${lines.map(l => `<p style="margin:0 0 14px;font-size:17px;line-height:1.65;">${escH(l)}</p>`).join("\n")}
+${page ? `<p style="margin:26px 0;text-align:center;"><a href="${escH(page)}" style="display:inline-block;padding:13px 26px;border:1px solid #c9a24a;color:#e6cd86;text-decoration:none;font-size:15px;letter-spacing:1px;">${escH(btn)}</a></p>` : ""}
+<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#b9ab8a;">${escH(help)}</p>
+<p style="margin:0 0 18px;font-size:12.5px;line-height:1.6;color:#b9ab8a;font-weight:bold;">${escH(disc)}</p>
+<p style="margin:0;font-size:17px;line-height:1.6;color:#e6cd86;">Με αγάπη,<br>Το Μαντείο</p>
 </div></body></html>`;
   return { subject, text, html };
 }
