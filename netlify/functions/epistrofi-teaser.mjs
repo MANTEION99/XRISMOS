@@ -73,6 +73,12 @@ export default async (req) => {
 
   return streamResponse(async (write) => {
     const teaser = await streamClaude(teaserPrompt(p, charts), 1200, write, 60);
+    if (/\[\s*ΑΝΑΚΑΤΕΥΘΥΝΣΗ\s*\]/.test(teaser)) {
+      // Απόγνωση, βία κ.λπ.: καμία πρόβλεψη, καμία πληρωμή, και δεν «καίει» το δωρεάν άνοιγμα.
+      await emails.delete(email);
+      await readings.setJSON(readingId, { ...base, charts, teaser: "", redirect: teaser.replace(/\[\s*ΑΝΑΚΑΤΕΥΘΥΝΣΗ\s*\]/, "").trim() });
+      return;
+    }
     await readings.setJSON(readingId, { ...base, charts, teaser });
   }, { "X-Reading-Id": readingId, ...(first ? { "X-First-Moment": first.t } : {}) });
 };

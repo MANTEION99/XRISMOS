@@ -8,6 +8,8 @@ const sky = makeSky(Astronomy);
 const { zoneOffset, moonChangesSign } = sky;
 import placeLib from "./place.cjs";
 import localChartLib from "./local-chart.cjs";
+import safetyLib from "./safety.cjs";
+const { STORY_REDIRECT_RULES } = safetyLib;
 import { recordSession, recordPayment } from "./metrisi-pliromes.mjs";
 const { localChart } = localChartLib;
 export const skyBlock = sky.skyBlock;
@@ -192,7 +194,11 @@ export function storyBlock(p) {
 }
 
 export function teaserPrompt(p, charts) {
-  return `${VOICE}
+  return `${STORY_REDIRECT_RULES}
+
+Αν δεν ισχύει καμία από αυτές τις περιπτώσεις, ακολουθείς κανονικά τις οδηγίες:
+
+${VOICE}
 
 ${chartsBlock(p, charts)}
 

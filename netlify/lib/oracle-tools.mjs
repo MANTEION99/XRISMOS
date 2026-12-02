@@ -8,7 +8,7 @@ import {
 import { natalExtras, extrasBlock, solarReturns, solarBlock, big3, chapterList, chapterTitle } from "./natal.mjs";
 import { drawThreeCards } from "./tarot-deck.mjs";
 import safety from "./safety.cjs";
-const { REDIRECT_RULES, DECISION_RULE } = safety;
+const { REDIRECT_RULES, STORY_REDIRECT_RULES, DECISION_RULE } = safety;
 
 /* ---------- Κοινοί κανόνες γραφής ---------- */
 
@@ -648,7 +648,7 @@ export function teaserPromptFor(toolId, p, data) {
   const t = TOOLS[toolId];
   const prompt = t.teaser(p, dataBlock(toolId, p, data) + storyBlock(p));
   // Όπου η πελάτισσα γράφει δική της ερώτηση, ο κανόνας ασφαλείας ισχύει ήδη από τη δωρεάν αρχή.
-  return t.needQuestion ? `${REDIRECT_RULES}\n\nΑν η ερώτηση ΔΕΝ ανήκει σε καμία από αυτές τις περιπτώσεις, ακολουθείς κανονικά τις οδηγίες:\n\n${prompt}` : `${prompt}\n\n${DECISION_RULE}`;
+  return t.needQuestion ? `${REDIRECT_RULES}\n\nΑν η ερώτηση ΔΕΝ ανήκει σε καμία από αυτές τις περιπτώσεις, ακολουθείς κανονικά τις οδηγίες:\n\n${prompt}` : `${STORY_REDIRECT_RULES}\n\nΑν δεν ισχύει καμία από αυτές τις περιπτώσεις, ακολουθείς κανονικά τις οδηγίες:\n\n${prompt}`;
 }
 
 export function fullPromptFor(toolId, p, data, teaser, first = null) {

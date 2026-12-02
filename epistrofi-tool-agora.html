@@ -294,6 +294,7 @@
   /* Το πλαίσιο της πληρωμής μεγαλώνει όσο χρειάζεται το περιεχόμενο, ώστε να μην κόβεται τίποτα στο κινητό */
   .seal-blur{ position:absolute; inset:0; overflow:hidden; }
   .seal-overlay{ position:relative; inset:auto; padding:28px 20px 24px; }
+  .error.redirect-msg{ color:var(--paper); line-height:1.6; }
 </style>
 <script src="/agegate.js"></script>
 <script src="/footer.js" defer></script>
@@ -972,7 +973,27 @@ async function submitTeaser() {
       }
       setText(teaserText, txt);
     });
-    const all = await readStream(res, (t) => teaserTyper.set(t.replace(ERR_MARK, ''), false));
+    // Ανακατεύθυνση (απόγνωση, βία κ.λπ.): δεν δείχνουμε χρησμό ούτε πληρωμή.
+    const REDIRECT_RE = /^\s*\[\s*ΑΝΑΚΑΤΕΥΘΥΝΣΗ\s*\]/;
+    let redirectMode = null;
+    const all = await readStream(res, (t) => {
+      const clean = t.replace(ERR_MARK, '');
+      if (redirectMode === null) {
+        if (clean.trim().length < 18) return;
+        redirectMode = REDIRECT_RE.test(clean);
+      }
+      if (!redirectMode) teaserTyper.set(clean, false);
+    });
+    if (redirectMode || REDIRECT_RE.test(all)) {
+      stopRitual(); loading.classList.remove('show');
+      result.classList.remove('show');
+      form.style.display = '';
+      showError(all.replace(ERR_MARK, '').replace(REDIRECT_RE, '').trim());
+      err.classList.add('redirect-msg');
+      currentReadingId = null;
+      try { localStorage.removeItem(RID_KEY); } catch (e) {}
+      return;
+    }
     teaserTyper.set(all.replace(ERR_MARK, ''), true);
     await teaserTyper.whenDone();
     stopRitual(); loading.classList.remove('show');
