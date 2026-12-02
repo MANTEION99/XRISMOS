@@ -24,12 +24,12 @@ export function composeReminder(m) {
   const p4 = "Αν δεν κάνεις τίποτα, ο μήνας απλώς σταματά, χωρίς καμία χρέωση.";
   const text = [greet, "", p1, "", p2, "", p3, "", "Συνέχισε στους Εκλεκτούς: " + link, "", p4, "", "Με αγάπη,", "Το Μαντείο"].join("\n");
   const p = (s, st = "") => `<p style="margin:0 0 16px;${st}">${s}</p>`;
-  const html = `<!DOCTYPE html><html lang="el"><body style="margin:0;background:#0B0A16"><div style="max-width:600px;margin:0 auto;padding:28px 20px;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.6;color:#E9E3D3">
-<p style="margin:0 0 6px;text-align:center;color:#D9B25C;letter-spacing:3px;font-size:13px">ΤΟ ΜΑΝΤΕΙΟ</p>
-<p style="margin:0 0 24px;text-align:center;color:#D9B25C;font-size:22px">Οι Εκλεκτοί του Μαντείου</p>
+  const html = `<!DOCTYPE html><html lang="el"><body style="margin:0;background:#f6f9fb"><div style="max-width:600px;margin:0 auto;padding:28px 20px;background:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.6;color:#1c2230">
+<p style="margin:0 0 6px;text-align:center;color:#1f5f6b;letter-spacing:3px;font-size:13px">ΤΟ ΜΑΝΤΕΙΟ</p>
+<p style="margin:0 0 24px;text-align:center;color:#1c2230;font-size:24px">Οι Εκλεκτοί του Μαντείου</p>
 ${p(escH(greet))}${p(escH(p1))}${p(escH(p2))}
-<p style="margin:26px 0;text-align:center"><a href="${link}" style="display:inline-block;background:#D9B25C;color:#14122a;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px">Συνέχισε στους Εκλεκτούς</a></p>
-${p(escH(p3), "font-size:15px;color:#d8cfb8")}${p(escH(p4), "font-size:15px;color:#d8cfb8")}
+<p style="margin:26px 0;text-align:center"><a href="${link}" style="display:inline-block;background:#14181d;color:#ffffff;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px">Συνέχισε στους Εκλεκτούς</a></p>
+${p(escH(p3), "font-size:15px;color:#5f6b7a")}${p(escH(p4), "font-size:15px;color:#5f6b7a")}
 ${p("Με αγάπη,<br>Το Μαντείο")}
 </div></body></html>`;
   return { subject, text, html };

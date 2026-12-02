@@ -73,29 +73,11 @@ export default async (req) => {
     for (const s of readingStores()) { r = await s.get(rid, { type: "json" }).catch(() => null); if (r) break; }
     const email = String((r && r.email) || (paid.customer_details && paid.customer_details.email) || "").trim().toLowerCase();
     if (!email) return json(400, { error: "Δεν βρέθηκε το email σου. Στείλε μήνυμα στο Μαντείο." });
-    // Ξανά αγορά από το ίδιο email: ο μήνας δώρο μεγαλώνει κατά 30 μέρες, πάνω σε όσο έχει μείνει.
-    const used = await st.get("gift:" + emailHash(email), { type: "json" });
-    if (used && used.token) {
-      const old = await getMember(used.token);
-      if (old && old.gift && !old.sub) {
-        old.giftEnd = Math.max(Date.now(), old.giftEnd || 0) + GIFT_DAYS * 86400000;
-        await saveMember(old);
-        await st.setJSON("gsid:" + sid, { token: used.token });
-        return json(200, { token: used.token, extended: true, until: old.giftEnd });
-      }
-      if (old) { await st.setJSON("gsid:" + sid, { token: used.token }); return json(200, { token: used.token, member: true }); }
-    }
-    const inp = (r && r.inputs) || {};
-    const birth = tool !== "paidi" && /^\d{4}-\d{2}-\d{2}$/.test(inp.dob1 || "") && isAdult(inp.dob1)
-      ? { name: clip(inp.name1, 60), dob: inp.dob1, tob: /^\d{2}:\d{2}$/.test(inp.tob1 || "") ? inp.tob1 : "", pob: clip(inp.pob1, 60) } : null;
-    const token = crypto.randomUUID().replace(/-/g, "");
-    await saveMember({
-      token, gift: true, giftEnd: Date.now() + GIFT_DAYS * 86400000, email, name: clip(inp.name1, 60), birth,
-      createdAt: new Date().toISOString(), credits: {}, firstTool: tool, firstReading: rid
-    });
-    await st.setJSON("gsid:" + sid, { token });
-    await st.setJSON("gift:" + emailHash(email), { token, at: new Date().toISOString() });
-    return json(200, { token, until: Date.now() + GIFT_DAYS * 86400000 });
+    const { grantGift } = await import("../lib/eklektoi-gift.mjs");
+    const g = await grantGift({ sid, rid, tool, r, email });
+    if (g.extended) return json(200, { token: g.token, extended: true, until: g.until });
+    if (g.member) return json(200, { token: g.token, member: true });
+    return json(200, { token: g.token, until: g.until });
   }
 
   const m = await getMember(b.token);
