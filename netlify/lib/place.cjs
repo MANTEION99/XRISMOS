@@ -219,6 +219,50 @@ function simpler(latin) {
     .replace(/([bcdfgklmnprstvxz])\1/g, "$1");
 }
 
+
+// Όταν δεν βρίσκεται ο τόπος: γνωστά δύσκολα ονόματα, περιοχές της Ελλάδας και σκέτες χώρες.
+// Κρατάμε ένα κοντινό σημείο αντί για σφάλμα (λίγα χιλιόμετρα δεν αλλάζουν ουσιαστικά τον χάρτη).
+const P = (name, country, lat, lon, tzName) => ({ name, country, lat, lon, tzName, source: "fallback" });
+const KNOWN = {
+  "αγιοι σαραντα": P("Άγιοι Σαράντα (Sarandë)", "AL", 39.875, 20.005, "Europe/Tirane"),
+  "αγιου σαραντα": P("Άγιοι Σαράντα (Sarandë)", "AL", 39.875, 20.005, "Europe/Tirane"),
+  "μπαντ κισσιγκεν": P("Bad Kissingen", "DE", 50.199, 10.078, "Europe/Berlin"),
+  "μπαντ κισινγκεν": P("Bad Kissingen", "DE", 50.199, 10.078, "Europe/Berlin"),
+  "σαγιαδα": P("Σαγιάδα Θεσπρωτίας", "GR", 39.625, 20.183, "Europe/Athens")
+};
+const REGIONS = {
+  "αττικη": P("Αθήνα", "GR", 37.984, 23.728, "Europe/Athens"), "αττικησ": P("Αθήνα", "GR", 37.984, 23.728, "Europe/Athens"),
+  "μακεδονια": P("Θεσσαλονίκη", "GR", 40.640, 22.944, "Europe/Athens"), "θρακη": P("Κομοτηνή", "GR", 41.122, 25.406, "Europe/Athens"),
+  "ηπειροσ": P("Ιωάννινα", "GR", 39.665, 20.853, "Europe/Athens"), "πελοποννησοσ": P("Τρίπολη", "GR", 37.510, 22.372, "Europe/Athens"),
+  "θεσσαλια": P("Λάρισα", "GR", 39.639, 22.419, "Europe/Athens"), "στερεα ελλαδα": P("Λαμία", "GR", 38.900, 22.434, "Europe/Athens"),
+  "χαλκιδικη": P("Πολύγυρος", "GR", 40.377, 23.442, "Europe/Athens"), "δωδεκανησα": P("Ρόδος", "GR", 36.434, 28.217, "Europe/Athens"),
+  "κυκλαδεσ": P("Ερμούπολη", "GR", 37.444, 24.943, "Europe/Athens")
+};
+const CAPITAL = {
+  GR: P("Αθήνα", "GR", 37.984, 23.728, "Europe/Athens"), CY: P("Λευκωσία", "CY", 35.185, 33.382, "Asia/Nicosia"),
+  DE: P("Βερολίνο", "DE", 52.520, 13.405, "Europe/Berlin"), AU: P("Μελβούρνη", "AU", -37.814, 144.963, "Australia/Melbourne"),
+  US: P("Νέα Υόρκη", "US", 40.713, -74.006, "America/New_York"), CA: P("Τορόντο", "CA", 43.653, -79.383, "America/Toronto"),
+  GB: P("Λονδίνο", "GB", 51.507, -0.128, "Europe/London"), BE: P("Βρυξέλλες", "BE", 50.850, 4.352, "Europe/Brussels"),
+  SE: P("Στοκχόλμη", "SE", 59.329, 18.069, "Europe/Stockholm"), CH: P("Ζυρίχη", "CH", 47.377, 8.540, "Europe/Zurich"),
+  FR: P("Παρίσι", "FR", 48.857, 2.352, "Europe/Paris"), IT: P("Ρώμη", "IT", 41.903, 12.496, "Europe/Rome"),
+  AL: P("Τίρανα", "AL", 41.328, 19.819, "Europe/Tirane"), TR: P("Κωνσταντινούπολη", "TR", 41.008, 28.978, "Europe/Istanbul"),
+  EG: P("Κάιρο", "EG", 30.044, 31.236, "Africa/Cairo"), RU: P("Μόσχα", "RU", 55.756, 37.617, "Europe/Moscow"),
+  GE: P("Τιφλίδα", "GE", 41.716, 44.783, "Asia/Tbilisi"), UA: P("Κίεβο", "UA", 50.450, 30.523, "Europe/Kyiv"),
+  NL: P("Άμστερνταμ", "NL", 52.370, 4.895, "Europe/Amsterdam"), AT: P("Βιέννη", "AT", 48.208, 16.373, "Europe/Vienna"),
+  BG: P("Σόφια", "BG", 42.698, 23.322, "Europe/Sofia"), RO: P("Βουκουρέστι", "RO", 44.427, 26.103, "Europe/Bucharest"),
+  ZA: P("Γιοχάνεσμπουργκ", "ZA", -26.204, 28.047, "Africa/Johannesburg")
+};
+function fallbackPlace(text) {
+  const f = fold(text).replace(/[.,/]+/g, " ").replace(/\s+/g, " ").trim();
+  for (const [k, v] of Object.entries(KNOWN)) if (f.startsWith(k)) return v;
+  if (REGIONS[f]) return REGIONS[f];
+  const first = f.split(" ")[0];
+  if (REGIONS[first] && f.split(" ").length <= 2) return REGIONS[first];
+  const c = countryHint(text) || COUNTRY[f];
+  if (c && CAPITAL[c]) return CAPITAL[c];
+  return null;
+}
+
 async function resolvePlace(pob) {
   const text = clean(pob);
   if (!text || text.length < 2) return null;
@@ -254,6 +298,10 @@ async function resolvePlace(pob) {
   for (const t of uniq) {
     found = await lookup(t);
     if (found) break;
+  }
+  if (!found) {
+    found = fallbackPlace(text);
+    if (found) console.warn("[geo] κοντινό σημείο: " + text + " -> " + found.name);
   }
   if (cache.size > 500) cache.clear();
   cache.set(key, found);
