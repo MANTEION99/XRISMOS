@@ -1,6 +1,6 @@
 /* Μέσα στη Σφραγισμένη Πρόβλεψη, πριν από την πληρωμή:
    1. Θολό ποσοστό (π.χ. πιθανότητα επιστροφής). Ο αριθμός φανερώνεται μόνο στην πληρωμένη απάντηση.
-   2. Η πρώτη σημαντική στιγμή του χάρτη της: πόσες μέρες μένουν και ο μήνας, με θολή τη μέρα.
+   2. Η πρώτη σημαντική στιγμή του χάρτη της: φαίνεται μόνο ο μήνας, η μέρα είναι θολή.
       Η ημερομηνία υπολογίζεται από τον πραγματικό ουρανό και η πληρωμένη απάντηση γράφει την ίδια. */
 (function () {
   var P = location.pathname.replace(/\.html$/, "").replace(/-tool-agora$/, "").replace(/^\//, "");
@@ -51,8 +51,9 @@
     if (days < 1) { if (old) old.remove(); return; }
     var box = old || document.createElement("div");
     box.className = "psDate";
-    box.innerHTML = "Η πρώτη σημαντική στιγμή του χάρτη σου είναι σε <b>" + days + (days === 1 ? " μέρα" : " μέρες") +
-      "</b>, στις <span class=\"psBlur\" aria-hidden=\"true\">" + d.getUTCDate() + "</span> " + MONTHS[d.getUTCMonth()] + ".";
+    // Μόνο ο μήνας φαίνεται. Χωρίς «σε Χ μέρες», γιατί μαζί με τον μήνα θα φανέρωνε την ημερομηνία.
+    box.innerHTML = "Η πρώτη σημαντική στιγμή του χάρτη σου είναι στις <span class=\"psBlur\" aria-hidden=\"true\">" + d.getUTCDate() +
+      "</span> <b>" + MONTHS[d.getUTCMonth()] + "</b>" + (days <= 14 ? " και είναι πολύ κοντά." : ".");
     if (!old) ov.insertBefore(box, ov.querySelector(".psPctBox") || ov.querySelector(".pct-lock") || wax || ov.firstChild);
   }
 
