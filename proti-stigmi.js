@@ -20,13 +20,13 @@
   var css = document.createElement("style");
   css.textContent =
     ".psBox{text-align:center;margin:0 0 16px}" +
-    ".psBlur{display:inline-block;filter:blur(14px);-webkit-user-select:none;user-select:none}" +
+    ".psBlur{display:inline-block;filter:blur(9px);-webkit-user-select:none;user-select:none}" +
     ".psPct{font-family:'Cormorant Garamond',Georgia,serif;font-size:56px;font-weight:600;color:var(--gold,#1f5f6b);line-height:1}" +
     ".psQ{margin-left:4px}" +
     ".psLbl{font-size:12px;letter-spacing:1px;margin-top:8px;color:var(--gold,#1f5f6b)}" +
     ".psSub{font-size:12.5px;color:var(--ink-mute,#5f6b7a);margin-top:4px}" +
     ".psDate{font-size:15.5px;line-height:1.55;color:var(--ink-main,#1c2230);margin:0 0 16px;padding:12px 14px;border:1px solid var(--hair,#e4eaef);border-radius:14px;text-align:center;background:#fff}" +
-    ".psDate .psBlur{filter:blur(7px);font-weight:700;padding:0 2px}" +
+    ".psDate .psBlur{filter:blur(4px);font-weight:700;padding:0 2px}" +
     ".psDate b{font-weight:700}";
   document.head.appendChild(css);
 
