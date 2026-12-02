@@ -1,5 +1,5 @@
 /* Μέσα στη Σφραγισμένη Πρόβλεψη, πριν από την πληρωμή:
-   1. Κρυμμένο ποσοστό «ΝΝ%?» (π.χ. πιθανότητα επιστροφής). Ο αριθμός φανερώνεται μόνο στην πληρωμένη απάντηση.
+   1. Κρυμμένο ποσοστό «...%?» (π.χ. πιθανότητα επιστροφής). Ο αριθμός φανερώνεται μόνο στην πληρωμένη απάντηση.
    2. Η πρώτη σημαντική στιγμή του χάρτη της: φαίνεται μόνο ο μήνας, η μέρα κρύβεται με τελείες.
       Η ημερομηνία υπολογίζεται από τον πραγματικό ουρανό και η πληρωμένη απάντηση γράφει την ίδια. */
 (function () {
@@ -37,7 +37,7 @@
     if (PCT[P] && !ov.querySelector(".pct-lock") && !ov.querySelector(".psPctBox")) {
       var b = document.createElement("div");
       b.className = "psBox psPctBox";
-      b.innerHTML = '<div class="psPct">ΝΝ%<span class="psQ">?</span></div><div class="psLbl">' + PCT[P] + '</div><div class="psSub">Ανοίγει μαζί με τη Σφραγισμένη Πρόβλεψή σου</div>';
+      b.innerHTML = '<div class="psPct">...%<span class="psQ">?</span></div><div class="psLbl">' + PCT[P] + '</div><div class="psSub">Ανοίγει μαζί με τη Σφραγισμένη Πρόβλεψή σου</div>';
       ov.insertBefore(b, wax || ov.firstChild);
     }
     var old = ov.querySelector(".psDate");
