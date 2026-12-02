@@ -1,4 +1,4 @@
-/* Μετρητής χωρίς cookies: στέλνει μόνο σελίδα, πηγή και γεγονός. Δεν κρατά τίποτα στη συσκευή. Νέος ή ξαναήρθε βγαίνει από την απάντηση 18+ που υπάρχει ήδη. */
+/* Μετρητής χωρίς cookies: στέλνει μόνο σελίδα, πηγή και γεγονός. Στη συσκευή κρατά μόνο την ημερομηνία της πρώτης επίσκεψης και πόσες επισκέψεις έχουν γίνει, χωρίς κανένα αναγνωριστικό. */
 (function () {
   if (navigator.webdriver) return;
   function send(o) {
@@ -45,6 +45,17 @@
     if (/FBAN|FBAV|FB_IAB/i.test(a)) return "facebook";
     return "";
   }
+  // Πόσες επισκέψεις και πότε ήρθε πρώτη φορά: μόνο ένας αριθμός και μια ημερομηνία στη συσκευή, χωρίς αναγνωριστικό.
+  var vn = 0, dd = "";
+  try {
+    var today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    var fd = localStorage.getItem("manteio_fd") || "";
+    vn = parseInt(localStorage.getItem("manteio_vn") || "0", 10) || 0;
+    // Όσοι είχαν έρθει πριν ξεκινήσει αυτή η μέτρηση: δεν ξέρουμε πότε, ξέρουμε μόνο ότι έχουν ξαναέρθει.
+    if (!fd) { fd = ret ? "palia" : today; localStorage.setItem("manteio_fd", fd); if (ret && !vn) vn = 1; }
+    if (first || !vn) { vn = vn + 1; localStorage.setItem("manteio_vn", String(vn)); }
+    dd = fd === "palia" ? -1 : Math.max(0, Math.round((Date.parse(today) - Date.parse(fd)) / 86400000));
+  } catch (e) {}
   var src0 = source();
   if (src0 === "agnosti" || src0 === "alli" || (first && src0 === "esoteriki")) src0 = appSource() || src0;
   // Η πηγή της επίσκεψης ακολουθεί την επισκέπτρια ως την πληρωμή, μόνο όσο είναι ανοιχτή η καρτέλα (sessionStorage),
@@ -61,7 +72,7 @@
       return o + (en ? "/" + en : "");
     } catch (e) { return appSource(); }
   };
-  send({ t: "v", p: page, s: src0, r: ret, h: first });
+  send({ t: "v", p: page, s: src0, r: ret, h: first, vn: first ? vn : 0 });
   var tool = page.replace(/^\//, "") || "arxiki";
   var once = {};
   function ev(name) { if (once[name]) return; once[name] = 1; send({ t: "e", e: name, r: ret }); }
@@ -82,7 +93,7 @@
         p.then(function (r) {
           if (!r.ok || !sid || once["p:" + sid]) return;
           once["p:" + sid] = 1;
-          send({ t: "p", p: tool, u: sid, r: ret });
+          send({ t: "p", p: tool, u: sid, r: ret, vn: vn, dd: dd });
         }).catch(function () {});
         return p;
       }

@@ -24,7 +24,8 @@ export default async (req) => {
     // Οι ίδιες οι πληρωμές μετριούνται πλέον μόνο από τον server, όταν τις επιβεβαιώσει το Stripe ή η Viva.
     if (b.t === "p") {
       const sid = String(b.u || "");
-      if (/^(cs|vv)_[A-Za-z0-9_]{4,200}$/.test(sid)) await recordView({ id: sid, page: clean(b.p, 40), r: b.r === 1 || b.r === "1" ? "r" : (b.r === 0 || b.r === "0" ? "n" : "") });
+      if (/^(cs|vv)_[A-Za-z0-9_]{4,200}$/.test(sid)) await recordView({ id: sid, page: clean(b.p, 40), r: b.r === 1 || b.r === "1" ? "r" : (b.r === 0 || b.r === "0" ? "n" : ""),
+        vn: Math.min(999, Math.max(0, parseInt(b.vn, 10) || 0)) || undefined, dd: Number.isInteger(+b.dd) && b.dd !== "" && b.dd != null ? Math.min(999, Math.max(-1, +b.dd)) : undefined });
       return json(200, { ok: true });
     }
     const t = b.t === "e" ? "e" : "v";
@@ -50,6 +51,9 @@ export default async (req) => {
           data.h = (data.h || 0) + 1;
           data.hs = data.hs || {}; data.hs[s] = (data.hs[s] || 0) + 1;
           if (r) { data.hr = data.hr || {}; data.hr[r] = (data.hr[r] || 0) + 1; }
+          // Σε ποια επίσκεψη του ίδιου ανθρώπου (από το κινητό του): 1, 2, 3 ή 4 και πάνω
+          const vn = parseInt(b.vn, 10);
+          if (vn > 0) { data.hv = data.hv || {}; const kv = vn >= 4 ? "4" : String(vn); data.hv[kv] = (data.hv[kv] || 0) + 1; }
         }
       }
       else if (e) {

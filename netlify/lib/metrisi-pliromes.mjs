@@ -37,6 +37,15 @@ async function bumpDay(day, fn) {
   return false;
 }
 const inc = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
+const athensTime = (d) => new Intl.DateTimeFormat("el-GR", { timeZone: "Europe/Athens", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+// Στοιχεία επίσκεψης από το κινητό: σε ποια επίσκεψη και πριν από πόσες μέρες ήρθε πρώτη φορά (-1: πριν ξεκινήσει η μέτρηση).
+function visitInfo(o) {
+  const x = {};
+  if (o && o.r) x.r = o.r;
+  if (o && Number.isInteger(o.vn) && o.vn > 0) x.vn = o.vn;
+  if (o && Number.isInteger(o.dd)) x.dd = o.dd;
+  return x;
+}
 
 // Καλείται μόνο όταν η πληρωμή είναι επιβεβαιωμένη και οριστική (χρεωμένη κάρτα ή πληρωμένο IRIS).
 // id: ο κωδικός της πληρωμής (cs_... ή vv_...), tool: από τα στοιχεία της πληρωμής, ts: πότε έγινε.
@@ -65,7 +74,7 @@ export async function recordPayment({ id, tool, method, ts, src }) {
       const old = (cur && cur.data) || {};
       if (old.paid) return;                                   // έχει ήδη μετρηθεί
       const when = ts && !isNaN(new Date(ts)) ? new Date(ts) : new Date();
-      rec = { ...old, paid: 1, day: athensDay(when) };
+      rec = { ...old, paid: 1, day: athensDay(when), t: athensTime(when) };
       const opt = cur && cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true };
       const res = await st.setJSON(h, rec, opt);
       if (!res || res.modified !== false) break;
@@ -81,6 +90,9 @@ export async function recordPayment({ id, tool, method, ts, src }) {
       inc(d.e, "pigi-pliromis:" + srcBucket(src));
       // Αν η απάντηση είχε ήδη ανοίξει πριν οριστικοποιηθεί η χρέωση, ξέρουμε ήδη αν ήταν νέα ή ξαναήρθε.
       if (rec.r === "n" || rec.r === "r") { d.pr = d.pr || {}; inc(d.pr, rec.r); }
+      // Μία γραμμή για κάθε αγορά: ώρα, υπηρεσία, ερώτηση, τρόπος, πηγή και (αν ξέρουμε ήδη) την επίσκεψη. Κανένα προσωπικό στοιχείο.
+      d.pl = d.pl || {};
+      d.pl[h] = { t: rec.t, p: page, q: stage, m, s: srcBucket(src), ...visitInfo(rec) };
     });
   } catch (e) {
     console.error("[metrisi-pliromes]", e.message);
@@ -88,7 +100,7 @@ export async function recordPayment({ id, tool, method, ts, src }) {
 }
 
 // Καλείται από τη μέτρηση όταν ανοίγει η πληρωμένη απάντηση. Το πρώτο άνοιγμα δεν μετράει ως επιστροφή.
-export async function recordView({ id, page, r }) {
+export async function recordView({ id, page, r, vn, dd }) {
   try {
     if (!id) return;
     const h = hashId(id), st = payStore();
@@ -101,11 +113,14 @@ export async function recordView({ id, page, r }) {
         await bumpDay(athensDay(), (d) => inc(d.e, "ksanaeidan:" + (page || "agnosti")));
         return;
       }
-      const rec = { ...(old || {}), viewed: 1, ...(rr ? { r: rr } : {}) };
+      const rec = { ...(old || {}), viewed: 1, ...(rr ? { r: rr } : {}), ...visitInfo({ vn, dd }) };
       const res = await st.setJSON(h, rec, opt);
       if (res && res.modified === false) continue;
       // Πρώτο άνοιγμα πληρωμής που έχει ήδη μετρηθεί: γράφουμε αν ήταν νέα ή ξαναήρθε, στη μέρα της πληρωμής.
-      if (old && old.paid && rr) await bumpDay(old.day, (d) => { d.pr = d.pr || {}; inc(d.pr, rr); });
+      if (old && old.paid) await bumpDay(old.day, (d) => {
+        if (rr) { d.pr = d.pr || {}; inc(d.pr, rr); }
+        if (d.pl && d.pl[h]) Object.assign(d.pl[h], visitInfo(rec));
+      });
       return;
     }
   } catch (e) {

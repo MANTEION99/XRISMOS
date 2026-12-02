@@ -34,7 +34,7 @@
   <div id="err"></div>
   <div id="out"></div>
   <div id="rev"></div>
-  <p class="muted">Μετράει όλες τις επισκέψεις χωρίς cookies και χωρίς προσωπικά στοιχεία. Οι μέρες είναι με ώρα Ελλάδας.</p>
+  <p class="muted">Μετράει όλες τις επισκέψεις χωρίς cookies και χωρίς προσωπικά στοιχεία. Στο κινητό κρατιέται μόνο ένας αριθμός επισκέψεων και η ημερομηνία της πρώτης. Οι μέρες είναι με ώρα Ελλάδας.</p>
 </div>
 <script>
 const SRC = { tiktok:"TikTok", instagram:"Instagram", facebook:"Facebook", messenger:"Messenger", google:"Google", youtube:"YouTube", esoteriki:"Από άλλη σελίδα του manteio.live", agnosti:"Χωρίς πηγή (συνήθως από εφαρμογή)", email:"Από το email «Ο χρησμός σου σε περιμένει»", alli:"Άλλη" };
@@ -75,7 +75,8 @@ async function load() {
   const d = await res.json();
   if (!res.ok) { $("out").innerHTML = ""; $("err").textContent = d.error || "Σφάλμα"; return; }
   const days = r === 2 ? [d.days[1]] : d.days.slice(0, r);
-  const V = {}, S = {}, E = {}, VR = {}, SR = {}, PR = {}, HS = {}, HR = {}, KR = {}, KTR = {}; let HP = 0;
+  const V = {}, S = {}, E = {}, VR = {}, SR = {}, PR = {}, HS = {}, HR = {}, KR = {}, KTR = {}, HV = {}; let HP = 0; const PL = [];
+  days.forEach(x => { add(HV, x.hv || {}); for (const h in (x.pl || {})) PL.push({ day: x.day, ...x.pl[h] }); });
   days.forEach(x => { add(V, x.v || {}); add(S, x.s || {}); add(E, x.e || {}); add(VR, x.vr || {}); add(SR, x.sr || {}); add(PR, x.pr || {}); add(HS, x.hs || {}); add(HR, x.hr || {}); add(KR, x.kr || {}); add(KTR, x.ktr || {}); HP += x.h || 0; });
   const nr = (o) => (o.n || o.r) ? `<p class="muted" style="margin:6px 0 0">Νέοι <b style="color:#F5F1E8">${o.n || 0}</b> · Ξαναήρθαν <b style="color:#F5F1E8">${o.r || 0}</b></p>` : "";
   const total = Object.values(S).reduce((a, b) => a + b, 0);
@@ -100,11 +101,36 @@ async function load() {
     if (r > 2) html += `<p class="muted" style="margin:10px 0 4px">Ανά μέρα</p><table>${d.days.slice(0, r).map(x => { let n = 0; for (const k in (x.e || {})) if (k.split(":")[0] === "pliromeni") n += x.e[k]; return n ? `<tr><td>${x.day.split("-").reverse().join("/")}</td><td class="n">${n}</td></tr>` : ""; }).join("")}</table>`;
   }
   html += `</div>`;
+  // Οι αγορές μία μία: ώρα, υπηρεσία, ερώτηση, τρόπος, πηγή, σε ποια επίσκεψη
+  if (PL.length) {
+    PL.sort((a, b) => (b.day + (b.t || "")).localeCompare(a.day + (a.t || "")));
+    const QN = { q1: "1η ερώτηση", q2: "2η ερώτηση", q3: "3η ερώτηση" };
+    const who = (x) => {
+      if (x.vn === 1) return "καινούργιος, 1η επίσκεψη";
+      if (x.vn > 1) {
+        const n = x.vn + "η επίσκεψη";
+        if (x.dd === 0) return "ξαναήρθε την ίδια μέρα, " + n;
+        if (x.dd > 0) return "ξαναήρθε από άλλη μέρα, " + n + ", πρώτη φορά πριν από " + x.dd + (x.dd === 1 ? " μέρα" : " μέρες");
+        if (x.dd === -1) return "ξαναήρθε, είχε έρθει παλαιότερα";
+        return "ξαναήρθε, " + n;
+      }
+      if (x.r === "n") return "καινούργιος";
+      if (x.r === "r") return "ξαναήρθε";
+      return "άγνωστο ακόμα";
+    };
+    const vns = PL.filter(x => x.vn > 0 && x.dd !== -1).map(x => x.vn);
+    const avg = vns.length ? (vns.reduce((a, b) => a + b, 0) / vns.length).toLocaleString("el-GR", { maximumFractionDigits: 1 }) : "";
+    html += `<div class="card"><h2>Οι αγορές μία μία (${PL.length})</h2>` +
+      (avg ? `<p style="margin:0 0 8px">Μέσος όρος επισκέψεων μέχρι την αγορά: <b>${avg}</b></p>` : "") +
+      `<table>${PL.map(x => `<tr><td><b style="color:#D9B25C">${r > 1 ? x.day.split("-").reverse().slice(0, 2).join("/") + " " : ""}${x.t || ""}</b> · ${PAGE["/" + x.p] || x.p} · ${QN[x.q] || x.q} · ${MET[x.m] || x.m} · ${SRC[x.s] || x.s}<div class="muted">${who(x)}</div></td></tr>`).join("")}</table>` +
+      `<p class="muted" style="margin:8px 0 0">Η ώρα της πληρωμής είναι αυτή που δίνει το Stripe ή η Viva. Μετράει από 2/12 βράδυ. Όποιος έρθει από άλλο κινητό ή όταν ο browser του Instagram σβήσει τη μνήμη του, φαίνεται ως καινούργιος.</p></div>`;
+  }
   KTR_G = KTR;
   if (KR.n || KR.r) html += `<div class="card"><h2>Όσοι πάτησαν πληρωμή</h2><p style="margin:4px 0">Πρώτη φορά στο site <b>${KR.n || 0}</b> · Είχαν ξαναέρθει <b>${KR.r || 0}</b></p><p class="muted" style="margin:0">Μετράει από 30/11 βράδυ. Όποιος έρθει από άλλο κινητό ή όταν ο browser του Instagram ή του TikTok σβήσει τη μνήμη του, φαίνεται ως νέος.</p></div>`;
   html += funnel(V, E);
   // Άνθρωποι: ένα άτομο μία φορά ανά επίσκεψη, με την πηγή της πρώτης σελίδας που άνοιξε (μετράει από 23/11 βράδυ)
   html += `<div class="card"><h2>Άνθρωποι</h2><div class="big">${HP}</div>${nr(HR)}<p class="muted" style="margin:6px 0 0">Κάθε άτομο μετράει μία φορά σε κάθε επίσκεψη, όσες σελίδες κι αν ανοίξει. Μετράει από 23/11 βράδυ.</p></div>`;
+  if (HV["1"] || HV["2"] || HV["3"] || HV["4"]) html += `<div class="card"><h2>Πόσες φορές ήρθαν</h2><table>${[["1", "1η επίσκεψη"], ["2", "2η επίσκεψη"], ["3", "3η επίσκεψη"], ["4", "4 ή περισσότερες"]].map(([k, l]) => `<tr><td>${l}</td><td class="n">${HV[k] || 0}</td></tr>`).join("")}</table><p class="muted" style="margin:6px 0 0">Κάθε επίσκεψη γράφεται με τον αριθμό της για τον ίδιο άνθρωπο, από το κινητό του. Μετράει από 2/12 βράδυ. Όσοι είχαν έρθει πριν, μετράνε από τη 2η.</p></div>`;
   const hRows = Object.entries(HS).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${SRC[k] || k}</td><td class="n">${v}</td></tr>`).join("");
   html += `<div class="card"><h2>Από πού ήρθαν οι άνθρωποι</h2>${hRows ? "<table>" + hRows + "</table>" : '<p class="muted">Τίποτα ακόμα.</p>'}</div>`;
   html += `<div class="card"><h2>Σελίδες που άνοιξαν</h2><div class="big">${total}</div>${nr(VR)}<p class="muted" style="margin:6px 0 0">Κάθε άνοιγμα ή ανανέωση σελίδας μετράει ξεχωριστά.</p></div>`;
