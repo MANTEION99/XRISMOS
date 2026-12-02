@@ -179,6 +179,17 @@ function showLucky(l) {
   w.style.display = 'block';
 }
 
+/* Κάτω από την πληρωμένη απάντηση, μόνο όταν το ποσοστό είναι κάτω από 40 και η απάντηση έχει τελειώσει. */
+function lowNote(show) {
+  let d = document.getElementById('lownote');
+  if (!show) { if (d) d.remove(); return; }
+  if (d) return;
+  d = document.createElement('p'); d.id = 'lownote';
+  d.style.cssText = 'margin:22px auto 0;max-width:520px;text-align:center;font-style:italic;font-size:15px;line-height:1.6;color:var(--muted);';
+  d.textContent = 'Αν κάτι σε αναστάτωσε, γράψε μας και θα σου εξηγήσουμε.';
+  adviceWrap.parentNode.insertBefore(d, adviceWrap.nextSibling);
+}
+
 function renderContinuation(cont, finished) {
   if (CFG.kind === 'natal') return renderNatal(cont.replace(ERR_MARK, ''), finished);
   let text = cont.replace(ERR_MARK, '');
@@ -187,6 +198,7 @@ function renderContinuation(cont, finished) {
   if (m) { pct = m[1]; text = text.slice(m[0].length); }
   else if (/^\s*\[/.test(text) && !text.includes(']')) { text = ''; }
   if (pct && CFG.pctLabel) { stopRitual(); revealPercent(pct); }
+  lowNote(!!(finished && pct && CFG.pctLabel && +pct < 40));
   if (text.trim()) stopRitual();
   const parts = text.split(/\[?\s*ΣΥΜΒΟΥΛΗ\s*\]?\s*:?/);
   setText(readingtext, parts[0].trim());
