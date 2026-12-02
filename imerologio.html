@@ -229,13 +229,12 @@
       <div class="field"><label for="pob">Τόπος γέννησης</label><input id="pob" type="text" placeholder="π.χ. Λάρισα" autocomplete="off" maxlength="60"></div>
       <div class="field"><label for="email">Email</label><input id="email" type="email" placeholder="π.χ. maria@gmail.com" autocomplete="email"></div>
       <div class="field consent optout">
-          <input type="checkbox" id="nomail" hidden />
-          <p class="cb-note" id="mailNote"></p>
-          <script>(function(){var c=document.getElementById("nomail"),n=document.getElementById("mailNote");
-            var on="✦ Με τη δωρεάν απάντηση θα λαμβάνεις και περιοδικά email από το Μαντείο, βασισμένα στον δικό σου αστρολογικό χάρτη. Αν δεν τα θέλεις, <a href=\"#\" class=\"cb-link\">πάτησε εδώ</a>.";
-            var off="Εντάξει, δεν θα λαμβάνεις email από το Μαντείο. <a href=\"#\" class=\"cb-link\">Άλλαξα γνώμη</a>";
-            function draw(){n.innerHTML=c.checked?off:on;n.querySelector("a").onclick=function(e){e.preventDefault();c.checked=!c.checked;draw();};}
-            draw();})();</script>
+          <input type="checkbox" id="nomail" hidden checked />
+          <label for="mailok" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;margin:0;text-align:left">
+            <input type="checkbox" id="mailok" style="flex:0 0 22px;width:22px;height:22px;margin:2px 0 0" />
+            <span><span style="display:block;font-size:14px;font-weight:600;line-height:1.45;color:var(--paper,#1c2230)">Θέλω να μου γράφει το Μαντείο πριν από τις σημαντικές μέρες του χάρτη μου</span><span style="display:block;font-size:12.5px;line-height:1.45;color:var(--muted,#5f6b7a);margin-top:2px">Σταματάς όποτε θέλεις, με ένα πάτημα στο email.</span></span>
+          </label>
+          <script>(function(){var c=document.getElementById("nomail"),m=document.getElementById("mailok");c.checked=!m.checked;m.addEventListener("change",function(){c.checked=!m.checked;});})();</script>
         </div>
       <div class="error" id="err"></div>
       <button class="submit" id="go" type="submit">Δες τον Ιανουάριό σου δωρεάν</button>

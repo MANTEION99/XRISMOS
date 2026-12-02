@@ -57,6 +57,24 @@ export default async (req) => {
     return json(200, { token });
   }
 
+  // Μετά την πληρωμή: «Κράτα με κοντά». Ο πελάτης δίνει ο ίδιος συγκατάθεση για τα μηνύματα του Μαντείου.
+  if (action === "consent") {
+    const sid = String(b.sid || ""), rid = String(b.rid || ""), tool = String(b.tool || "");
+    if (!/^(cs|vv)_[A-Za-z0-9_]+$/.test(sid) || !/^[0-9a-f-]{36}$/.test(rid) || !GIFT_TOOLS.includes(tool)) return json(400, { error: "Λάθος αίτημα." });
+    const { verifyStripeSession } = await import("../lib/epistrofi-common.mjs");
+    let paid = await verifyStripeSession(sid, tool, rid);
+    if (!paid && tool === "xartis") paid = await verifyStripeSession(sid, "xartis_plus", rid);
+    if (!paid) return json(402, { error: "Δεν βρέθηκε η πληρωμή." });
+    const { readingStores } = await import("../lib/anaktisi.mjs");
+    for (const s of readingStores()) {
+      const r = await s.get(rid, { type: "json" }).catch(() => null);
+      if (!r) continue;
+      if (!r.marketingConsent) await s.setJSON(rid, { ...r, marketingConsent: true, consentAt: new Date().toISOString(), consentVia: "after-payment" });
+      return json(200, { ok: true });
+    }
+    return json(404, { error: "Δεν βρέθηκε ο χρησμός σου." });
+  }
+
   // Δώρο με την αγορά: ένας μήνας στους Εκλεκτούς, χωρίς κάρτα. Ένας ανά email, μία φορά.
   if (action === "gift") {
     const sid = String(b.sid || ""), rid = String(b.rid || ""), tool = String(b.tool || "");

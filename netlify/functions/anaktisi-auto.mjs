@@ -13,6 +13,11 @@ const DAILY_CAP = 250;           // όριο ημέρας (το δωρεάν Bre
 const PER_RUN = 40;              // όριο ανά τρέξιμο, για να τελειώνει γρήγορα
 const ADMIN = /pliromes2021|astroaiuk2025/i;
 
+// Από αυτή τη στιγμή η φόρμα έχει κουτάκι συγκατάθεσης για το newsletter (άδειο από προεπιλογή).
+// Η υπενθύμιση για τον δικό τους χρησμό δεν είναι newsletter: πηγαίνει σε όλους (εκτός όσων διαγράφηκαν).
+// Για τους παλιότερους χρησμούς μένει ο παλιός κανόνας, για να σεβαστούμε όσους είχαν πει «όχι».
+const NEW_FORM = Date.parse("2026-12-02T16:00:00Z");
+
 export default async () => {
   const st = sentStore();
   const capKey = "auto-count:" + athensToday();
@@ -25,7 +30,7 @@ export default async () => {
     unsubStore().list().then(r => new Set(r.blobs.map(b => b.key)))
   ]);
   const list = pickCandidates(docs, { days: 1, sent: sentList, unsub: unsubList, minAgeMs: MIN_AGE })
-    .filter(d => d.marketingConsent && !ADMIN.test(d.email))
+    .filter(d => (d.marketingConsent || Date.parse(d.createdAt || 0) >= NEW_FORM) && !ADMIN.test(d.email))
     .slice(0, Math.min(PER_RUN, DAILY_CAP - count));
 
   let ok = 0, fail = 0;

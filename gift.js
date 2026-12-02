@@ -39,6 +39,18 @@
     box.innerHTML = "<h3>Το δώρο σου</h3><p>Ένας μήνας στους Εκλεκτούς του ΜΑΝΤΕΙΟΥ, χωρίς χρέωση: μία ερώτηση τον μήνα, οι τυχερές σου μέρες κάθε εβδομάδα και ο δικός σου χάρτης. Δεν χρειάζεται κάρτα και σταματά μόνο του.</p>" +
       "<button type='button'>Ενεργοποίησε τον δωρεάν μήνα σου</button><div class='gfErr'></div>";
     anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    // «Κράτα με κοντά»: συγκατάθεση για τα μηνύματα του Μαντείου, μόνο αν τη δώσει ο ίδιος.
+    var kk = document.createElement("div");
+    kk.className = "gfBox gfKeep";
+    kk.innerHTML = "<p>Θέλεις το Μαντείο να σου γράφει πριν από τις σημαντικές μέρες του χάρτη σου; Σταματάς όποτε θέλεις, με ένα πάτημα στο email.</p><button type='button'>Κράτα με κοντά, να μου γράφεις για τον χάρτη μου</button><div class='gfErr'></div>";
+    box.parentNode.insertBefore(kk, box.nextSibling);
+    var kb = kk.querySelector("button"), ke = kk.querySelector(".gfErr");
+    kb.onclick = function () {
+      kb.disabled = true;
+      fetch("/api/eklektoi", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "consent", sid: sid, rid: rid, tool: tool }) })
+        .then(function (r) { if (!r.ok) throw 0; kk.innerHTML = "<p>Ευχαριστούμε. Το Μαντείο θα σου γράφει πριν από τις σημαντικές μέρες του χάρτη σου.</p>"; try { if (window.manteioEvent) manteioEvent("kratame-konta:" + tool); } catch (e) {} })
+        .catch(function () { kb.disabled = false; ke.textContent = "Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο."; ke.style.display = "block"; });
+    };
     var b = box.querySelector("button"), err = box.querySelector(".gfErr");
     b.onclick = function () {
       b.disabled = true; b.textContent = "Ενεργοποιείται...";
