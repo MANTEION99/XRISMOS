@@ -210,6 +210,8 @@ async function natalGenerate({ reading, readings, readingId, sessionId, genId, s
     await readings.setJSON(readingId, {
       ...(await readings.get(readingId, { type: "json" })), paymentIntent: piId, captured: !!cap.ok, capturedAt: new Date().toISOString()
     });
+    // Ο χάρτης και στο email (μία φορά· δεν σταματά ποτέ τη ροή).
+    await emailPaidAnswer(readings, readingId);
   } catch (e) {
     console.error("[natal-bg] failed", e);
     clearInterval(beat);

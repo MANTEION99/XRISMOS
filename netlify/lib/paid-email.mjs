@@ -41,15 +41,16 @@ ${p("Με αγάπη,<br>Το Μαντείο")}
 }
 
 // Στέλνει μία φορά ανά χρησμό. Επιστρέφει true αν στάλθηκε τώρα.
-// Σταματημένο στις 2/12/2026: η πληρωμένη απάντηση ΔΕΝ στέλνεται πια σε email. Για να ξαναμπεί, PAID_EMAIL_ON = true.
+// 2/12/2026: οι πληρωμένες προβλέψεις ΔΕΝ στέλνονται πια σε email (για να ξαναμπούν, PAID_EMAIL_ON = true).
+// Στέλνεται μόνο ο Γενέθλιος Χάρτης (ενήλικα και παιδιού), το βιβλίο των 14 κεφαλαίων.
 const PAID_EMAIL_ON = false;
 
 export async function emailPaidAnswer(readings, readingId) {
-  if (!PAID_EMAIL_ON) return false;
   try {
     const d = await readings.get(readingId, { type: "json" });
     if (!d || !d.full || !d.email || d.fullEmailedAt || /pliromes2021/i.test(d.email)) return false;
-    const id = await sendBrevo({ to: d.email, ...composePaidEmail(d) });
+    if (!PAID_EMAIL_ON && !NATAL.has(d.tool)) return false;
+    const id = await sendBrevo({ to: d.email, ...(NATAL.has(d.tool) ? composeNatalEmail(d, readingId) : composePaidEmail(d)) });
     const cur = await readings.get(readingId, { type: "json" });
     await readings.setJSON(readingId, { ...cur, fullEmailedAt: new Date().toISOString(), fullEmailId: id });
     console.log("[paid-email] στάλθηκε", readingId);
@@ -58,4 +59,47 @@ export async function emailPaidAnswer(readings, readingId) {
     console.error("[paid-email]", readingId, e.message);
     return false;
   }
+}
+
+/* ---------- Ο Γενέθλιος Χάρτης στο email ---------- */
+const NATAL = new Set(["xartis", "paidi"]);
+const CHAPTER_RE = /^\s*\[ΚΕΦΑΛΑΙΟ\]\s*/;
+
+export function composeNatalEmail(d, readingId) {
+  const tool = d.tool;
+  const child = tool === "paidi";
+  const name = capName(d.inputs && d.inputs.name1);
+  const title = TITLES[tool] || "Ο Γενέθλιος Χάρτης σου";
+  const subject = child ? "Ο χάρτης του παιδιού σου" : "Ο Γενέθλιος Χάρτης σου";
+  const greet = name ? `Γεια σου ${name},` : "Γεια σου,";
+  const intro = child
+    ? "Αυτός είναι ο χάρτης του παιδιού σου, όπως τον γράψαμε για εσάς. Κράτησέ τον, για να τον διαβάζεις όποτε θέλεις."
+    : "Αυτός είναι ο Γενέθλιος Χάρτης σου, όπως τον γράψαμε για σένα. Κράτησέ τον, για να τον διαβάζεις όποτε θέλεις.";
+  const page = d.paidSession && PATHS[tool]
+    ? `${ORIGIN}${PATHS[tool]}?rid=${encodeURIComponent(readingId)}&session_id=${encodeURIComponent(d.paidSession)}`
+    : "";
+  const pageLine = "Αν το email σου δεν δείχνει ολόκληρο το κείμενο, μπορείς να τον διαβάσεις και στη σελίδα του Μαντείου:";
+  const help = "Αν κάτι δεν το καταλάβεις, γράψε στο Instagram του Μαντείου (to_manteio) ή απάντησε σε αυτό το email.";
+  const disc = "Το Μαντείο προσφέρει περιεχόμενο ψυχαγωγικού και πνευματικού χαρακτήρα. Δεν υποκαθιστά ιατρική, νομική, οικονομική ή ψυχολογική συμβουλή, και οι αναλύσεις δεν αποτελούν εγγύηση μελλοντικών γεγονότων.";
+  // Κάθε γραμμή που αρχίζει με [ΚΕΦΑΛΑΙΟ] γίνεται τίτλος κεφαλαίου.
+  const blocks = String(d.full || "").split(/\n\s*\n|\n/).map(x => x.trim()).filter(Boolean)
+    .map(x => CHAPTER_RE.test(x) ? { h: x.replace(CHAPTER_RE, "").trim() } : { p: x });
+  const text = [greet, "", intro, "", ...(page ? [pageLine, page, ""] : []), title, "",
+    ...blocks.flatMap(b => b.h ? ["", b.h, ""] : [b.p, ""]), help, "", disc, "", "Με αγάπη,", "Το Μαντείο"].join("\n");
+  // Λιτό HTML: το κείμενο είναι μεγάλο και το Gmail κόβει τα email πάνω από περίπου 100 KB.
+  const body = blocks.map(b => b.h ? `<h2>${escH(b.h)}</h2>` : `<p>${escH(b.p)}</p>`).join("\n");
+  const link = page ? `<p class="s">${escH(pageLine)}<br><a href="${escH(page)}">Άνοιξε τον χάρτη στη σελίδα</a></p>` : "";
+  const html = `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"><style>
+body{margin:0;background:#f6f9fb}.w{max-width:600px;margin:0 auto;padding:28px 20px;background:#fff;font-family:Georgia,serif;font-size:16px;line-height:1.65;color:#1c2230}
+p{margin:0 0 14px}h2{margin:28px 0 12px;font-size:19px;color:#1f5f6b}.s{font-size:14px;color:#5f6b7a}.c{text-align:center}a{color:#1f5f6b}
+</style></head><body><div class="w">
+<p class="c" style="letter-spacing:3px;font-size:13px;color:#1f5f6b">ΤΟ ΜΑΝΤΕΙΟ</p>
+<p class="c" style="font-size:24px;margin-bottom:24px">${escH(subject)}</p>
+<p>${escH(greet)}</p><p>${escH(intro)}</p>${link}
+${body}
+<p class="s" style="margin-top:24px">${escH(help)}</p>
+<p class="s" style="font-weight:bold;color:#1c2230">${escH(disc)}</p>
+<p>Με αγάπη,<br>Το Μαντείο</p>
+</div></body></html>`;
+  return { subject, text, html };
 }
