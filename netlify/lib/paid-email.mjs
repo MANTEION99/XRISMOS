@@ -21,7 +21,8 @@ export function composePaidEmail(d) {
   const paras = clean.trim().split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean);
   const link = PATHS[tool] ? ORIGIN + PATHS[tool] : ORIGIN;
   const help = "Αν κάτι στην απάντησή σου δεν το καταλάβεις, γράψε στο Instagram του Μαντείου (to_manteio) ή απάντησε σε αυτό το email.";
-  const text = [greet, "", intro, "", `${title}${stage}`, q ? `«${q}»` : "", "", ...paras.flatMap(p => [p, ""]), help, "", "Με αγάπη,", "Το Μαντείο", "", link].join("\n");
+  const disc = "Το Μαντείο προσφέρει περιεχόμενο ψυχαγωγικού και πνευματικού χαρακτήρα. Δεν υποκαθιστά ιατρική, νομική, οικονομική ή ψυχολογική συμβουλή, και οι αναλύσεις δεν αποτελούν εγγύηση μελλοντικών γεγονότων.";
+  const text = [greet, "", intro, "", `${title}${stage}`, q ? `«${q}»` : "", "", ...paras.flatMap(p => [p, ""]), help, "", disc, "", "Με αγάπη,", "Το Μαντείο", "", link].join("\n");
   const p = (s, st = "") => `<p style="margin:0 0 16px;${st}">${s}</p>`;
   const html = `<!DOCTYPE html><html lang="el"><body style="margin:0;background:#f6f9fb"><div style="max-width:600px;margin:0 auto;padding:28px 20px;background:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.65;color:#1c2230">
 <p style="margin:0 0 6px;text-align:center;color:#1f5f6b;letter-spacing:3px;font-size:13px">ΤΟ ΜΑΝΤΕΙΟ</p>
@@ -33,6 +34,7 @@ ${q ? p(escH(`«${q}»`), "font-style:italic;color:#5f6b7a") : ""}
 ${paras.map(x => p(escH(x))).join("")}
 </div>
 ${p(escH(help), "font-size:14px;color:#5f6b7a")}
+${p(escH(disc), "font-size:14px;color:#1c2230;font-weight:bold")}
 ${p("Με αγάπη,<br>Το Μαντείο")}
 </div></body></html>`;
   return { subject, text, html };
