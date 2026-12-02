@@ -56,6 +56,9 @@ export default async (req) => {
           name2: i.name2 || "", dob2: i.dob2 || "", tob2: i.tob2 || "", pob2: i.pob2 || "",
           question: d.question || i.question || "", story: i.story || "", paid: !!((d.paidSession && !d.redirect) || d.full || d.released),
           teaser: d.teaser || "", full: d.full || d.partial || "", genError: d.genError || "",
+          // Ο προσωπικός σύνδεσμος της πληρωμένης απάντησης: ανοίγει την απάντηση και τη φόρμα κριτικής.
+          reviewLink: d.full && d.paidSession && (d.kind || "main") === "main" && PATHS[d.tool || "epistrofi"]
+            ? `https://manteio.live${PATHS[d.tool || "epistrofi"]}?rid=${encodeURIComponent(d.id)}&session_id=${encodeURIComponent(d.paidSession)}` : "",
           viva: (byRid.get(d.id) || []).map(o => ({ amount: (o.amount || 0) / 100, paid: !!o.paid, status: o.lastStatus || "", createdAt: o.createdAt, paidAt: o.paidAt || "", orderCode: o.orderCode, email: o.email || "" }))
         };
       });

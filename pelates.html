@@ -20,7 +20,7 @@ async function search(q){$("sm").textContent="Φορτώνει...";$("sr").inner
   $("sr").innerHTML=d.list.map(x=>{const vpaid=x.viva.some(o=>o.paid);const paid=x.paid||vpaid;const bad=paid&&!x.full;
   return `<div class="c" style="${bad?"border-color:#f0a0ac":""}"><div class="n">${esc(x.title)}${x.kind==="question"?` <span class="m">(${TT[x.stage]||"ερώτηση"})</span>`:""}</div>
   <div class="m">${new Date(x.createdAt).toLocaleString("el-GR")} · <b style="color:${bad?"#f0a0ac":paid?"#9be3b0":"#9C96AE"}">${bad?"Πλήρωσε, χωρίς απάντηση":paid?"Πλήρωσε":"Δωρεάν"}</b></div>
-  <div style="margin-top:6px"><b>${esc(x.email)}</b> <button class="s cp" data-t="${esc(x.email)}">Αντιγραφή email</button></div>
+  <div style="margin-top:6px"><b>${esc(x.email)}</b> <button class="s cp" data-t="${esc(x.email)}">Αντιγραφή email</button>${x.reviewLink?` <button class="s cp" data-t="${esc(x.reviewLink)}">Αντιγραφή συνδέσμου κριτικής</button>`:""}</div>
   ${row("Όνομα",cap(x.name1))}${row("Γέννηση",[x.dob1,x.tob1,x.pob1].filter(Boolean).join(" · "))}
   ${row("Άλλο πρόσωπο",cap(x.name2))}${row("Γέννηση άλλου",[x.dob2,x.tob2,x.pob2].filter(Boolean).join(" · "))}
   ${x.question?`<div style="margin-top:6px"><span class="m">Ερώτηση:</span> «${esc(x.question)}»</div>`:""}
