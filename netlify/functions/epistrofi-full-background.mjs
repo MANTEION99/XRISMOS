@@ -3,7 +3,7 @@
 // Ξαναελέγχει την πληρωμή, γιατί η διεύθυνση είναι δημόσια.
 
 import {
-  readingsStore, verifyStripeSession, capturePayment, fullPrompt, skyBlock, streamClaude
+  readingsStore, verifyStripeSession, capturePayment, fullPrompt, skyBlock, streamClaude, firstRule
 } from "../lib/epistrofi-common.mjs";
 import textCheck from "../lib/text-check.cjs";
 import { emailPaidAnswer } from "../lib/paid-email.mjs";
@@ -62,7 +62,7 @@ export default async (req) => {
   savePartial(true);
   try {
     const hasTime1 = /^\d{2}:\d{2}$/.test(reading.inputs.tob1 || "");
-    const sky = skyBlock(reading.inputs, reading.charts, hasTime1);
+    const sky = skyBlock(reading.inputs, reading.charts, hasTime1) + firstRule(reading.first);
     const prompt = fullPrompt(reading.inputs, reading.charts, reading.teaser, sky);
     const raw = await streamClaude(
       prompt, 4000,

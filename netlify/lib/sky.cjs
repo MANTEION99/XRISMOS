@@ -216,7 +216,7 @@ function upcomingSky(p, charts, hasTime1, start = new Date(), spec = null) {
 
   general.sort((x, y) => x.t - y.t);
   personal.sort((x, y) => x.t - y.t);
-  return { general: general.map(x => x.text), personal: personal.map(x => x.text) };
+  return { general: general.map(x => x.text), personal: personal.map(x => x.text), personalRaw: personal };
 }
 
 // Η «σημερινή» μέρα με ώρα Ελλάδας (στις 01:00 ώρα Ελλάδας είναι ακόμα χθες σε UTC).
@@ -239,7 +239,22 @@ ${s.personal.length ? s.personal.map(x => "• " + x).join("\n") : "• (καμ�
 ${DATE_RULES}`;
 }
 
+// Η πρώτη σημαντική στιγμή του χάρτη (επαφή του ουρανού με τα σημεία του), από 3 έως 90 μέρες μπροστά.
+// Τη βλέπει θολή η πελάτισσα στη δωρεάν απάντηση· η πληρωμένη απάντηση γράφει την ίδια.
+function firstMoment(p, charts, hasTime1, now = new Date(), spec = null) {
+  const start = athensDay(now);
+  const s = upcomingSky(p, charts, hasTime1, start, spec);
+  const day = 86400000;
+  const hit = s.personalRaw.find(x => x.t - start >= 3 * day && x.t - start <= 90 * day);
+  return hit ? { t: hit.t.toISOString(), text: hit.text } : null;
+}
+
+function firstRule(first) {
+  if (!first || !first.t) return "";
+  return `\n\nΤΟ ΠΡΩΤΟ ΣΗΜΑΔΙ ΕΙΝΑΙ ΗΔΗ ΓΝΩΣΤΟ ΣΤΗΝ ΠΕΛΑΤΙΣΣΑ: στη δωρεάν απάντηση είδε ότι η πρώτη σημαντική στιγμή του χάρτη της είναι ${fmtDate(new Date(first.t))}. Το ΠΡΩΤΟ ΣΗΜΑΔΙ που γράφεις είναι υποχρεωτικά αυτή η μέρα, με αυτή την επαφή από τη λίστα: «${first.text}». Τη γράφεις ρητά, με την ημερομηνία της.`;
+}
+
 module.exports = function makeSky(astronomyEngine) {
   Astronomy = astronomyEngine;
-  return { greeceTzone, zoneOffset, upcomingSky, skyBlock, moonChangesSign };
+  return { greeceTzone, zoneOffset, upcomingSky, skyBlock, moonChangesSign, firstMoment, firstRule };
 };

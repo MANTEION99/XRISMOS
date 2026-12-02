@@ -41,7 +41,7 @@ export default async (req) => {
   }
   const prompt = isQuestion
     ? questionPromptFor(reading.tool, reading.inputs, reading.data, reading.previous || [], reading.question, reading.stage)
-    : fullPromptFor(reading.tool, reading.inputs, reading.data, reading.teaser || "");
+    : fullPromptFor(reading.tool, reading.inputs, reading.data, reading.teaser || "", reading.first || null);
   const maxTokens = isQuestion ? 1500 : 4000;
   // Οι απαντήσεις σε ερωτήσεις είναι σύντομες (και η ανακατεύθυνση ακόμα πιο σύντομη), οπότε εκεί δεν ζητάμε ελάχιστο μήκος.
   const minWords = isQuestion ? 0 : 380;

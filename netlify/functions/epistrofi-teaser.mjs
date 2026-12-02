@@ -6,7 +6,7 @@
 
 import {
   readingsStore, emailsStore, json, normalizeEmail, isValidEmail,
-  computeCharts, teaserPrompt, streamClaude, streamResponse, isAdult, ADULTS_ONLY
+  computeCharts, teaserPrompt, streamClaude, streamResponse, isAdult, ADULTS_ONLY, firstMoment
 } from "../lib/epistrofi-common.mjs";
 
 const clip = (v, n) => String(v || "").trim().slice(0, n);
@@ -64,13 +64,17 @@ export default async (req) => {
   }
 
   await emails.set(email, readingId);
+  // Η πρώτη σημαντική στιγμή του χάρτη: τη βλέπει θολή τώρα, τη γράφει η πληρωμένη απάντηση.
+  let first = null;
+  try { first = firstMoment(p, charts, /^\d{2}:\d{2}$/.test(p.tob1 || "")); } catch (e) { console.error("[first]", e.message); }
+  if (first) base.first = first;
   // Αποθηκεύεται αμέσως, ώστε ακόμα κι αν διακοπεί η σύνδεση, ο πληρωμένος χρησμός να μπορεί να γραφτεί.
   await readings.setJSON(readingId, { ...base, charts, teaser: "" });
 
   return streamResponse(async (write) => {
     const teaser = await streamClaude(teaserPrompt(p, charts), 1200, write, 60);
     await readings.setJSON(readingId, { ...base, charts, teaser });
-  }, { "X-Reading-Id": readingId });
+  }, { "X-Reading-Id": readingId, ...(first ? { "X-First-Moment": first.t } : {}) });
 };
 
 export const config = {

@@ -3,7 +3,7 @@
 // Η «Επιστροφή της Χαμένης Αγάπης» έχει δικό της, παλαιότερο αρχείο και δεν περνά από εδώ.
 
 import {
-  computeCharts, chartsBlock, chartForPrompt, timeNote, moonChangesSign, skyBlock, zoneOffset
+  computeCharts, chartsBlock, chartForPrompt, timeNote, moonChangesSign, skyBlock, zoneOffset, firstMoment, firstRule
 } from "./epistrofi-common.mjs";
 import { natalExtras, extrasBlock, solarReturns, solarBlock, big3, chapterList, chapterTitle } from "./natal.mjs";
 import { drawThreeCards } from "./tarot-deck.mjs";
@@ -651,8 +651,17 @@ export function teaserPromptFor(toolId, p, data) {
   return t.needQuestion ? `${REDIRECT_RULES}\n\nΑν η ερώτηση ΔΕΝ ανήκει σε καμία από αυτές τις περιπτώσεις, ακολουθείς κανονικά τις οδηγίες:\n\n${prompt}` : `${prompt}\n\n${DECISION_RULE}`;
 }
 
-export function fullPromptFor(toolId, p, data, teaser) {
-  return TOOLS[toolId].full(p, dataBlock(toolId, p, data) + storyBlock(p), teaser, skyFor(toolId, p, data)) + "\n\n" + DECISION_RULE;
+export function fullPromptFor(toolId, p, data, teaser, first = null) {
+  const sky = skyFor(toolId, p, data);
+  return TOOLS[toolId].full(p, dataBlock(toolId, p, data) + storyBlock(p), teaser, sky ? sky + firstRule(first) : sky) + "\n\n" + DECISION_RULE;
+}
+
+// Τα εργαλεία της αγάπης που δείχνουν στη δωρεάν απάντηση την πρώτη σημαντική στιγμή, θολή.
+const FIRST_TOOLS = ["agapi", "alitheia", "symvatotita", "gamos", "erotima"];
+export function firstFor(toolId, p, data) {
+  if (!FIRST_TOOLS.includes(toolId) || !data || !data.charts) return null;
+  try { return firstMoment(p, data.charts, hasTime(p.tob1), new Date(), TOOLS[toolId].skySpec || null); }
+  catch (e) { console.error("[first]", e.message); return null; }
 }
 
 // 2η και 3η ερώτηση: ίδια δεδομένα, νέα ερώτηση, με τους κανόνες για ερωτήσεις εκτός θέματος.

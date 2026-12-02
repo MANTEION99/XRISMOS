@@ -11,6 +11,8 @@ import localChartLib from "./local-chart.cjs";
 import { recordSession, recordPayment } from "./metrisi-pliromes.mjs";
 const { localChart } = localChartLib;
 export const skyBlock = sky.skyBlock;
+export const firstMoment = sky.firstMoment;
+export const firstRule = sky.firstRule;
 
 export const MODEL = "claude-sonnet-5";
 // Εφεδρικό μοντέλο, αν το βασικό είναι υπερφορτωμένο ή απαντά με σφάλμα.
