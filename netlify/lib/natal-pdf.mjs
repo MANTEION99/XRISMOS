@@ -411,3 +411,28 @@ export async function renderNatalPdf(d, origin) {
     doc.on("error", rej);
   });
 }
+
+export function natalPdfFileName(d) {
+  const n = capName(String((d.inputs && d.inputs.name1) || "").trim().split(/\s+/)[0]).replace(/[^\p{L}\p{N}]/gu, "");
+  return `${d.tool === "paidi" ? "Ο χάρτης του παιδιού" : "Ο Γενέθλιος Χάρτης"}${n ? " - " + n : ""}.pdf`;
+}
+
+// Περίληψη για το email: τα τρία σημάδια του ουρανού και η αρχή του τελευταίου κεφαλαίου (ο χρησμός του Μαντείου).
+// Χωρίς AI: βγαίνει από τον χάρτη και από το κείμενο που ήδη γράφτηκε.
+export function natalSummary(d) {
+  const x = natalPdfInput(d);
+  const c = x.chart;
+  const sx = (d.inputs && d.inputs.sex) || "";
+  const g = !x.child ? "σου" : sx === "koritsi" ? "της" : "του";
+  const pl = (n) => c && c.planets && c.planets.find(p => p.name === n);
+  const sky = [];
+  const sun = pl("Sun"), moon = x.moonUnsure ? null : pl("Moon");
+  if (sun) sky.push(`Ο Ήλιος ${g} ${inSign(EN2K[sun.sign])}`);
+  if (moon) sky.push(`Η Σελήνη ${g} ${inSign(EN2K[moon.sign])}`);
+  if (x.hasTime && c && c.houses && c.houses[0]) sky.push(`Ο Ωροσκόπος ${g} ${inSign(EN2K[c.houses[0].sign])}`);
+  const last = x.chapters[x.chapters.length - 1];
+  const oracle = [];
+  let words = 0;
+  for (const p of (last ? last[1] : [])) { if (words > 90) break; oracle.push(p); words += p.split(/\s+/).length; }
+  return { sky, oracleTitle: last ? last[0] : "", oracle };
+}

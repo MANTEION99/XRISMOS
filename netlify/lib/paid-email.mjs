@@ -54,9 +54,10 @@ export async function emailPaidAnswer(readings, readingId) {
     if (NATAL.has(d.tool)) {
       // Ο χάρτης φεύγει ως βιβλίο PDF. Αν το PDF αποτύχει, φεύγει το κείμενο μέσα στο email, για να μη μείνει ο πελάτης χωρίς τίποτα.
       try {
-        const { renderNatalPdf } = await import("./natal-pdf.mjs"); // φορτώνεται μόνο για τον χάρτη
+        const lib = await import("./natal-pdf.mjs"); // φορτώνεται μόνο για τον χάρτη
+        const { renderNatalPdf, natalPdfFileName, natalSummary } = lib;
         const buf = await renderNatalPdf(d, ORIGIN);
-        msg = { ...composeNatalPdfEmail(d, readingId), attachment: [{ name: natalPdfName(d), content: buf.toString("base64") }] };
+        msg = { ...composeNatalPdfEmail(d, readingId, natalSummary(d)), attachment: [{ name: natalPdfFileName(d), content: buf.toString("base64") }] };
         pdf = true;
       } catch (e) {
         console.error("[paid-email] pdf", readingId, e.message);
@@ -118,12 +119,8 @@ ${body}
 }
 
 /* ---------- Το email που συνοδεύει το PDF του χάρτη ---------- */
-const natalPdfName = (d) => {
-  const n = capName(String((d.inputs && d.inputs.name1) || "").trim().split(/\s+/)[0]).replace(/[^\p{L}\p{N}]/gu, "");
-  return `${d.tool === "paidi" ? "Ο χάρτης του παιδιού" : "Ο Γενέθλιος Χάρτης"}${n ? " - " + n : ""}.pdf`;
-};
 
-export function composeNatalPdfEmail(d, readingId) {
+export function composeNatalPdfEmail(d, readingId, sum = { sky: [], oracle: [] }) {
   const child = d.tool === "paidi";
   const name = capName(String((d.inputs && d.inputs.name1) || "").trim().split(/\s+/)[0]);
   const page = d.paidSession && PATHS[d.tool]
@@ -142,7 +139,19 @@ export function composeNatalPdfEmail(d, readingId) {
                      : "Αν κάτι δεν το καταλάβεις, γράψε στο Instagram του Μαντείου (to_manteio) ή απάντησε σε αυτό το email.";
   const disc = "Το Μαντείο προσφέρει περιεχόμενο ψυχαγωγικού και πνευματικού χαρακτήρα. Δεν υποκαθιστά ιατρική, νομική, οικονομική ή ψυχολογική συμβουλή, και οι αναλύσεις δεν αποτελούν εγγύηση μελλοντικών γεγονότων.";
   const cover = `${ORIGIN}/pdf/img/${child ? "cover-paidi" : "cover"}.jpg`;
-  const text = [greet, "", ...lines.flatMap(l => [l, ""]), ...(page ? [btn + ":", page, ""] : []), help, "", disc, "", "Με αγάπη,", "Το Μαντείο"].join("\n");
+  const skyHead = child ? "Ο ουρανός του παιδιού σας με μια ματιά:" : "Ο ουρανός σου με μια ματιά:";
+  const orHead = child ? "Ο χρησμός του Μαντείου για το παιδί σας, με λίγα λόγια:" : "Ο χρησμός του Μαντείου για σένα, με λίγα λόγια:";
+  const more = child ? "Ολόκληρη την ανάλυση, κεφάλαιο κεφάλαιο, τη βρίσκετε στο βιβλίο." : "Ολόκληρη την ανάλυση, κεφάλαιο κεφάλαιο, τη βρίσκεις στο βιβλίο.";
+  const text = [greet, "", ...lines.flatMap(l => [l, ""]),
+    ...(sum.sky.length ? [skyHead, ...sum.sky, ""] : []),
+    ...(sum.oracle.length ? [orHead, ...sum.oracle.flatMap(p => [p, ""]), more, ""] : []),
+    ...(page ? [btn + ":", page, ""] : []), help, "", disc, "", "Με αγάπη,", "Το Μαντείο"].join("\n");
+  const skyHtml = sum.sky.length ? `<div style="margin:26px 0;padding:18px 20px;border:1px solid #c9a24a;text-align:center;">
+<p style="margin:0 0 10px;letter-spacing:3px;font-size:11px;color:#c9a24a;">${escH(skyHead.replace(":", "").toUpperCase().normalize("NFD").replace(/[\u0301\u0308]/g, "").normalize("NFC"))}</p>
+${sum.sky.map(l => `<p style="margin:0 0 4px;font-size:17px;line-height:1.55;color:#e6cd86;">${escH(l)}</p>`).join("")}</div>` : "";
+  const orHtml = sum.oracle.length ? `<p style="margin:26px 0 12px;font-size:15px;line-height:1.5;color:#c9a24a;font-style:italic;">${escH(orHead)}</p>
+${sum.oracle.map(p => `<p style="margin:0 0 14px;font-size:17px;line-height:1.65;">${escH(p)}</p>`).join("")}
+<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#b9ab8a;">${escH(more)}</p>` : "";
   const html = `<!DOCTYPE html><html lang="el"><head><meta charset="utf-8"></head>
 <body style="margin:0;background:#0d1628;">
 <div style="max-width:560px;margin:0 auto;padding:34px 22px;background:#0d1628;font-family:Georgia,serif;color:#efe3c4;">
@@ -150,6 +159,8 @@ export function composeNatalPdfEmail(d, readingId) {
 <p style="margin:0 0 26px;text-align:center;"><img src="${cover}" width="240" alt="" style="width:240px;max-width:70%;height:auto;border:1px solid #c9a24a;"></p>
 <p style="margin:0 0 14px;font-size:17px;line-height:1.65;">${escH(greet)}</p>
 ${lines.map(l => `<p style="margin:0 0 14px;font-size:17px;line-height:1.65;">${escH(l)}</p>`).join("\n")}
+${skyHtml}
+${orHtml}
 ${page ? `<p style="margin:26px 0;text-align:center;"><a href="${escH(page)}" style="display:inline-block;padding:13px 26px;border:1px solid #c9a24a;color:#e6cd86;text-decoration:none;font-size:15px;letter-spacing:1px;">${escH(btn)}</a></p>` : ""}
 <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#b9ab8a;">${escH(help)}</p>
 <p style="margin:0 0 18px;font-size:12.5px;line-height:1.6;color:#b9ab8a;font-weight:bold;">${escH(disc)}</p>

@@ -681,6 +681,25 @@ function renderNatal(text, finished) {
     if (c.body !== body) { c.body = body; setText(c.b, body); }
     c.b.classList.toggle('typing', !finished && i === parts.length - 1);
   });
+  if (finished && parts.length) natalPdfButton();
+}
+
+/* Κουμπί για το βιβλίο PDF, μόλις τελειώσει ολόκληρος ο χάρτης. */
+function natalPdfButton() {
+  if (document.getElementById('natalPdf') || !readingIdParam || !sessionId) return;
+  const w = document.createElement('div');
+  w.id = 'natalPdf';
+  w.style.cssText = 'margin:30px auto 6px;text-align:center;';
+  const a = document.createElement('a');
+  a.href = '/api/natal-pdf?rid=' + encodeURIComponent(readingIdParam) + '&sid=' + encodeURIComponent(sessionId);
+  a.textContent = 'Κατέβασε το βιβλίο σου (PDF)';
+  a.setAttribute('download', '');
+  a.style.cssText = 'display:inline-block;padding:14px 26px;border:1px solid #D9B25C;border-radius:10px;color:#D9B25C;text-decoration:none;font-size:16px;letter-spacing:.5px;';
+  const n = document.createElement('div');
+  n.textContent = TOOL === 'paidi' ? 'Ο χάρτης του παιδιού σου δεμένος σε βιβλίο, με τον τροχό του ουρανού, για να τον κρατήσεις.' : 'Ο χάρτης σου δεμένος σε βιβλίο, με τον τροχό του ουρανού σου, για να τον κρατήσεις.';
+  n.style.cssText = 'margin-top:10px;font-size:13.5px;line-height:1.5;color:var(--muted);';
+  w.appendChild(a); w.appendChild(n);
+  readingtext.parentNode.insertBefore(w, readingtext.nextSibling);
 }
 
 /* Κάτω από την πληρωμένη απάντηση, μόνο όταν το ποσοστό είναι κάτω από 40 και η απάντηση έχει τελειώσει. */
