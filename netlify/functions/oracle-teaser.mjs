@@ -4,7 +4,7 @@
 // Ένα δωρεάν άνοιγμα ανά email και ανά εργαλείο.
 
 import { json, normalizeEmail, isValidEmail, streamClaude, streamResponse, isAdult, ADULTS_ONLY } from "../lib/epistrofi-common.mjs";
-import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor } from "../lib/oracle-tools.mjs";
+import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK } from "../lib/oracle-tools.mjs";
 
 import { oracleStore, emailsStore } from "../lib/oracle-store.mjs";
 
@@ -33,6 +33,18 @@ export default async (req) => {
     p.sex = ["agori", "koritsi"].includes(b.sex) ? b.sex : "";
     p.rel = ["paidi", "eggoni", "allo"].includes(b.rel) ? b.rel : "allo";
   }
+  // «Πώς ξανακερδίζεις κάποιον»: οι επιλογές της φόρμας, μόνο από τις γνωστές τιμές.
+  const xanak = tool === "xanakerdise";
+  if (xanak) {
+    const pick = (v, obj) => Object.prototype.hasOwnProperty.call(obj, v) ? v : "";
+    p.who = pick(b.who, XANAK.who); p.what = pick(b.what, XANAK.what); p.since = pick(b.since, XANAK.since); p.talk = pick(b.talk, XANAK.talk);
+    p.whatOther = p.what === "allo" ? clip(b.whatOther, 60) : "";
+    p.sign2 = XANAK.signs.includes(b.sign2) ? b.sign2 : "";
+    if (!p.who) return json(400, { error: "Διάλεξε ποιον θέλεις να ξανακερδίσεις." });
+    if (!p.what) return json(400, { error: "Διάλεξε τι έγινε." });
+    // Μια γραμμή για τη σελίδα /pelates, για να φαίνεται η κατάσταση με μια ματιά.
+    p.situation = [XANAK.who[p.who], p.what === "allo" ? `άλλο: ${p.whatOther}` : XANAK.what[p.what], XANAK.since[p.since], XANAK.talk[p.talk], p.sign2 ? `ζώδιο ${p.sign2}` : ""].filter(Boolean).join(" · ");
+  }
   const email = normalizeEmail(b.email);
   const marketingConsent = b.consent === true;
 
@@ -48,7 +60,10 @@ export default async (req) => {
   // Μόνο ενήλικες: όποιος ρωτά, και το άλλο πρόσωπο στα εργαλεία της αγάπης. Δεν κρατιέται τίποτα.
   // Στον χάρτη του παιδιού η ημερομηνία είναι του παιδιού· ενήλικας είναι όποιος τον παραγγέλνει (παράθυρο 18+).
   if (!t.child && p.dob1 && !isAdult(p.dob1)) return json(403, { error: ADULTS_ONLY });
-  if (t.kind === "astro2" && p.dob2 && !isAdult(p.dob2)) return json(403, { error: "Οι χρησμοί αγάπης αφορούν μόνο ενήλικες." });
+  // Ανήλικο άλλο πρόσωπο: μόνο στο «ξανακερδίζεις» και μόνο όταν είναι το παιδί της.
+  if (t.kind === "astro2" && p.dob2 && !isAdult(p.dob2) && !(xanak && p.who === "paidi")) {
+    return json(403, { error: xanak ? "Για ανήλικο πρόσωπο, το Μαντείο απαντά μόνο όταν πρόκειται για το παιδί σου." : "Οι χρησμοί αγάπης αφορούν μόνο ενήλικες." });
+  }
 
   const readings = oracleStore();
   const emails = emailsStore();

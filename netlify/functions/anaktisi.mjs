@@ -54,7 +54,7 @@ export default async (req) => {
           rid: d.id, tool: d.tool || "epistrofi", title: TITLES[d.tool || "epistrofi"] || d.tool, kind: d.kind || "main", stage: d.stage || "",
           createdAt: d.createdAt, email: d.email || "", name1: i.name1 || "", dob1: i.dob1 || "", tob1: i.tob1 || "", pob1: i.pob1 || "",
           name2: i.name2 || "", dob2: i.dob2 || "", tob2: i.tob2 || "", pob2: i.pob2 || "",
-          question: d.question || i.question || "", story: i.story || "", paid: !!((d.paidSession && !d.redirect) || d.full || d.released),
+          question: d.question || i.question || "", story: i.story || "", situation: i.situation || "", paid: !!((d.paidSession && !d.redirect) || d.full || d.released),
           teaser: d.teaser || "", full: d.full || d.partial || "", genError: d.genError || "",
           // Ο προσωπικός σύνδεσμος της πληρωμένης απάντησης: ανοίγει την απάντηση και τη φόρμα κριτικής.
           reviewLink: d.full && d.paidSession && (d.kind || "main") === "main" && PATHS[d.tool || "epistrofi"]
