@@ -7,6 +7,7 @@ import {
 } from "../lib/epistrofi-common.mjs";
 import textCheck from "../lib/text-check.cjs";
 import { emailPaidAnswer } from "../lib/paid-email.mjs";
+import { skyScore, scoreRule, fixPct } from "../lib/sky-score.mjs";
 const { fixText, audit } = textCheck;
 
 export default async (req) => {
@@ -63,7 +64,10 @@ export default async (req) => {
   try {
     const hasTime1 = /^\d{2}:\d{2}$/.test(reading.inputs.tob1 || "");
     const sky = skyBlock(reading.inputs, reading.charts, hasTime1) + firstRule(reading.first);
-    const prompt = fullPrompt(reading.inputs, reading.charts, reading.teaser, sky);
+    // Η βάση του ποσοστού από τους χάρτες· το AI γράφει μέσα σε στενό εύρος γύρω της.
+    let score = null;
+    try { score = skyScore("epistrofi", reading.inputs, reading.charts); } catch (e) { console.error("[score]", e.message); }
+    const prompt = fullPrompt(reading.inputs, reading.charts, reading.teaser, sky) + scoreRule(score);
     const raw = await streamClaude(
       prompt, 4000,
       (t) => { text += t; savePartial(false); }, 450, prefix,
@@ -72,7 +76,7 @@ export default async (req) => {
     clearInterval(beat);
     await saving;
     if (!(await stillMine())) return;
-    const { text: full, fixes } = fixText(raw);
+    const { text: full, fixes } = fixText(fixPct(raw, score));
     const checks = audit(full, prompt);
     if (fixes.length || checks.length) {
       console.warn(`[full-bg] έλεγχος κειμένου: διορθώσεις=${JSON.stringify(fixes)} θέματα=${JSON.stringify(checks)}`);

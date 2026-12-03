@@ -3,7 +3,8 @@
 // Ξαναελέγχει την πληρωμή, γιατί η διεύθυνση είναι δημόσια. Χρεώνει οριστικά μόνο στο τέλος.
 
 import { verifyStripeSession, capturePayment, streamClaude } from "../lib/epistrofi-common.mjs";
-import { fullPromptFor, questionPromptFor, paidToolsFor, natalChapterPrompt, addSolar } from "../lib/oracle-tools.mjs";
+import { TOOLS, fullPromptFor, questionPromptFor, paidToolsFor, natalChapterPrompt, addSolar } from "../lib/oracle-tools.mjs";
+import { skyScore, scoreRule, fixPct } from "../lib/sky-score.mjs";
 import { chapterList, chapterTitle, CHAPTER_MARK } from "../lib/natal.mjs";
 import { oracleStore } from "../lib/oracle-store.mjs";
 import textCheck from "../lib/text-check.cjs";
@@ -42,6 +43,12 @@ export default async (req) => {
   const prompt = isQuestion
     ? questionPromptFor(reading.tool, reading.inputs, reading.data, reading.previous || [], reading.question, reading.stage)
     : fullPromptFor(reading.tool, reading.inputs, reading.data, reading.teaser || "", reading.first || null);
+  // Η βάση του ποσοστού από τους χάρτες, μόνο για τα εργαλεία που δίνουν ποσοστό (όχι στις 2η και 3η ερώτηση).
+  let score = null;
+  if (!isQuestion && TOOLS[reading.tool] && TOOLS[reading.tool].pctLabel && reading.data && reading.data.charts) {
+    try { score = skyScore(reading.tool, reading.inputs, reading.data.charts); } catch (e) { console.error("[score]", e.message); }
+  }
+  const promptFull = prompt + scoreRule(score);
   const maxTokens = isQuestion ? 1500 : 4000;
   // Οι απαντήσεις σε ερωτήσεις είναι σύντομες (και η ανακατεύθυνση ακόμα πιο σύντομη), οπότε εκεί δεν ζητάμε ελάχιστο μήκος.
   const minWords = isQuestion ? 0 : 380;
@@ -79,7 +86,7 @@ export default async (req) => {
   const beat = setInterval(() => savePartial(true), 15000);
   savePartial(true);
   try {
-    const raw = await streamClaude(prompt, maxTokens, (t) => { text += t; savePartial(false); },
+    const raw = await streamClaude(promptFull, maxTokens, (t) => { text += t; savePartial(false); },
       minWords, prefix, (rewound) => { text = rewound; savePartial(true); }).catch(e => {
         // Μια ανακατεύθυνση είναι σύντομη από τη φύση της· δεν είναι αποτυχία.
         if (isQuestion && REDIRECT.test(text)) return text;
@@ -89,7 +96,7 @@ export default async (req) => {
     await saving;
     if (!(await stillMine())) return;
 
-    const { text: full, fixes } = fixText(raw);
+    const { text: full, fixes } = fixText(fixPct(raw, score));
     const checks = audit(full, prompt);
     if (fixes.length || checks.length) {
       console.warn(`[oracle-bg] ${reading.tool}/${reading.stage} έλεγχος κειμένου: διορθώσεις=${JSON.stringify(fixes)} θέματα=${JSON.stringify(checks)}`);

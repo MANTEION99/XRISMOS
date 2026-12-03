@@ -217,7 +217,7 @@ function renderContinuation(cont, finished) {
   if (m) { pct = m[1]; text = text.slice(m[0].length); }
   else if (/^\s*\[/.test(text) && !text.includes(']')) { text = ''; }
   if (pct && CFG.pctLabel) { stopRitual(); revealPercent(pct); }
-  lowNote(!!(finished && pct && CFG.pctLabel && +pct < 40));
+  lowNote(!!(finished && pct && CFG.pctLabel && (CFG.tool === "alitheia" ? +pct > 60 : +pct < 40)));
   if (text.trim()) stopRitual();
   const parts = text.split(/\[?\s*ΣΥΜΒΟΥΛΗ\s*\]?\s*:?/);
   setText(readingtext, parts[0].trim());
