@@ -730,7 +730,8 @@ function renderExtraActions(data) {
   box.innerHTML = '';
   const hc = window.manteioHeroClose && window.manteioHeroClose(TOOL, data.stage || 'q1', CFG.noQuestions);
   if (hc) box.appendChild(hc);
-  if (CFG.noQuestions) return;
+  // Η 2η και η 3η ερώτηση δεν προσφέρονται πια. Όσοι έχουν ήδη πληρώσει μία, τη βλέπουν κανονικά (loadFullReading).
+  return;
   const stage = data.stage || 'q1';
   const nextStage = stage === 'q1' ? 'q2' : (stage === 'q2' ? 'q3' : null);
   if (!nextStage) return;

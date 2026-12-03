@@ -2,10 +2,8 @@
    Οι ήρωες δεν μιλούν πια μέσα στην απάντηση: απαντά πάντα το Μαντείο. */
 (function () {
   const G = 'color:#D9B25C';
-  const INVITE = {
-    q1: 'Αν σου έμεινε απορία, το Μαντείο σού κρατά ακόμα δύο ερωτήσεις: τη δεύτερη μόνο με <b style="' + G + '">11,99€</b> και την τρίτη ακόμη λιγότερο, μόνο με <b style="' + G + '">7,99€</b>.',
-    q2: 'Αν σου έμεινε κι άλλη απορία, το Μαντείο σού κρατά ακόμα μία ερώτηση, για ακόμη λιγότερα: μόνο <b style="' + G + '">7,99€</b>.'
-  };
+  // Η πρόσκληση για 2η και 3η ερώτηση βγήκε: δεν προσφέρονται πια.
+  const INVITE = {};
   window.manteioHeroIntro = function () {};
   window.manteioHeroClose = function (tool, stage, noQuestions) {
     const inv = !noQuestions && INVITE[stage || 'q1'];
