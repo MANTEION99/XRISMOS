@@ -65,7 +65,7 @@ async function load() {
   $("list").innerHTML = (d.items.length ? `<div class="muted">Για αποστολή: ${pending}</div>` : `<div class="card muted">Καμία ειδοποίηση ακόμα.</div>`) +
     d.items.map((i, n) => `<div class="card${i.sent ? " sent" : ""}">
       <h3>${esc(fmt(i.date))} · ${esc(i.title)}</h3>
-      <div class="who">${esc(i.name || "χωρίς όνομα")} · ${esc(i.email)}</div>
+      <div class="who">${esc(i.name || "χωρίς όνομα")} · ${esc(i.email)}${i.sent && i.auto ? ` · <b style="color:#1f7a4d">Στάλθηκε αυτόματα</b>${i.sentAt ? " " + esc(fmt(i.sentAt)) : ""}` : ""}</div>
       <textarea id="t${n}">Θέμα: ${esc(i.title)}\n\n${esc(i.text)}</textarea>
       <button data-c="${n}">Αντιγραφή κειμένου</button>
       <button class="ghost" data-e="${esc(i.email)}">Αντιγραφή email</button>
