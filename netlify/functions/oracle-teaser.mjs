@@ -62,7 +62,7 @@ export default async (req) => {
   if (!t.child && p.dob1 && !isAdult(p.dob1)) return json(403, { error: ADULTS_ONLY });
   // Ανήλικο άλλο πρόσωπο: μόνο στο «ξανακερδίζεις» και μόνο όταν είναι το παιδί της.
   if (t.kind === "astro2" && p.dob2 && !isAdult(p.dob2) && !(xanak && p.who === "paidi")) {
-    return json(403, { error: xanak ? "Για ανήλικο πρόσωπο, το Μαντείο απαντά μόνο όταν πρόκειται για το παιδί σου." : "Οι χρησμοί αγάπης αφορούν μόνο ενήλικες." });
+    return json(403, { error: xanak ? "Αν το άλλο πρόσωπο είναι ανήλικο, διάλεξε «Το παιδί μου»." : "Οι χρησμοί αγάπης αφορούν μόνο ενήλικες." });
   }
 
   const readings = oracleStore();
