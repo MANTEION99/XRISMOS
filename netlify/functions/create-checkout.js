@@ -28,6 +28,7 @@ const PRODUCTS = {
   numerology_q2: { name: "Ο Χρησμός της Αριθμολογίας, 2η ερώτηση", price: 1199 },
   numerology_q3: { name: "Ο Χρησμός της Αριθμολογίας, 3η ερώτηση", price: 799 },
   taro: { name: "Το Τρίφυλλο Ταρώ", price: 1999 },
+  xanakerdise: { name: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", price: 1999 },
   taro_q2: { name: "Το Τρίφυλλο Ταρώ — 2η ερώτηση", price: 1199 },
   taro_q3: { name: "Το Τρίφυλλο Ταρώ — 3η ερώτηση", price: 799 },
   synomilia: { name: "Η προσωπική συνομιλία με Το Μαντείο, 5 ερωτήσεις", price: 5899 },
@@ -119,7 +120,7 @@ exports.handler = async function (event) {
 
     // Οι Εκλεκτοί του Μαντείου: μηνιαία συνδρομή (μόνο κάρτα). Η ερώτηση που άνοιξε την πληρωμή περιλαμβάνεται.
     if (provider === "eklektoi") {
-      const Q1 = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "oikonomika", "erotima", "numerology", "taro"];
+      const Q1 = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "oikonomika", "erotima", "numerology", "taro", "xanakerdise"];
       if (!Q1.includes(tool) && !directSub) return { statusCode: 400, body: JSON.stringify({ error: "Η συνδρομή δεν ισχύει για αυτή την υπηρεσία." }) };
       const origin = new URL(returnUrl).origin;
       // Συνέχεια μετά τον δωρεάν μήνα: δένεται με το ίδιο μέλος (κρατά χάρτη και στοιχεία).
