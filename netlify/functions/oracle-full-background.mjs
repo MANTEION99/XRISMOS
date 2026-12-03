@@ -49,7 +49,7 @@ export default async (req) => {
     try { score = skyScore(reading.tool, reading.inputs, reading.data.charts); } catch (e) { console.error("[score]", e.message); }
   }
   const promptFull = prompt + scoreRule(score);
-  const maxTokens = isQuestion ? 1500 : 4000;
+  const maxTokens = isQuestion ? 1500 : 5000;
   // Οι απαντήσεις σε ερωτήσεις είναι σύντομες (και η ανακατεύθυνση ακόμα πιο σύντομη), οπότε εκεί δεν ζητάμε ελάχιστο μήκος.
   const minWords = isQuestion ? 0 : 380;
 

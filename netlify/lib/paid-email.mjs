@@ -31,7 +31,7 @@ ${p(escH(greet))}${p(escH(intro))}
 <div style="border-top:1px solid #e4eaef;border-bottom:1px solid #e4eaef;padding:18px 0 4px;margin:0 0 22px">
 <p style="margin:0 0 6px;color:#1f5f6b;font-weight:bold">${escH(title + stage)}</p>
 ${q ? p(escH(`«${q}»`), "font-style:italic;color:#5f6b7a") : ""}
-${paras.map(x => p(escH(x))).join("")}
+${paras.map(x => { const m = x.match(/^(Τι να κάνεις|Τι να αποφύγεις|Τι να προσέξεις|Η πιο δυνατή στιγμή σου|Το πρώτο σου μήνυμα):\s*/); return m ? p(`<b style="color:#1f5f6b">${escH(m[1])}:</b> ${escH(x.slice(m[0].length))}`) : p(escH(x)); }).join("")}
 </div>
 ${p(escH(help), "font-size:14px;color:#5f6b7a")}
 ${p(escH(disc), "font-size:14px;color:#1c2230;font-weight:bold")}

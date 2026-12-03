@@ -69,7 +69,7 @@ export default async (req) => {
     try { score = skyScore("epistrofi", reading.inputs, reading.charts); } catch (e) { console.error("[score]", e.message); }
     const prompt = fullPrompt(reading.inputs, reading.charts, reading.teaser, sky) + scoreRule(score);
     const raw = await streamClaude(
-      prompt, 4000,
+      prompt, 5000,
       (t) => { text += t; savePartial(false); }, 450, prefix,
       (rewound) => { text = rewound; savePartial(true); }
     );
