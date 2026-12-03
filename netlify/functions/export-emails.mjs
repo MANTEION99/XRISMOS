@@ -24,7 +24,7 @@ function signOf(dob) {
 
 const TOOL_NAMES = {
   epistrofi: "Επιστροφή", erotima: "Ρώτα το Μαντείο", agapi: "Αγάπη", alitheia: "Αλήθεια",
-  symvatotita: "Συμβατότητα", xanakerdise: "Ξανακερδίζεις", gamos: "Γάμος", oikonomika: "Οικονομικά", numerology: "Αριθμολογία", taro: "Ταρώ",
+  symvatotita: "Συμβατότητα", xanakerdise: "Ξανακερδίζεις", erotas: "Έρωτας 2027", gamos: "Γάμος", oikonomika: "Οικονομικά", numerology: "Αριθμολογία", taro: "Ταρώ",
   imerologio: "Ημερολόγιο 2027", tyxeres: "Τυχερές μέρες εβδομάδας"
 };
 

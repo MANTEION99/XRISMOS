@@ -49,9 +49,9 @@
     document.head.appendChild(s);
   }
   // Τι αγοράζει και πόσο κοστίζει, για να το βλέπει μέσα στο παράθυρο πληρωμής.
-  var NAMES = { xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", epistrofi: "Θα επιστρέψει;", agapi: "Με σκέφτεται ακόμα;", alitheia: "Μου κρύβει κάτι;", oikonomika: "Το οικονομικό σου μέλλον",
+  var NAMES = { xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", erotas: "Θα γνωρίσω τον έρωτα της ζωής μου το 2027;", epistrofi: "Θα επιστρέψει;", agapi: "Με σκέφτεται ακόμα;", alitheia: "Μου κρύβει κάτι;", oikonomika: "Το οικονομικό σου μέλλον",
     symvatotita: "Ταιριάζετε; Η Συναστρία σας", gamos: "Θα παντρευτούμε;", erotima: "Η δική σου ερώτηση", numerology: "Ο Χρησμός της Αριθμολογίας", taro: "Το Τρίφυλλο Ταρώ", xartis_plus: "Ο Γενέθλιος Χάρτης σου και πρόβλεψη 12 μηνών", imerologio: "Οι καλές σου μέρες του 2027", tyxeres: "Οι τυχερές μέρες της εβδομάδας" };
-  var QUESTION_TOOLS = /^(epistrofi|agapi|alitheia|oikonomika|symvatotita|gamos|erotima|numerology|taro|xanakerdise)(_q[23])?$/;
+  var QUESTION_TOOLS = /^(epistrofi|agapi|alitheia|oikonomika|symvatotita|gamos|erotima|numerology|taro|xanakerdise|erotas)(_q[23])?$/;
   function isQ1(t) { var m = String(t || "").match(QUESTION_TOOLS); return !!(m && !m[2]); }
   function memberToken() { try { var t = localStorage.getItem("manteio_member") || ""; return /^[0-9a-f]{32}$/.test(t) ? t : ""; } catch (e) { return ""; } }
   function eur(c) { return (c % 100 ? (c / 100).toFixed(2).replace(".", ",") : String(c / 100)) + "€"; }
@@ -87,7 +87,7 @@
     } catch (e) {}
   }
   // Η τυχερή μέρα της εβδομάδας που έρχεται δίνεται με την πρώτη πληρωμένη απάντηση αυτών των εργαλείων (lucky.mjs).
-  var LUCKY_TOOLS = /^(epistrofi|agapi|alitheia|symvatotita|gamos|oikonomika|erotima|numerology|xanakerdise)$/;
+  var LUCKY_TOOLS = /^(epistrofi|agapi|alitheia|symvatotita|gamos|oikonomika|erotima|numerology|xanakerdise|erotas)$/;
   function luckyLine(tool) {
     if (!LUCKY_TOOLS.test(String(tool || ""))) return "";
     return "<div style='text-align:center;margin:8px 0 2px'><div style='font:700 15px/1.3 Inter,Arial,sans-serif;letter-spacing:2px;color:#D9B25C'>ΔΩΡΕΑΝ</div>" +

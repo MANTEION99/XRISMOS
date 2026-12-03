@@ -12,9 +12,9 @@ export const sentStore = () => getStore({ name: "anaktisi", consistency: "strong
 export const unsubStore = () => getStore({ name: "apeggrafi", consistency: "strong" });
 
 export const PATHS = { epistrofi: "/epistrofi", erotima: "/erotima", agapi: "/agapi", alitheia: "/alitheia", symvatotita: "/symvatotita", gamos: "/gamos",
-  oikonomika: "/oikonomika", numerology: "/arithmologia", taro: "/taro", xartis: "/xartis", paidi: "/paidi", tyxeres: "/tyxeres-meres", xanakerdise: "/xanakerdise" };
+  oikonomika: "/oikonomika", numerology: "/arithmologia", taro: "/taro", xartis: "/xartis", paidi: "/paidi", tyxeres: "/tyxeres-meres", xanakerdise: "/xanakerdise", erotas: "/erotas" };
 export const TITLES = { epistrofi: "Θα επιστρέψει;", erotima: "Η δική μου ερώτηση", agapi: "Με σκέφτεται ακόμα;", alitheia: "Μου κρύβει κάτι;",
-  symvatotita: "Ταιριάζουμε;", gamos: "Θα παντρευτούμε;", oikonomika: "Τα οικονομικά και η δουλειά μου", numerology: "Αριθμολογία", taro: "Ταρώ", xartis: "Ο Γενέθλιος Χάρτης σου", paidi: "Ο χάρτης του παιδιού", tyxeres: "Οι τυχερές μέρες της εβδομάδας", xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες" };
+  symvatotita: "Ταιριάζουμε;", gamos: "Θα παντρευτούμε;", oikonomika: "Τα οικονομικά και η δουλειά μου", numerology: "Αριθμολογία", taro: "Ταρώ", xartis: "Ο Γενέθλιος Χάρτης σου", paidi: "Ο χάρτης του παιδιού", tyxeres: "Οι τυχερές μέρες της εβδομάδας", xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", erotas: "Θα γνωρίσω τον έρωτα της ζωής μου το 2027;" };
 
 export function isAdmin(k) {
   k = String(k || "");
@@ -81,7 +81,8 @@ const HOOKS = {
   xartis: "Είσαι ένα βήμα πριν δεις ολόκληρο τον γενέθλιο χάρτη σου.",
   paidi: "Είσαι ένα βήμα πριν δεις ολόκληρο τον χάρτη του παιδιού.",
   tyxeres: "Είσαι ένα βήμα πριν μάθεις ποιες είναι οι τυχερές σου μέρες αυτή την εβδομάδα.",
-  xanakerdise: "Είσαι ένα βήμα πριν μάθεις πόσο ανοιχτή είναι η πόρτα και πώς να ξαναβρείς τον άνθρωπο που έχασες."
+  xanakerdise: "Είσαι ένα βήμα πριν μάθεις πόσο ανοιχτή είναι η πόρτα και πώς να ξαναβρείς τον άνθρωπο που έχασες.",
+  erotas: "Είσαι ένα βήμα πριν μάθεις πότε ανοίγει η καρδιά σου μέσα στο 2027 και πώς θα είναι ο άνθρωπος που έρχεται."
 };
 const QUESTION_TOOLS = new Set(["erotima", "taro", "oikonomika"]);
 const capName = (s) => { s = String(s || "").trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; };

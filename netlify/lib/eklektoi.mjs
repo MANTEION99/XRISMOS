@@ -5,7 +5,7 @@ import { getStore } from "@netlify/blobs";
 
 export const PRICE_CENTS = 1290;
 export const NAME = "Οι Εκλεκτοί του Μαντείου";
-export const Q1_TOOLS = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "oikonomika", "erotima", "numerology", "taro", "xanakerdise"];
+export const Q1_TOOLS = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "oikonomika", "erotima", "numerology", "taro", "xanakerdise", "erotas"];
 // Με την αγορά αυτών των υπηρεσιών (1η ερώτηση, τυχερές μέρες, χάρτες) δίνεται δώρο ένας μήνας στους Εκλεκτούς.
 export const GIFT_TOOLS = [...Q1_TOOLS, "tyxeres", "xartis", "paidi"];
 export const GIFT_DAYS = 30;

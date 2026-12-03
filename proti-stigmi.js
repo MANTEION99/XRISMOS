@@ -10,7 +10,7 @@
     alitheia: "ΠΙΘΑΝΟΤΗΤΑ ΑΠΟΚΡΥΨΗΣ",
     symvatotita: "ΠΟΣΟΣΤΟ ΣΥΜΒΑΤΟΤΗΤΑΣ"
   };
-  var TOOLS = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "erotima"];
+  var TOOLS = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "erotima", "erotas"];
   if (TOOLS.indexOf(P) < 0) return;
   var MONTHS = ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"];
   var KEY = "manteio_first_" + P;
