@@ -1,8 +1,14 @@
 /* Μετρητής χωρίς cookies: στέλνει μόνο σελίδα, πηγή και γεγονός. Στη συσκευή κρατά μόνο την ημερομηνία της πρώτης επίσκεψης και πόσες επισκέψεις έχουν γίνει, χωρίς κανένα αναγνωριστικό. */
 (function () {
   if (navigator.webdriver) return;
+  // «Τώρα στο site»: ένας τυχαίος αριθμός που ζει μόνο όσο είναι ανοιχτή η καρτέλα (sessionStorage, όχι cookie),
+  // και τι κάνει τώρα: k κοιτά, pay στο παράθυρο πληρωμής, read διαβάζει πληρωμένη απάντηση. Πάει μέσα στα ίδια αιτήματα.
+  var liveId = "";
+  try { liveId = sessionStorage.getItem("manteio_l") || ""; if (!liveId) { liveId = Math.random().toString(36).slice(2, 12); sessionStorage.setItem("manteio_l", liveId); } } catch (e) {}
+  var liveW = /[?&]session_id=/.test(location.search) ? "read" : "k";
   function send(o) {
     try {
+      if (liveId) { o.l = liveId; o.w = liveW; }
       var b = JSON.stringify(o);
       if (navigator.sendBeacon) navigator.sendBeacon("/api/metrisi", new Blob([b], { type: "application/json" }));
       else fetch("/api/metrisi", { method: "POST", headers: { "Content-Type": "application/json" }, body: b, keepalive: true });
@@ -75,7 +81,10 @@
   send({ t: "v", p: page, s: src0, r: ret, h: first, vn: first ? vn : 0 });
   var tool = page.replace(/^\//, "") || "arxiki";
   var once = {};
-  function ev(name) { if (once[name]) return; once[name] = 1; send({ t: "e", e: name, r: ret }); }
+  function ev(name) {
+    if (/^pliromi-koumpi:/.test(name) && liveW === "k") liveW = "pay";
+    if (once[name]) return; once[name] = 1; send({ t: "e", e: name, r: ret });
+  }
   window.manteioEvent = ev;
   var of = window.fetch;
   if (of) window.fetch = function (u) {

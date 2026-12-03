@@ -11,6 +11,29 @@ const json = (status, data) => new Response(JSON.stringify(data), { status, head
 const clean = (x, n) => String(x || "").toLowerCase().replace(/[^a-z0-9\/:_\-.]/g, "").slice(0, n);
 const SOURCES = new Set(["tiktok", "instagram", "facebook", "google", "messenger", "youtube", "esoteriki", "agnosti", "alli"]);
 
+// «Τώρα στο site»: ένα μικρό blob με όσους έστειλαν κάτι τα τελευταία 5 λεπτά.
+// Μόνο ένας τυχαίος αριθμός καρτέλας, η σελίδα, η πηγή, τι κάνει και η ώρα. Οι παλιοί σβήνονται σε κάθε εγγραφή.
+const LIVE_MS = 5 * 60 * 1000;
+const LIVE_W = new Set(["k", "pay", "read"]);
+async function touchLive(b, page, src) {
+  const id = String(b.l || "").replace(/[^a-z0-9]/g, "").slice(0, 12);
+  if (!id) return;
+  const w = LIVE_W.has(b.w) ? b.w : "k";
+  const st = store();
+  for (let i = 0; i < 3; i++) {
+    const cur = await st.getWithMetadata("live", { type: "json" });
+    const now = Date.now();
+    const all = (cur && cur.data) || {};
+    const data = {};
+    for (const [k, x] of Object.entries(all)) if (x && now - x.t < LIVE_MS) data[k] = x;
+    const prev = data[id];
+    data[id] = { p: page || (prev && prev.p) || "/", s: (prev && prev.s && src === "esoteriki") ? prev.s : src, w, t: now };
+    const opt = cur && cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true };
+    const res = await st.setJSON("live", data, opt);
+    if (!res || res.modified !== false) return;
+  }
+}
+
 function athensDay(d = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
@@ -22,7 +45,10 @@ export default async (req) => {
     if (/bot|crawl|spider|preview|headless|facebookexternalhit/i.test(ua)) return json(200, { ok: true });
     // Άνοιγμα πληρωμένης απάντησης: το πρώτο δεν μετράει, τα επόμενα πάνε στο «Ξαναείδαν την απάντηση που πλήρωσαν».
     // Οι ίδιες οι πληρωμές μετριούνται πλέον μόνο από τον server, όταν τις επιβεβαιώσει το Stripe ή η Viva.
+    const liveP = clean(b.p, 40) || "";
+    const liveDone = touchLive(b, liveP, SOURCES.has(b.s) ? b.s : "esoteriki").catch(() => {});
     if (b.t === "p") {
+      await liveDone;
       const sid = String(b.u || "");
       if (/^(cs|vv)_[A-Za-z0-9_]{4,200}$/.test(sid)) await recordView({ id: sid, page: clean(b.p, 40), r: b.r === 1 || b.r === "1" ? "r" : (b.r === 0 || b.r === "0" ? "n" : ""),
         vn: Math.min(999, Math.max(0, parseInt(b.vn, 10) || 0)) || undefined, dd: Number.isInteger(+b.dd) && b.dd !== "" && b.dd != null ? Math.min(999, Math.max(-1, +b.dd)) : undefined });
@@ -67,6 +93,7 @@ export default async (req) => {
       const res = await st.setJSON(day, data, opt);
       if (!res || res.modified !== false) break;
     }
+    await liveDone;
     return json(200, { ok: true });
   }
   if (req.method === "GET") {
@@ -76,6 +103,17 @@ export default async (req) => {
     const envKey = (process.env.METRISI_KEY || "").trim();
     const okEnv = envKey && k.trim() === envKey;
     if (!okEnv && createHash("sha256").update(k).digest("hex") !== KEY_HASH) return json(403, { error: "Λάθος κωδικός" });
+    // «Τώρα στο site»: μόνο τα σύνολα, όχι οι αριθμοί των καρτελών.
+    if (u.searchParams.get("live") === "1") {
+      const all = (await store().get("live", { type: "json" })) || {};
+      const now = Date.now(), pages = {}, src = {}, w = {};
+      let n = 0;
+      for (const x of Object.values(all)) {
+        if (!x || now - x.t >= LIVE_MS) continue;
+        n++; pages[x.p] = (pages[x.p] || 0) + 1; src[x.s] = (src[x.s] || 0) + 1; w[x.w] = (w[x.w] || 0) + 1;
+      }
+      return json(200, { n, pages, src, w, at: now });
+    }
     const days = Math.min(90, Math.max(1, parseInt(u.searchParams.get("days") || "30", 10)));
     const st = store(); const out = [];
     for (let i = 0; i < days; i++) {

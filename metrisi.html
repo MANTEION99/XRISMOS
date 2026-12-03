@@ -32,6 +32,7 @@
     <button id="go">Δείξε</button>
   </div>
   <div id="err"></div>
+  <div id="live"></div>
   <div id="out"></div>
   <div id="rev"></div>
   <p class="muted">Μετράει όλες τις επισκέψεις χωρίς cookies και χωρίς προσωπικά στοιχεία. Στο κινητό κρατιέται μόνο ένας αριθμός επισκέψεων και η ημερομηνία της πρώτης. Οι μέρες είναι με ώρα Ελλάδας.</p>
@@ -164,8 +165,26 @@ async function loadRev() {
     loadRev();
   });
 }
-$("go").onclick = () => { load(); loadRev(); };
-if ($("k").value) { load(); loadRev(); }
+// «Τώρα στο site»: ανανεώνεται κάθε 30 δευτερόλεπτα, μόνο όσο η καρτέλα είναι ορατή.
+const LIVE_W = { k: "Κοιτάνε", pay: "Στο παράθυρο πληρωμής", read: "Διαβάζουν πληρωμένη απάντηση" };
+let liveTimer = null;
+async function loadLive() {
+  const k = $("k").value.trim(); if (!k) return;
+  try {
+    const r = await fetch("/api/metrisi?live=1&k=" + encodeURIComponent(k)); if (!r.ok) return;
+    const d = await r.json();
+    const rows = (o, name) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([x, n]) => `<tr><td>${name(x)}</td><td class="n">${n}</td></tr>`).join("");
+    const t = new Date(d.at).toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    $("live").innerHTML = `<div class="card"><h2>Τώρα στο site: ${d.n}</h2><p class="muted">Όσοι έστειλαν κάτι τα τελευταία 5 λεπτά · ${t}</p>` +
+      (d.n ? `<table>${rows(d.w, x => LIVE_W[x] || x)}</table><h2 style="font-size:16px;margin-top:14px">Ανά σελίδα</h2><table>${rows(d.pages, x => PAGE[x] || x)}</table><h2 style="font-size:16px;margin-top:14px">Ανά πηγή</h2><table>${rows(d.src, x => SRC[x] || x)}</table>` : "") + `</div>`;
+  } catch (e) {}
+}
+function liveStart() { liveStop(); if (document.visibilityState !== "visible" || !$("k").value.trim()) return; loadLive(); liveTimer = setInterval(loadLive, 30000); }
+function liveStop() { if (liveTimer) { clearInterval(liveTimer); liveTimer = null; } }
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" ? liveStart() : liveStop());
+window.addEventListener("pagehide", liveStop);
+$("go").onclick = () => { load(); loadRev(); liveStart(); };
+if ($("k").value) { load(); loadRev(); liveStart(); }
 </script>
 </body>
 </html>
