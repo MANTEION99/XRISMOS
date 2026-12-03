@@ -80,6 +80,8 @@ export default async (req) => {
       return;
     }
     await readings.setJSON(readingId, { ...base, charts, teaser });
+    // Η τελευταία πρόταση: στέλνεται στη σελίδα αλλά δεν αποθηκεύεται στο teaser.
+    write("\n\nΗ δωρεάν απάντηση σταματά εδώ. Αν υπάρχει δρόμος επιστροφής και πότε ακριβώς ανοίγει, με ημερομηνίες, θα το βρεις στην πληρωμένη απάντηση.");
   }, { "X-Reading-Id": readingId, ...(first ? { "X-First-Moment": first.t } : {}) });
 };
 

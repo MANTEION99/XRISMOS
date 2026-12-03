@@ -4,7 +4,7 @@
 // Ένα δωρεάν άνοιγμα ανά email και ανά εργαλείο.
 
 import { json, normalizeEmail, isValidEmail, streamClaude, streamResponse, isAdult, ADULTS_ONLY } from "../lib/epistrofi-common.mjs";
-import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK } from "../lib/oracle-tools.mjs";
+import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, freeEndFor } from "../lib/oracle-tools.mjs";
 
 import { oracleStore, emailsStore } from "../lib/oracle-store.mjs";
 
@@ -106,6 +106,7 @@ export default async (req) => {
       return;
     }
     await readings.setJSON(readingId, { ...base, data, teaser });
+    write(freeEndFor(tool));
   }, { "X-Reading-Id": readingId, "X-Oracle-Data": pubHeader, ...(first ? { "X-First-Moment": first.t } : {}) });
 };
 
