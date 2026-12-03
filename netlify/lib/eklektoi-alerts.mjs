@@ -2,11 +2,13 @@
 // Υπολογίζεται με κώδικα (astronomy-engine): για τις επόμενες 21 μέρες κοιτάμε
 // εκλείψεις, στάσεις πλανητών (ανάδρομος, ορθή πορεία) και ακριβείς όψεις των αργών
 // πλανητών πάνω στα προσωπικά σημεία του χάρτη. Κάθε γεγονός καταγράφεται μία φορά
-// ανά μέλος· τα email τα στέλνει ο Σάββας από την κρυφή σελίδα /eklektoi-admin.
+// ανά μέλος. Μετά τον έλεγχο, το sendPending στέλνει τις νέες με email (αν είναι ανοιχτός
+// ο διακόπτης EKLEKTOI_AUTO_SEND=1 στο Netlify), αλλιώς στέλνει μόνο σύνοψη στον Σάββα.
 
 import Astronomy from "./vendor/astronomy.cjs";
 import { natalPoints } from "./imerologio.mjs";
-import { store, saveMember } from "./eklektoi.mjs";
+import { store, saveMember, subStatus } from "./eklektoi.mjs";
+import { sendBrevo } from "./brevo.mjs";
 
 export const WINDOW_DAYS = 21;
 export const KEY_HASH = "a3bfa830fa037de76ee54ebe1d5320fac7d8f48d65e4629a030bee9588ad1e42";
@@ -192,4 +194,78 @@ export async function runAll(now = new Date()) {
   }
   await st.setJSON("alerts:lastRun", { at: now.toISOString(), members, added });
   return { members, added };
+}
+
+/* ---------- Αυτόματη αποστολή ---------- */
+
+const ORIGIN = "https://manteio.live";
+const ADMIN_TO = "astroaiuk2025@gmail.com";
+const escH = (x) => String(x || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const capName = (x) => { x = String(x || "").trim(); return x ? x.charAt(0).toUpperCase() + x.slice(1) : ""; };
+export const autoSendOn = () => String(process.env.EKLEKTOI_AUTO_SEND || "").trim() === "1";
+
+// Το email μιας ειδοποίησης, στο ίδιο λευκό μίνιμαλ στυλ με τα άλλα email των Εκλεκτών.
+export function composeAlertEmail(m, a) {
+  const name = capName((m.birth && m.birth.name) || m.name);
+  const greet = name ? `Γεια σου ${name},` : "Γεια σου,";
+  const link = `${ORIGIN}/eklektoi?m=${m.token}`;
+  const paras = String(a.text || "").split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  const subject = a.title;
+  const text = [greet, "", ...paras.flatMap(x => [x, ""]), "Οι Εκλεκτοί του Μαντείου: " + link, "", "Με αγάπη,", "Το Μαντείο"].join("\n");
+  const p = (x, st = "") => `<p style="margin:0 0 16px;${st}">${x}</p>`;
+  const html = `<!DOCTYPE html><html lang="el"><body style="margin:0;background:#f6f9fb"><div style="max-width:600px;margin:0 auto;padding:28px 20px;background:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.6;color:#1c2230">
+<p style="margin:0 0 6px;text-align:center;color:#1f5f6b;letter-spacing:3px;font-size:13px">ΤΟ ΜΑΝΤΕΙΟ</p>
+<p style="margin:0 0 24px;text-align:center;color:#1c2230;font-size:24px">${escH(a.title)}</p>
+${p(escH(greet))}${paras.map((x, i) => p(escH(x), i === paras.length - 1 && paras.length > 1 ? "font-size:15px;color:#5f6b7a" : "")).join("")}
+<p style="margin:26px 0;text-align:center"><a href="${link}" style="display:inline-block;background:#14181d;color:#ffffff;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px">Οι Εκλεκτοί του Μαντείου</a></p>
+${p("Με αγάπη,<br>Το Μαντείο")}
+</div></body></html>`;
+  return { subject, text, html };
+}
+
+// Στέλνει όσες ειδοποιήσεις έχουν sent:false, μόνο σε ενεργά μέλη και μόνο αν η μέρα τους δεν έχει περάσει.
+// Με κλειστό διακόπτη δεν στέλνει τίποτα στα μέλη· στέλνει μόνο τη σύνοψη «Δοκιμή: αυτά θα έφευγαν».
+export async function sendPending(now = new Date()) {
+  const live = autoSendOn(), st = store(), today = dayKey(now);
+  const { blobs } = await st.list({ prefix: "m:" });
+  const sent = [], failed = [], skipped = [];
+  for (const bl of blobs) {
+    const m = await st.get(bl.key, { type: "json" }).catch(() => null);
+    if (!m || !m.alerts) continue;
+    const due = Object.values(m.alerts).filter(a => !a.sent && a.day && a.day >= today).sort((x, y) => String(x.date).localeCompare(String(y.date)));
+    if (!due.length) continue;
+    const who = capName((m.birth && m.birth.name) || m.name) || "(χωρίς όνομα)";
+    let act = { active: false };
+    try { act = await subStatus(m); } catch (e) { failed.push({ who, email: m.email, title: "(έλεγχος συνδρομής)", text: "", err: e.message }); continue; }
+    if (!act.active) { skipped.push({ who, n: due.length, status: act.status }); continue; }
+    if (!m.email) { for (const a of due) failed.push({ who, email: "", title: a.title, text: a.text, err: "Δεν υπάρχει email" }); continue; }
+    let changed = false;
+    for (const a of due) {
+      const row = { who, email: m.email, title: a.title, text: a.text, day: a.day };
+      if (!live) { sent.push(row); continue; }
+      try {
+        await sendBrevo({ to: m.email, ...composeAlertEmail(m, a) });
+        m.alerts[a.key] = { ...m.alerts[a.key], sent: true, sentAt: new Date().toISOString(), auto: true };
+        changed = true; sent.push(row);
+      } catch (e) { failed.push({ ...row, err: e.message }); }
+    }
+    if (changed) await saveMember(m);
+  }
+  if (sent.length || failed.length) {
+    try { await sendBrevo({ to: ADMIN_TO, ...composeSummary({ live, sent, failed, skipped }) }); }
+    catch (e) { console.error("[eklektoi-alerts] σύνοψη", e.message); }
+  }
+  return { live, sent: sent.length, failed: failed.length, skipped: skipped.length };
+}
+
+function composeSummary({ live, sent, failed, skipped }) {
+  const subject = live ? `Εκλεκτοί: στάλθηκαν ${sent.length} ειδοποιήσεις${failed.length ? `, ${failed.length} απέτυχαν` : ""}` : `Δοκιμή: αυτά θα έφευγαν (${sent.length} ειδοποιήσεις)`;
+  const head = live ? "Οι ειδοποιήσεις που έφυγαν αυτόματα στα μέλη:" : "Ο διακόπτης EKLEKTOI_AUTO_SEND είναι κλειστός, οπότε δεν έφυγε τίποτα στα μέλη. Αυτά θα έφευγαν:";
+  const block = (r) => `${r.who} (${r.email || "χωρίς email"})\n${r.title}${r.day ? " · " + r.day : ""}\n\n${r.text}${r.err ? "\n\nΣφάλμα: " + r.err : ""}`;
+  const parts = [head, "", ...sent.map(r => block(r) + "\n\n" + "_".repeat(30) + "\n")];
+  if (failed.length) parts.push("ΑΠΕΤΥΧΑΝ (μένουν για την επόμενη φορά):", "", ...failed.map(r => block(r) + "\n\n" + "_".repeat(30) + "\n"));
+  if (skipped.length) parts.push("Δεν στάλθηκαν γιατί το μέλος δεν είναι πια ενεργό:", ...skipped.map(r => `${r.who}: ${r.n} ειδοποιήσεις (${r.status})`));
+  const text = parts.join("\n");
+  const html = `<!DOCTYPE html><html lang="el"><body style="margin:0;background:#ffffff"><div style="max-width:680px;margin:0 auto;padding:24px 18px;font-family:Georgia,serif;font-size:16px;line-height:1.55;color:#1c2230;white-space:pre-wrap">${escH(text)}</div></body></html>`;
+  return { subject, text, html };
 }
