@@ -153,6 +153,7 @@ async function loadRev() {
     const st = !it.publish ? "Δεν επέτρεψε δημοσίευση" : it.hidden ? "Κρυμμένη" : "Φαίνεται στη σελίδα";
     h += '<div style="border-top:1px solid rgba(255,255,255,.08);padding:10px 0">' +
       '<b>' + esc(it.name) + '</b> · ' + "★★★★★".slice(0, it.rating) + ' · <span class="muted">' + esc(it.tool) + ' · ' + esc((it.date || "").slice(0, 10)) + '</span>' +
+      (it.parts ? '<div class="muted" style="font-size:13px;margin-top:3px">Την άγγιξε ' + (it.parts[0] || "κενό") + ' · Καθαρή απάντηση ' + (it.parts[1] || "κενό") + ' · Θα το πρότεινε ' + (it.parts[2] || "κενό") + '</div>' : '') +
       '<div style="margin:4px 0">' + esc(it.text) + '</div><span class="muted">' + st + '</span>' +
       (it.publish ? ' <button data-id="' + esc(it.id) + '" data-h="' + (it.hidden ? 0 : 1) + '" style="padding:6px 12px;font-size:14px;margin-left:8px">' + (it.hidden ? "Εμφάνισε" : "Κρύψε") + '</button>' : '') + '</div>';
   });

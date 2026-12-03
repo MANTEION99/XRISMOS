@@ -43,7 +43,7 @@ export default async (req) => {
     const k = new URL(req.url).searchParams.get("k");
     if (k) {
       if (!isAdmin(k)) return json(403, { error: "Λάθος κωδικός" });
-      return json(200, { items: all.map(r => ({ id: r.readingId, name: r.name, rating: r.rating, text: r.text, tool: TOOL_NAMES[r.tool] || "", date: r.createdAt, publish: !!r.publish, hidden: !!r.hidden })) }, { "Cache-Control": "no-store" });
+      return json(200, { items: all.map(r => ({ id: r.readingId, name: r.name, rating: r.rating, parts: r.parts || null, text: r.text, tool: TOOL_NAMES[r.tool] || "", date: r.createdAt, publish: !!r.publish, hidden: !!r.hidden })) }, { "Cache-Control": "no-store" });
     }
     const items = all.filter(r => r.publish && !r.hidden);
     const avg = all.length ? all.reduce((s, r) => s + r.rating, 0) / all.length : 0;
@@ -81,7 +81,11 @@ export default async (req) => {
 
   const readingId = String(b.reading_id || "");
   const sessionId = String(b.session_id || "");
-  const rating = Math.round(Number(b.rating));
+  // Τρεις ερωτήσεις (άγγιγμα, καθαρότητα, σύσταση), η καθεμιά 1 έως 5, 0 όταν δεν απαντήθηκε.
+  // Η βαθμολογία της κριτικής είναι ο μέσος όρος όσων απαντήθηκαν. Δεκτή και η παλιά μορφή με ένα rating.
+  const parts = Array.isArray(b.r) ? b.r.slice(0, 3).map(x => { const n = Math.round(Number(x)); return n >= 1 && n <= 5 ? n : 0; }) : null;
+  const given = parts ? parts.filter(Boolean) : [];
+  const rating = given.length ? Math.round(given.reduce((s, x) => s + x, 0) / given.length) : Math.round(Number(b.rating));
   const text = String(b.text || "").replace(/\s+/g, " ").trim().slice(0, 400);
   if (!/^[0-9a-f-]{36}$/.test(readingId) || !/^(cs_[A-Za-z0-9_]+|vv_\d{6,20})$/.test(sessionId)) return json(400, { error: "Λάθος στοιχεία." });
   if (!(rating >= 1 && rating <= 5)) return json(400, { error: "Διάλεξε από 1 έως 5 αστέρια." });
@@ -103,7 +107,7 @@ export default async (req) => {
   const publish = b.publish === true && text.length >= 3 && !hasLink;
 
   await store.setJSON(readingId, {
-    readingId, tool: reading.tool || "epistrofi", rating, text,
+    readingId, tool: reading.tool || "epistrofi", rating, ...(given.length ? { parts } : {}), text,
     name: firstName(b.name) || firstName(reading.inputs && reading.inputs.name1) || "Πελάτισσα",
     publish, createdAt: new Date().toISOString()
   });
