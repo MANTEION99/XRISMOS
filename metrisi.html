@@ -18,6 +18,8 @@
   table{ width:100%; border-collapse:collapse; font-size:14.5px; }
   td{ padding:5px 2px; border-bottom:1px solid rgba(255,255,255,.07); }
   td.n{ text-align:right; font-weight:700; color:#D9B25C; }
+  .opn{ font-size:14px; padding:6px 14px; margin:2px 0 4px; }
+  .card h2{ margin-bottom:6px; }
   .muted{ color:#9C96AE; font-size:13px; }
   #err{ color:#e07a8c; }
 </style>
@@ -129,7 +131,7 @@ async function load() {
       `<p class="muted" style="margin:8px 0 0">Η ώρα της πληρωμής είναι αυτή που δίνει το Stripe ή η Viva. Μετράει από 2/12 βράδυ. Όποιος έρθει από άλλο κινητό ή όταν ο browser του Instagram σβήσει τη μνήμη του, φαίνεται ως καινούργιος.</p></div>`;
   }
   // Οι πληρωμές και οι αγορές μία μία μπαίνουν πάνω από τις «Διαδρομές σήμερα»
-  $("pay").innerHTML = html; html = "";
+  $("pay").innerHTML = html; html = ""; collapse($("pay"));
   KTR_G = KTR;
   if (KR.n || KR.r) html += `<div class="card"><h2>Όσοι πάτησαν πληρωμή</h2><p style="margin:4px 0">Πρώτη φορά στο site <b>${KR.n || 0}</b> · Είχαν ξαναέρθει <b>${KR.r || 0}</b></p><p class="muted" style="margin:0">Μετράει από 30/11 βράδυ. Όποιος έρθει από άλλο κινητό ή όταν ο browser του Instagram ή του TikTok σβήσει τη μνήμη του, φαίνεται ως νέος.</p></div>`;
   html += funnel(V, E);
@@ -145,7 +147,7 @@ async function load() {
   html += `<div class="card"><h2>Τι έκαναν</h2>${table(REST, evName)}</div>`;
   html += `<div class="card"><h2>Σελίδες</h2>${table(V, k => PAGE[k] || k)}</div>`;
   if (r > 2) html += `<div class="card"><h2>Ανά μέρα</h2><table>${d.days.slice(0, r).map(x => `<tr><td>${x.day.split("-").reverse().join("/")}</td><td class="n">${x.h ? x.h + " άνθρωποι · " : ""}${Object.values(x.s || {}).reduce((a, b) => a + b, 0)} σελίδες</td></tr>`).join("")}</table></div>`;
-  $("out").innerHTML = html;
+  $("out").innerHTML = html; collapse($("out"));
 }
 async function loadRev() {
   const k = $("k").value.trim();
@@ -162,7 +164,7 @@ async function loadRev() {
       '<div style="margin:4px 0">' + esc(it.text) + '</div><span class="muted">' + st + '</span>' +
       (it.publish ? ' <button data-id="' + esc(it.id) + '" data-h="' + (it.hidden ? 0 : 1) + '" style="padding:6px 12px;font-size:14px;margin-left:8px">' + (it.hidden ? "Εμφάνισε" : "Κρύψε") + '</button>' : '') + '</div>';
   });
-  $("rev").innerHTML = h + '<p class="muted">Κρύβε μόνο προσβλητικές, διαφημίσεις, άσχετες ή με προσωπικά στοιχεία. Η βαθμολογία με τα αστέρια μετράει όλες τις κριτικές, και τις κρυμμένες.</p></div>';
+  $("rev").innerHTML = h + '<p class="muted">Κρύβε μόνο προσβλητικές, διαφημίσεις, άσχετες ή με προσωπικά στοιχεία. Η βαθμολογία με τα αστέρια μετράει όλες τις κριτικές, και τις κρυμμένες.</p></div>'; collapse($("rev"));
   $("rev").querySelectorAll("button[data-id]").forEach(b => b.onclick = async () => {
     b.disabled = true;
     await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k, id: b.dataset.id, hidden: b.dataset.h === "1" }) });
@@ -179,13 +181,33 @@ async function loadLive() {
     const d = await r.json();
     const rows = (o, name) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([x, n]) => `<tr><td>${name(x)}</td><td class="n">${n}</td></tr>`).join("");
     const t = new Date(d.at).toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    $("live").innerHTML = `<div class="card"><h2>Τώρα στο site: ${d.n}</h2><p class="muted">Όσοι έστειλαν κάτι τα τελευταία 5 λεπτά · ${t}</p>` +
+    $("live").innerHTML = `<div class="card"><h2>Τώρα στο site: ${d.n}${d.w && d.w.pay ? ` <span style="color:#e0202f !important;-webkit-text-fill-color:#e0202f !important">· ● ${d.w.pay} στην πληρωμή</span>` : ""}</h2><p class="muted">Όσοι έστειλαν κάτι τα τελευταία 5 λεπτά · ${t}</p>` +
       (d.n ? `<table>${rows(d.w, x => LIVE_W[x] || x)}</table><h2 style="font-size:16px;margin-top:14px">Ανά σελίδα</h2><table>${rows(d.pages, x => PAGE[x] || x)}</table><h2 style="font-size:16px;margin-top:14px">Ανά πηγή</h2><table>${rows(d.src, x => SRC[x] || x)}</table>` : "") + `</div>`;
-    JR = d.j || []; drawJourneys();
+    collapse($("live")); JR = d.j || []; drawJourneys();
   } catch (e) {}
 }
+// Κάθε κάρτα δείχνει μόνο τον τίτλο της και ένα κουμπί από κάτω. Ό,τι ανοίξεις μένει ανοιχτό (και στην επόμενη επίσκεψη).
+let OPEN = {}; try { OPEN = JSON.parse(localStorage.getItem("metrisi_open") || "{}"); } catch (e) {}
+const cardKey = (t) => t.replace(/[\d.,:()·€%]+/g, " ").replace(/\s+/g, " ").trim();
+function collapse(root) {
+  if (!root) return;
+  root.querySelectorAll(".card").forEach(c => {
+    if (c.dataset.nc || c.dataset.cl) return;
+    const h = c.querySelector("h2"); if (!h) return;
+    c.dataset.cl = "1";
+    const big = h.nextElementSibling;
+    if (big && big.classList.contains("big")) { h.textContent = h.textContent + ": " + big.textContent; big.remove(); }
+    const key = cardKey(h.firstChild ? h.firstChild.textContent : h.textContent);
+    const body = document.createElement("div");
+    while (h.nextSibling) body.appendChild(h.nextSibling);
+    const b = document.createElement("button"); b.type = "button"; b.className = "opn";
+    const set = () => { body.style.display = OPEN[key] ? "" : "none"; b.textContent = OPEN[key] ? "Κλείσε" : "Άνοιξε"; };
+    b.onclick = () => { OPEN[key] = !OPEN[key]; try { localStorage.setItem("metrisi_open", JSON.stringify(OPEN)); } catch (e) {} set(); };
+    c.appendChild(b); c.appendChild(body); set();
+  });
+}
 // Διαδρομές σήμερα: τα βήματα κάθε επίσκεψης με την ώρα τους. Πρώτα όσοι είναι τώρα στην πληρωμή.
-let JR = [], JR_ALL = false;
+let JR = [], JR_OPEN = {}; try { JR_OPEN = JSON.parse(localStorage.getItem("metrisi_jr") || "{}"); } catch (e) {}
 const NOW_W = { pay: "τώρα στην πληρωμή", read: "τώρα διαβάζει την πληρωμένη απάντηση", k: "τώρα στο site" };
 function stepName(c) {
   const i = c.indexOf(":"), t = c.slice(0, i), v = c.slice(i + 1);
@@ -200,19 +222,20 @@ function stepName(c) {
 function drawJourneys() {
   const hm = (ms) => new Date(ms).toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Athens" });
   const paid = (x) => x.st.some(s => /^e:pliromi-koumpi:/.test(s[1]) || /^r:/.test(s[1]));
-  const list = JR.filter(x => x.st.length && (JR_ALL || paid(x) || x.now === "pay"))
-    .sort((a, b) => ((b.now === "pay") - (a.now === "pay")) || (b.st[b.st.length - 1][0] - a.st[a.st.length - 1][0]));
-  const nPay = JR.filter(x => paid(x)).length;
-  let h = `<div class="card"><h2>Διαδρομές σήμερα</h2><p class="muted" style="margin:0 0 8px">${nPay} έφτασαν στην πληρωμή από ${JR.length} επισκέψεις · μετράει από 4/12 απόγευμα</p>` +
-    `<label class="muted" style="display:block;margin-bottom:8px"><input type="checkbox" id="jrAll" ${JR_ALL ? "checked" : ""} style="width:auto;padding:0"> Δείξε όλες τις επισκέψεις</label>`;
-  if (!list.length) h += '<p class="muted">Τίποτα ακόμα.</p>';
-  list.forEach(x => {
-    const live = x.now ? `<span style="color:#e0202f;font-weight:700">● ${NOW_W[x.now] || "τώρα"}</span><br>` : "";
-    h += `<div style="border-top:1px solid rgba(255,255,255,.08);padding:8px 0;font-size:14px;line-height:1.6">${live}<span class="muted">${SRC[x.s] || x.s || "Χωρίς πηγή"}</span><br>` +
-      x.st.map(s => `<span class="muted">${hm(s[0])}</span> ${stepName(s[1])}`).join(" › ") + `</div>`;
+  const last = (x) => x.st[x.st.length - 1][0];
+  const all = JR.filter(x => x.st.length);
+  const live = all.filter(x => x.now).sort((a, b) => ((b.now === "pay") - (a.now === "pay")) || (last(b) - last(a)));
+  const rest = all.filter(x => !x.now).sort((a, b) => last(b) - last(a));
+  const row = (x) => `<div style="border-top:1px solid rgba(255,255,255,.08);padding:8px 0;font-size:14px;line-height:1.6">` +
+    (x.now ? `<span style="color:#e0202f;font-weight:700">● ${NOW_W[x.now] || "τώρα"}</span><br>` : "") +
+    `<span class="muted">${SRC[x.s] || x.s || "Χωρίς πηγή"}</span><br>` + x.st.map(s => `<span class="muted">${hm(s[0])}</span> ${stepName(s[1])}`).join(" › ") + `</div>`;
+  const part = (id, label, list) => `<button type="button" class="opn" data-jr="${id}">${JR_OPEN[id] ? "Κλείσε" : label} (${list.length})</button>` +
+    (JR_OPEN[id] ? (list.length ? list.map(row).join("") : '<p class="muted">Κανείς.</p>') : "");
+  $("jr").innerHTML = `<div class="card" data-nc="1"><h2>Διαδρομές σήμερα: ${all.filter(paid).length} έφτασαν στην πληρωμή</h2>` +
+    `<div>${part("live", "Live τώρα", live)}</div><div style="margin-top:6px">${part("rest", "Οι υπόλοιποι", rest)}</div></div>`;
+  $("jr").querySelectorAll("button[data-jr]").forEach(b => b.onclick = () => {
+    JR_OPEN[b.dataset.jr] = !JR_OPEN[b.dataset.jr]; try { localStorage.setItem("metrisi_jr", JSON.stringify(JR_OPEN)); } catch (e) {} drawJourneys();
   });
-  $("jr").innerHTML = h + "</div>";
-  const cb = $("jrAll"); if (cb) cb.onchange = () => { JR_ALL = cb.checked; drawJourneys(); };
 }
 function liveStart() { liveStop(); if (document.visibilityState !== "visible" || !$("k").value.trim()) return; loadLive(); liveTimer = setInterval(loadLive, 30000); }
 function liveStop() { if (liveTimer) { clearInterval(liveTimer); liveTimer = null; } }
