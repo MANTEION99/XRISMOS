@@ -50,7 +50,7 @@ export default async (req) => {
     return json(200, {
       count: all.length,
       avg: Math.round(avg * 10) / 10,
-      items: items.slice(0, 12).map(r => ({ name: r.name, rating: r.rating, text: r.text, tool: TOOL_NAMES[r.tool] || "", date: r.createdAt }))
+      items: items.slice(0, 12).map(r => ({ name: r.name, rating: r.rating, text: r.text, tool: TOOL_NAMES[r.tool] || "", t: r.tool || "", date: r.createdAt }))
     }, { "Cache-Control": "public, max-age=60" });
   }
 

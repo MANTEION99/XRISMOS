@@ -21,6 +21,7 @@
     '.proof-card .stars{color:#f0c55c;font-size:14px;letter-spacing:1px;}' +
     '.proof-card .tool{font-size:11px;color:var(--muted,#a89f8a);margin-top:6px;}' +
     '.proof .proof-note{font-size:11px;color:var(--muted,#a89f8a);text-align:center;margin:4px 0 0;line-height:1.5;}' +
+    '.proof-mini{max-width:340px;margin:4px auto 16px;text-align:center;font-family:Inter,Arial,sans-serif;}.proof-mini .pm-stars{font-size:14px;font-weight:600;color:var(--gold,#D9B25C);}.proof-mini .pm-text{font-size:14px;line-height:1.5;font-style:italic;margin-top:6px;color:var(--paper,#F4EEDF);}.proof-mini .pm-who{font-size:12px;margin-top:3px;color:var(--muted,#a89f8a);}' +
     '.result:has(#fullWrap.show) #socialProof{display:none;}' +
     '.review-box{margin:26px auto 0;max-width:380px;text-align:center;border-top:1px solid var(--line,rgba(217,178,92,0.35));padding-top:20px;}' +
     '.review-box h3{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:20px;color:var(--gold,#d9b25c);margin:0 0 6px;}' +
@@ -83,68 +84,27 @@
         window.manteioProof = rv.concat(FB_COMMENTS.map(function (c) { return { who: c[0], text: c[1] }; }));
       } catch (e) {}
       reviewsWrap.appendChild(s);
+      proofAboveButton(d);
     }).catch(function () {});
   }
 
-  // Μετά τον πληρωμένο χρησμό: φόρμα κριτικής, μία φορά ανά χρησμό.
-  window.manteioReviewForm = function (readingId, sessionId) {
-    var box = document.getElementById('reviewBox');
-    if (!box || !readingId || !sessionId || box.dataset.done) return;
-    try { if (localStorage.getItem('manteio_rev_' + readingId)) return; } catch (e) {}
-    box.dataset.done = '1';
-    addCss();
-    var wrap = el('div', 'review-box');
-    wrap.appendChild(el('p', 'review-warm', 'Ο χρησμός σου ολοκληρώθηκε. Θα ήταν μεγάλη χαρά για το Μαντείο να μάθει πώς τον ένιωσες. Η γνώμη σου, όσο μικρή κι αν είναι, βοηθά και άλλες γυναίκες να βρουν τον δρόμο τους.'));
-    // Τρεις ερωτήσεις, η καθεμιά με 5 αστέρια. Αρκεί να απαντήσει σε μία.
-    var QS = ['Πόσο σε άγγιξε ο χρησμός σου;', 'Πόσο καθαρά απάντησε σε αυτό που ήθελες να μάθεις;', 'Πόσο πιθανό είναι να το προτείνεις σε μια φίλη σου;'];
-    var ratings = [0, 0, 0];
-    QS.forEach(function (q, qi) {
-      wrap.appendChild(el('div', 'review-q', q));
-      var row = el('div', 'review-stars');
-      var btns = [];
-      for (var i = 1; i <= 5; i++) {
-        (function (n) {
-          var b = el('button', null, '★'); b.type = 'button'; b.setAttribute('aria-label', n + ' αστέρια');
-          b.addEventListener('click', function () { ratings[qi] = n; btns.forEach(function (x, k) { x.classList.toggle('on', k < n); }); });
-          btns.push(b); row.appendChild(b);
-        })(i);
-      }
-      wrap.appendChild(row);
-    });
-    var ta = el('textarea'); ta.maxLength = 400; ta.placeholder = 'Αν θέλεις, γράψε μας με δικά σου λόγια (προαιρετικό)';
-    wrap.appendChild(ta);
-    var name = el('input'); name.type = 'text'; name.maxLength = 20; name.placeholder = 'Το μικρό σου όνομα';
-    wrap.appendChild(name);
-    var lab = el('label', 'pub');
-    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true;
-    lab.appendChild(cb);
-    lab.appendChild(el('span', null, 'Επιτρέπω να δημοσιευτεί η κριτική μου στη σελίδα, μόνο με το μικρό μου όνομα.'));
-    wrap.appendChild(lab);
-    var send = el('div', 'enter-btn', 'Στείλε την κριτική σου');
-    send.style.padding = '10px 26px'; send.style.fontSize = '14px';
-    wrap.appendChild(send);
-    var msg = el('p', 'review-msg'); msg.style.display = 'none';
-    wrap.appendChild(msg);
-    box.appendChild(wrap);
+  var TOOL = location.pathname.replace(/\.html$/, '').replace(/-tool-agora$/, '').replace(/^\//, '');
 
-    send.addEventListener('click', function () {
-      if (!ratings[0] && !ratings[1] && !ratings[2]) { msg.textContent = 'Διάλεξε αστέρια σε μία τουλάχιστον ερώτηση.'; msg.style.display = 'block'; return; }
-      send.style.pointerEvents = 'none'; send.textContent = 'Αποστολή...';
-      fetch('/api/reviews', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reading_id: readingId, session_id: sessionId, r: ratings, text: ta.value, name: name.value, publish: cb.checked })
-      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (x) {
-        if (!x.ok) throw new Error(x.d && x.d.error || 'σφάλμα');
-        try { localStorage.setItem('manteio_rev_' + readingId, '1'); } catch (e) {}
-        wrap.innerHTML = '';
-        wrap.appendChild(el('h3', null, 'Σε ευχαριστούμε μέσα από την καρδιά μας'));
-        wrap.appendChild(el('p', null, 'Η κριτική σου έφτασε στο Μαντείο.'));
-      }).catch(function (e) {
-        send.style.pointerEvents = 'auto'; send.textContent = 'Στείλε την κριτική σου';
-        msg.textContent = (e && e.message) || 'Κάτι πήγε στραβά, δοκίμασε ξανά.'; msg.style.display = 'block';
-      });
-    });
-  };
+  // Πάνω από το κουμπί πληρωμής: ο μέσος όρος και μία σύντομη αληθινή κριτική, πρώτα από το ίδιο εργαλείο.
+  // Μπαίνει μέσα στο κλειστό ακόμα πλαίσιο της πληρωμής, οπότε δεν μετακινεί τίποτα στη σελίδα.
+  function proofAboveButton(d) {
+    var btn = document.getElementById('unlockBtn');
+    if (!btn || !d || !d.count || document.getElementById('proofMini')) return;
+    var ok = (d.items || []).filter(function (it) { return it.text && it.text.length <= 170 && it.rating >= 4; });
+    var pick = ok.filter(function (it) { return it.t === TOOL; })[0] || ok.filter(function (it) { return it.t && it.t !== 'oroskopos'; })[0] || ok[0];
+    var w = el('div', 'proof-mini'); w.id = 'proofMini';
+    w.appendChild(el('div', 'pm-stars', stars(Math.round(d.avg)) + '  ' + String(d.avg).replace('.', ',') + ' από 5 · ' + d.count + (d.count === 1 ? ' κριτική' : ' κριτικές')));
+    if (pick) {
+      w.appendChild(el('div', 'pm-text', '«' + pick.text + '»'));
+      w.appendChild(el('div', 'pm-who', pick.name + (pick.tool ? ' · ' + pick.tool : '')));
+    }
+    btn.parentNode.insertBefore(w, btn);
+  }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderProof);
   else renderProof();
