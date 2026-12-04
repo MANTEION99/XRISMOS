@@ -6,13 +6,14 @@
   var P = location.pathname.replace(/\.html$/, "").replace(/-tool-agora$/, "").replace(/^\//, "");
   var PCT = {
     epistrofi: "ΠΙΘΑΝΟΤΗΤΑ ΕΠΙΣΤΡΟΦΗΣ",
-    agapi: "ΠΟΣΟ ΖΩΝΤΑΝΟ ΕΙΝΑΙ ΤΟ ΣΥΝΑΙΣΘΗΜΑ",
+    agapi: "ΠΙΘΑΝΟΤΗΤΑ ΝΑ ΣΕ ΣΚΕΦΤΕΤΑΙ ΑΚΟΜΑ",
     alitheia: "ΠΙΘΑΝΟΤΗΤΑ ΑΠΟΚΡΥΨΗΣ",
     symvatotita: "ΠΟΣΟΣΤΟ ΣΥΜΒΑΤΟΤΗΤΑΣ"
   };
   var TOOLS = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "erotima", "erotas"];
   if (TOOLS.indexOf(P) < 0) return;
   var MONTHS = ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"];
+  var MONTHS_ACC = ["Ιανουάριο", "Φεβρουάριο", "Μάρτιο", "Απρίλιο", "Μάιο", "Ιούνιο", "Ιούλιο", "Αύγουστο", "Σεπτέμβριο", "Οκτώβριο", "Νοέμβριο", "Δεκέμβριο"];
   var KEY = "manteio_first_" + P;
   var first = null;
   try { first = sessionStorage.getItem(KEY) || null; } catch (e) {}
@@ -50,7 +51,11 @@
     var box = old || document.createElement("div");
     box.className = "psDate";
     // Μόνο ο μήνας φαίνεται. Χωρίς «σε Χ μέρες», γιατί μαζί με τον μήνα θα φανέρωνε την ημερομηνία.
-    box.innerHTML = "Η πρώτη σημαντική στιγμή του χάρτη σου είναι στις ... <b>" + MONTHS[d.getUTCMonth()] + "</b>" + (days <= 14 ? " και είναι πολύ κοντά." : ".");
+    // Ο μήνας είναι ο πραγματικός μήνας της πρώτης σημαντικής ημερομηνίας από τον ουρανό, η μέρα μένει για την πληρωμένη.
+    var M = MONTHS_ACC[d.getUTCMonth()];
+    box.innerHTML = (days <= 14 ? "Ο χάρτης σου έχει μια σημαντική ημερομηνία πολύ κοντά, μέσα στον <b>" + M + "</b>, και ακολουθούν κι άλλες."
+      : "Ο χάρτης σου έχει ήδη μια σημαντική ημερομηνία μέσα στον <b>" + M + "</b>, και ακολουθούν κι άλλες.") +
+      " Η Σφραγισμένη Πρόβλεψη σού λέει ποιες είναι και τι να κάνεις τότε.";
     if (!old) ov.insertBefore(box, ov.querySelector(".psPctBox") || ov.querySelector(".pct-lock") || wax || ov.firstChild);
   }
 

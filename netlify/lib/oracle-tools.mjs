@@ -214,7 +214,7 @@ ${childWho(p)}
   agapi: {
     title: "Ο Χρησμός της Αγάπης",
     kind: "astro2", needDob2: false, needQuestion: false,
-    pctLabel: "ΠΟΣΟ ΖΩΝΤΑΝΟ ΕΙΝΑΙ ΤΟ ΣΥΝΑΙΣΘΗΜΑ",
+    pctLabel: "ΠΙΘΑΝΟΤΗΤΑ ΝΑ ΣΕ ΣΚΕΦΤΕΤΑΙ ΑΚΟΜΑ",
     skySpec: null,
     teaser: (p, block) => `${voice("ο αστρολόγος", LOVE_TOPIC)}
 
