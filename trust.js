@@ -2,14 +2,18 @@
 (function () {
   var LOCK = '<svg width="13" height="13" viewBox="0 0 24 24" style="vertical-align:-2px;margin-right:6px" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   function bar() {
-    if (document.getElementById("tbar")) return;
-    var b = document.createElement("div"); b.id = "tbar";
+    // Η θέση της μπάρας υπάρχει ήδη στη σελίδα (κενή, με το ίδιο ύψος), ώστε να μη σπρώχνει το περιεχόμενο όταν γεμίζει.
+    var b = document.getElementById("tbar");
+    if (b && b.getAttribute("data-on")) return;
+    var isNew = !b;
+    if (isNew) { b = document.createElement("div"); b.id = "tbar"; }
     b.style.cssText = "position:sticky;top:0;z-index:50;background:rgba(11,10,22,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);width:100%;box-sizing:border-box;flex:0 0 100%;text-align:center;font:600 13px/1.4 Inter,Arial,sans-serif;color:#E9E3D3;padding:8px 10px 7px;letter-spacing:.2px";
     // Δαχτυλίδι στα χρώματα του IRIS (κόκκινο, μπλε, πορτοκαλί, πετρόλ)
     var ring = '<span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin:0 5px 0 4px;' +
       'background:radial-gradient(circle,#0B0A16 0 33%,transparent 35%),conic-gradient(#2670b5 0 25%,#169c96 0 50%,#f68d22 0 75%,#ee3b38 0)"></span>';
     b.innerHTML = LOCK + "Ασφαλείς πληρωμές με" + ring + '<b style="color:#fff;letter-spacing:.5px">IRIS</b>';
-    document.body.insertBefore(b, document.body.firstChild);
+    b.setAttribute("data-on", "1");
+    if (isNew) document.body.insertBefore(b, document.body.firstChild);
     var bs = getComputedStyle(document.body);
     if (bs.display.indexOf("flex") > -1 && bs.flexDirection.indexOf("row") === 0) document.body.style.flexWrap = "wrap";
   }
