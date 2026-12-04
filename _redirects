@@ -3,7 +3,10 @@
 /erotima        /erotima-tool-agora.html       200
 /agapi          /agapi-tool-agora.html         200
 /alitheia       /alitheia-tool-agora.html      200
-/xanakerdise    /xanakerdise-tool-agora.html   200
+# Το «Πώς ξανακερδίζεις κάποιον» βγήκε από το site: τα λινκ με απάντηση (από email ή μετά την πληρωμή) ανοίγουν κανονικά, τα υπόλοιπα πάνε στο «Θα επιστρέψει;»
+/xanakerdise    rid=:rid          /xanakerdise-tool-agora.html   200
+/xanakerdise    session_id=:sid   /xanakerdise-tool-agora.html   200
+/xanakerdise    /epistrofi     302
 /erotas         /erotas-tool-agora.html        200
 /symvatotita    /symvatotita-tool-agora.html   200
 /gamos          /gamos-tool-agora.html         200
