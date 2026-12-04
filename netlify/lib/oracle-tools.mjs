@@ -255,7 +255,7 @@ ${ENDING(STARS_CHANGE)}`
   alitheia: {
     title: "Ο Χρησμός της Αλήθειας",
     kind: "astro2", needDob2: false, needQuestion: false,
-    pctLabel: "ΠΙΘΑΝΟΤΗΤΑ ΑΠΟΚΡΥΨΗΣ",
+    pctLabel: "ΠΙΘΑΝΟΤΗΤΑ ΝΑ ΣΟΥ ΚΡΥΒΕΙ ΚΑΤΙ",
     skySpec: { p1: { Moon: "τη Σελήνη", Venus: "την Αφροδίτη" }, p2: { Sun: "τον Ήλιο", Mercury: "τον Ερμή", Venus: "την Αφροδίτη", Mars: "τον Άρη" } },
     teaser: (p, block) => `${voice("ο αστρολόγος", LOVE_TOPIC + " Το θέμα είναι αν ο άλλος κρύβει κάτι ή απλώς σωπαίνει. Είσαι ειλικρινής χωρίς να τρομάζεις άδικα.")}
 
@@ -339,7 +339,7 @@ ${ENDING(STARS_CHANGE)}`
   gamos: {
     title: "Θα παντρευτούμε; Το μέλλον της σχέσης σας",
     kind: "astro2", needDob2: true, needQuestion: false,
-    pctLabel: "ΠΙΘΑΝΟΤΗΤΑ ΓΑΜΟΥ",
+    pctLabel: "ΠΙΘΑΝΟΤΗΤΑ ΝΑ ΠΑΝΤΡΕΥΤΕΙΤΕ",
     skySpec: { p1: { Venus: "την Αφροδίτη", Moon: "τη Σελήνη" }, desc1: true, p2: { Sun: "τον Ήλιο", Venus: "την Αφροδίτη" } },
     teaser: (p, block) => `${voice("ο αστρολόγος", LOVE_TOPIC + " Το θέμα είναι αν η σχέση έχει μέλλον και αν οδηγεί σε γάμο. Είσαι ειλικρινής χωρίς να τρομάζεις άδικα.")}
 
@@ -381,7 +381,7 @@ ${ENDING(STARS_CHANGE)}`
   oikonomika: {
     title: "Μια Φωτισμένη Οικονομική Αρχή",
     kind: "astro1", needDob2: false, needQuestion: true,
-    pctLabel: "ΠΙΘΑΝΟΤΗΤΑ ΑΝΑΚΟΥΦΙΣΗΣ",
+    pctLabel: "ΠΙΘΑΝΟΤΗΤΑ ΝΑ ΕΡΘΕΙ Η ΑΝΑΚΟΥΦΙΣΗ ΠΟΥ ΖΗΤΑΣ",
     skySpec: { p1: { Sun: "τον Ήλιο", Venus: "την Αφροδίτη", Jupiter: "τον Δία", Saturn: "τον Κρόνο" }, mc1: true },
     teaser: (p, block) => `${voice("η αστρολόγος", "Μένεις στο θέμα των χρημάτων, της δουλειάς και της οικονομικής ασφάλειας.")}
 
@@ -568,7 +568,7 @@ ${ENDING(STARS_CHANGE, true, XANAK_MESSAGE(p))}`
   erotas: {
     title: "Θα γνωρίσω τον έρωτα της ζωής μου το 2027;",
     kind: "astro1", needDob2: false, needQuestion: false,
-    pctLabel: "ΠΟΣΟ ΑΝΟΙΧΤΗ ΕΙΝΑΙ Η ΚΑΡΔΙΑ ΣΟΥ ΤΟ 2027",
+    pctLabel: "ΠΙΘΑΝΟΤΗΤΑ ΝΑ ΑΝΟΙΞΕΙ Ο ΔΡΟΜΟΣ ΤΗΣ ΑΓΑΠΗΣ ΤΟ 2027",
     topicWord: "την καρδιά της, την αγάπη ή τον άνθρωπο που έρχεται",
     skySpec: { p1: { Venus: "την Αφροδίτη", Moon: "τη Σελήνη", Sun: "τον Ήλιο" }, desc1: true },
     teaser: (p, block) => `${voice("ο αστρολόγος", EROTAS_TOPIC)}

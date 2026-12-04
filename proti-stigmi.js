@@ -5,9 +5,9 @@
 (function () {
   var P = location.pathname.replace(/\.html$/, "").replace(/-tool-agora$/, "").replace(/^\//, "");
   var PCT = {
-    epistrofi: "ΠΙΘΑΝΟΤΗΤΑ ΕΠΙΣΤΡΟΦΗΣ",
+    epistrofi: "ΠΙΘΑΝΟΤΗΤΑ ΝΑ ΕΠΙΣΤΡΕΨΕΙ",
     agapi: "ΠΙΘΑΝΟΤΗΤΑ ΝΑ ΣΕ ΣΚΕΦΤΕΤΑΙ ΑΚΟΜΑ",
-    alitheia: "ΠΙΘΑΝΟΤΗΤΑ ΑΠΟΚΡΥΨΗΣ",
+    alitheia: "ΠΙΘΑΝΟΤΗΤΑ ΝΑ ΣΟΥ ΚΡΥΒΕΙ ΚΑΤΙ",
     symvatotita: "ΠΟΣΟΣΤΟ ΣΥΜΒΑΤΟΤΗΤΑΣ"
   };
   var TOOLS = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "erotima", "erotas"];
