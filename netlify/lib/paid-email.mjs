@@ -3,6 +3,7 @@
 // Δεν σταματά ποτέ τη ροή: αν κάτι αποτύχει, απλώς γράφεται στο log.
 import { sendBrevo } from "./brevo.mjs";
 import { TITLES, PATHS } from "./anaktisi.mjs";
+import { NEXT_Q_START } from "./points.mjs";
 
 const ORIGIN = "https://manteio.live";
 const escH = (s) => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -19,6 +20,8 @@ export function composePaidEmail(d) {
   const intro = "Αυτή είναι η Σφραγισμένη Πρόβλεψή σου, όπως τη γράψαμε για σένα. Κράτησέ τη, για να τη διαβάζεις όποτε θέλεις.";
   const clean = String(d.full || "").replace(/^\s*\[\s*ΠΟΣΟΣΤΟ\s*:\s*\d+\s*\]\s*/, "").replace(/\[\s*ΣΥΜΒΟΥΛΗ\s*\]\s*:?\s*/g, "\n\nΗ συμβουλή του Μαντείου\n\n").replace(/\[\s*ΑΝΑΚΑΤΕΥΘΥΝΣΗ\s*\]/g, "");
   const paras = clean.trim().split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean);
+  // Η πρόσκληση για 2η ερώτηση μένει μόνο στη σελίδα, όπου υπάρχει το κουμπί.
+  if (paras.length && paras[paras.length - 1].startsWith(NEXT_Q_START)) paras.pop();
   const link = PATHS[tool] ? ORIGIN + PATHS[tool] : ORIGIN;
   const help = "Αν κάτι στην απάντησή σου δεν το καταλάβεις, γράψε στο Instagram του Μαντείου (to_manteio) ή απάντησε σε αυτό το email.";
   const disc = "Το Μαντείο προσφέρει περιεχόμενο ψυχαγωγικού και πνευματικού χαρακτήρα. Δεν υποκαθιστά ιατρική, νομική, οικονομική ή ψυχολογική συμβουλή, και οι αναλύσεις δεν αποτελούν εγγύηση μελλοντικών γεγονότων.";

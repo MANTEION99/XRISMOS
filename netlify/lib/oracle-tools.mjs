@@ -8,7 +8,7 @@ import {
 import { natalExtras, extrasBlock, solarReturns, solarBlock, big3, chapterList, chapterTitle } from "./natal.mjs";
 import { drawThreeCards } from "./tarot-deck.mjs";
 import safety from "./safety.cjs";
-import { POINTS } from "./points.mjs";
+import { POINTS, NEXT_Q_TOOLS, NEXT_Q_RULE } from "./points.mjs";
 const { REDIRECT_RULES, STORY_REDIRECT_RULES, DECISION_RULE } = safety;
 
 /* ---------- Κοινοί κανόνες γραφής ---------- */
@@ -783,7 +783,8 @@ export function teaserPromptFor(toolId, p, data) {
 
 export function fullPromptFor(toolId, p, data, teaser, first = null) {
   const sky = skyFor(toolId, p, data);
-  return TOOLS[toolId].full(p, dataBlock(toolId, p, data) + storyBlock(p), teaser, sky ? sky + firstRule(first) : sky) + "\n\n" + DECISION_RULE;
+  return TOOLS[toolId].full(p, dataBlock(toolId, p, data) + storyBlock(p), teaser, sky ? sky + firstRule(first) : sky) + "\n\n" + DECISION_RULE
+    + (NEXT_Q_TOOLS.includes(toolId) ? "\n\n" + NEXT_Q_RULE : "");
 }
 
 // Τα εργαλεία της αγάπης που δείχνουν στη δωρεάν απάντηση την πρώτη σημαντική στιγμή, θολή.

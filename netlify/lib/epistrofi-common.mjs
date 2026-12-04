@@ -9,7 +9,7 @@ const { zoneOffset, moonChangesSign } = sky;
 import placeLib from "./place.cjs";
 import localChartLib from "./local-chart.cjs";
 import safetyLib from "./safety.cjs";
-import { POINTS } from "./points.mjs";
+import { POINTS, NEXT_Q_RULE } from "./points.mjs";
 const { STORY_REDIRECT_RULES } = safetyLib;
 import { recordSession, recordPayment } from "./metrisi-pliromes.mjs";
 const { localChart } = localChartLib;
@@ -246,6 +246,8 @@ ${opening}
 Μετά το κείμενο του χρησμού.
 Μετά, σε νέα γραμμή, ακριβώς [ΣΥΜΒΟΥΛΗ] και 2 έως 3 προτάσεις πρακτικής συμβουλής που βγαίνουν από τη συγκεκριμένη ανάλυση, όχι γενικότητες όπως «μίλα ανοιχτά» ή «δώσε χρόνο». Τελείωσε τη συμβουλή με μία πρόταση ότι τα άστρα αλλάζουν κάθε μήνα και η εικόνα τον επόμενο μήνα θα είναι διαφορετική.
 ${POINTS(true)}
+
+${NEXT_Q_RULE}
 Ολοκλήρωσε πάντα κάθε πρόταση. Αν πλησιάζεις το όριο, συντόμευσε νωρίτερα, ποτέ μην κόψεις στη μέση.`;
 }
 
