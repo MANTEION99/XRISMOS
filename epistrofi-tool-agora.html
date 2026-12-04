@@ -1018,7 +1018,7 @@ async function submitTeaser() {
     saveTeaserState(currentReadingId, teaserText.textContent, all.includes(ERR_MARK) ? infoLine.textContent : '');
     $('restartLink').style.display = 'block';
   } catch (e) {
-    stopRitual(); loading.classList.remove('show');
+    stopRitual(); loading.classList.remove('show'); teaserText.classList.remove('typing');
     showError('Κάτι διακόπηκε στη σύνδεση με τα άστρα. Δοκίμασε ξανά σε λίγο.' + (location.hostname.includes('deploy-preview') ? ' [' + e.message + ']' : ''));
   } finally {
     btn.disabled = false;

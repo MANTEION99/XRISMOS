@@ -193,3 +193,5 @@ svg [fill="#D9B25C" i],svg [fill="#d4af37" i],svg [fill="#F6DD8A" i],svg [fill="
 #xmas #xmasPrice, #xmas a > span:nth-of-type(2){ color:#9b1c2e !important; font-weight:600; }
 #xmas a{ position:relative; }
 #xmas a > span:last-child{ background:#1f4d3a !important; color:#ffffff !important; border-color:#1f4d3a !important; }
+/* Όσο γράφεται η δωρεάν απάντηση, ό,τι είναι από κάτω της μένει κρυφό και εμφανίζεται μόλις τελειώσει, για να μην πηδάει η σελίδα */
+#teaserText.typing ~ .teaser-note, #teaserText.typing ~ #socialProof, #teaserText.typing ~ .support-line{ display:none !important; }
