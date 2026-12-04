@@ -34,6 +34,34 @@ async function touchLive(b, page, src) {
   }
 }
 
+// Διαδρομές της μέρας: για κάθε καρτέλα (ο ίδιος τυχαίος αριθμός του «Τώρα στο site»), η πηγή και τα βήματα με την ώρα τους.
+// Κανένα προσωπικό στοιχείο. Κάθε μέρα είναι ένα blob «j-ΗΜΕΡΑ» και σβήνεται μετά από 30 μέρες.
+const J_MAX_STEPS = 40, J_MAX_IDS = 3000;
+async function recordJourney(b, code, src) {
+  const id = String(b.l || "").replace(/[^a-z0-9]/g, "").slice(0, 12);
+  if (!id || !code) return;
+  const day = athensDay(), key = "j-" + day, st = store();
+  for (let i = 0; i < 3; i++) {
+    const cur = await st.getWithMetadata(key, { type: "json" });
+    const data = (cur && cur.data) || {};
+    let x = data[id];
+    if (!x) {
+      if (Object.keys(data).length >= J_MAX_IDS) return;
+      x = data[id] = { s: src, st: [] };
+    } else if ((!x.s || x.s === "esoteriki") && src && src !== "esoteriki") x.s = src;
+    const last = x.st[x.st.length - 1];
+    if (last && last[1] === code) return;
+    if (x.st.length >= J_MAX_STEPS) return;
+    x.st.push([Date.now(), code]);
+    const opt = cur && cur.etag ? { onlyIfMatch: cur.etag } : { onlyIfNew: true };
+    const res = await st.setJSON(key, data, opt);
+    if (!res || res.modified !== false) {
+      if (!cur) { try { await st.delete("j-" + athensDay(new Date(Date.now() - 31 * 86400000))); } catch {} }
+      return;
+    }
+  }
+}
+
 function athensDay(d = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
@@ -47,8 +75,10 @@ export default async (req) => {
     // Οι ίδιες οι πληρωμές μετριούνται πλέον μόνο από τον server, όταν τις επιβεβαιώσει το Stripe ή η Viva.
     const liveP = clean(b.p, 40) || "";
     const liveDone = touchLive(b, liveP, SOURCES.has(b.s) ? b.s : "esoteriki").catch(() => {});
+    const jCode = b.t === "p" ? "r:" + liveP : b.t === "e" ? (!clean(b.e, 40) || /^(pliromeni|tropos-pliromis|erotisi|pigi-pliromis):/.test(clean(b.e, 40)) ? "" : "e:" + clean(b.e, 40)) : "v:" + (liveP || "/");
+    const jDone = recordJourney(b, jCode, SOURCES.has(b.s) ? b.s : "").catch(() => {});
     if (b.t === "p") {
-      await liveDone;
+      await liveDone; await jDone;
       const sid = String(b.u || "");
       if (/^(cs|vv)_[A-Za-z0-9_]{4,200}$/.test(sid)) await recordView({ id: sid, page: clean(b.p, 40), r: b.r === 1 || b.r === "1" ? "r" : (b.r === 0 || b.r === "0" ? "n" : ""),
         vn: Math.min(999, Math.max(0, parseInt(b.vn, 10) || 0)) || undefined, dd: Number.isInteger(+b.dd) && b.dd !== "" && b.dd != null ? Math.min(999, Math.max(-1, +b.dd)) : undefined });
@@ -93,7 +123,7 @@ export default async (req) => {
       const res = await st.setJSON(day, data, opt);
       if (!res || res.modified !== false) break;
     }
-    await liveDone;
+    await liveDone; await jDone;
     return json(200, { ok: true });
   }
   if (req.method === "GET") {
@@ -112,7 +142,13 @@ export default async (req) => {
         if (!x || now - x.t >= LIVE_MS) continue;
         n++; pages[x.p] = (pages[x.p] || 0) + 1; src[x.s] = (src[x.s] || 0) + 1; w[x.w] = (w[x.w] || 0) + 1;
       }
-      return json(200, { n, pages, src, w, at: now });
+      // Διαδρομές σήμερα, με το τι κάνει τώρα όποιος είναι ακόμα στο site. Χωρίς τους αριθμούς των καρτελών.
+      const jd = (await store().get("j-" + athensDay(), { type: "json" })) || {};
+      const j = Object.entries(jd).map(([id, x]) => {
+        const l = all[id];
+        return { s: x.s || "", st: x.st || [], now: l && now - l.t < LIVE_MS ? l.w : "" };
+      });
+      return json(200, { n, pages, src, w, at: now, j });
     }
     const days = Math.min(90, Math.max(1, parseInt(u.searchParams.get("days") || "30", 10)));
     const st = store(); const out = [];

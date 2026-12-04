@@ -33,6 +33,7 @@
   </div>
   <div id="err"></div>
   <div id="live"></div>
+  <div id="jr"></div>
   <div id="out"></div>
   <div id="rev"></div>
   <p class="muted">Μετράει όλες τις επισκέψεις χωρίς cookies και χωρίς προσωπικά στοιχεία. Στο κινητό κρατιέται μόνο ένας αριθμός επισκέψεων και η ημερομηνία της πρώτης. Οι μέρες είναι με ώρα Ελλάδας.</p>
@@ -177,7 +178,38 @@ async function loadLive() {
     const t = new Date(d.at).toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     $("live").innerHTML = `<div class="card"><h2>Τώρα στο site: ${d.n}</h2><p class="muted">Όσοι έστειλαν κάτι τα τελευταία 5 λεπτά · ${t}</p>` +
       (d.n ? `<table>${rows(d.w, x => LIVE_W[x] || x)}</table><h2 style="font-size:16px;margin-top:14px">Ανά σελίδα</h2><table>${rows(d.pages, x => PAGE[x] || x)}</table><h2 style="font-size:16px;margin-top:14px">Ανά πηγή</h2><table>${rows(d.src, x => SRC[x] || x)}</table>` : "") + `</div>`;
+    JR = d.j || []; drawJourneys();
   } catch (e) {}
+}
+// Διαδρομές σήμερα: τα βήματα κάθε επίσκεψης με την ώρα τους. Πρώτα όσοι είναι τώρα στην πληρωμή.
+let JR = [], JR_ALL = false;
+const NOW_W = { pay: "τώρα στην πληρωμή", read: "τώρα διαβάζει την πληρωμένη απάντηση", k: "τώρα στο site" };
+function stepName(c) {
+  const i = c.indexOf(":"), t = c.slice(0, i), v = c.slice(i + 1);
+  if (t === "v") return PAGE[v] || v;
+  if (t === "r") return "<b>άνοιξε την πληρωμένη απάντηση</b>";
+  const [a] = v.split(":");
+  if (a === "dorean") return "δωρεάν απάντηση";
+  if (a === "pliromi-koumpi") return "<b>πάτησε πληρωμή</b>";
+  if (a === "oroskopos") return "υπολόγισε Ωροσκόπο";
+  return evName(v);
+}
+function drawJourneys() {
+  const hm = (ms) => new Date(ms).toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Athens" });
+  const paid = (x) => x.st.some(s => /^e:pliromi-koumpi:/.test(s[1]) || /^r:/.test(s[1]));
+  const list = JR.filter(x => x.st.length && (JR_ALL || paid(x) || x.now === "pay"))
+    .sort((a, b) => ((b.now === "pay") - (a.now === "pay")) || (b.st[b.st.length - 1][0] - a.st[a.st.length - 1][0]));
+  const nPay = JR.filter(x => paid(x)).length;
+  let h = `<div class="card"><h2>Διαδρομές σήμερα</h2><p class="muted" style="margin:0 0 8px">${nPay} έφτασαν στην πληρωμή από ${JR.length} επισκέψεις · μετράει από 4/12 απόγευμα</p>` +
+    `<label class="muted" style="display:block;margin-bottom:8px"><input type="checkbox" id="jrAll" ${JR_ALL ? "checked" : ""} style="width:auto;padding:0"> Δείξε όλες τις επισκέψεις</label>`;
+  if (!list.length) h += '<p class="muted">Τίποτα ακόμα.</p>';
+  list.forEach(x => {
+    const live = x.now ? `<span style="color:#e0202f;font-weight:700">● ${NOW_W[x.now] || "τώρα"}</span><br>` : "";
+    h += `<div style="border-top:1px solid rgba(255,255,255,.08);padding:8px 0;font-size:14px;line-height:1.6">${live}<span class="muted">${SRC[x.s] || x.s || "Χωρίς πηγή"}</span><br>` +
+      x.st.map(s => `<span class="muted">${hm(s[0])}</span> ${stepName(s[1])}`).join(" › ") + `</div>`;
+  });
+  $("jr").innerHTML = h + "</div>";
+  const cb = $("jrAll"); if (cb) cb.onchange = () => { JR_ALL = cb.checked; drawJourneys(); };
 }
 function liveStart() { liveStop(); if (document.visibilityState !== "visible" || !$("k").value.trim()) return; loadLive(); liveTimer = setInterval(loadLive, 30000); }
 function liveStop() { if (liveTimer) { clearInterval(liveTimer); liveTimer = null; } }
