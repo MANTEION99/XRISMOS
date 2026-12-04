@@ -1142,8 +1142,7 @@ function renderExtraActions() {
   extraActions.innerHTML = '';
   const hc = window.manteioHeroClose && window.manteioHeroClose('epistrofi', stage, false);
   if (hc) extraActions.appendChild(hc);
-  // Η 2η και η 3η ερώτηση δεν προσφέρονται πια. Όσοι έχουν ήδη πληρώσει μία (?stage=q2/q3), τη ρωτούν κανονικά.
-  return;
+  // Η 2η και η 3η ερώτηση προσφέρονται μόνο στα ασφαλή εργαλεία (Επιστροφή, Ταιριάζουμε, Γάμος, Έρωτας, Αριθμολογία).
   const nextStage = stage === 'q1' ? 'q2' : (stage === 'q2' ? 'q3' : null);
   if (!nextStage) return;
   const priceLabel = nextStage === 'q2' ? '11,99€' : '7,99€';
