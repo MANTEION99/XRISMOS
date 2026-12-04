@@ -106,6 +106,86 @@
     btn.parentNode.insertBefore(w, btn);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderProof);
-  else renderProof();
+  // Ο τίτλος του πλαισίου πληρωμής με το όνομά της: «Μαρία, ο χρησμός σου συνεχίζεται». Μόνο όπου ο τίτλος είναι ο κοινός.
+  function personalSeal() {
+    var seal = document.getElementById('seal');
+    var t = seal && seal.querySelector('.seal-title');
+    if (!t) return;
+    var base = t.getAttribute('data-base');
+    if (!base) { base = t.textContent.trim(); t.setAttribute('data-base', base); }
+    if (base !== 'Ο χρησμός σου συνεχίζεται') return;
+    var e = document.getElementById('name1'), v = e && e.value ? String(e.value).trim().split(/\s+/)[0].slice(0, 20) : '';
+    if (!v) { t.textContent = base; return; }
+    v = v.charAt(0).toLocaleUpperCase('el') + v.slice(1);
+    t.textContent = v + ', ο χρησμός σου συνεχίζεται';
+  }
+  function watchSeal() {
+    var seal = document.getElementById('seal');
+    if (!seal || !window.MutationObserver) return;
+    if (seal.classList.contains('show')) personalSeal();
+    new MutationObserver(function () { if (seal.classList.contains('show')) personalSeal(); }).observe(seal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Μετά τον πληρωμένο χρησμό: φόρμα κριτικής, μία φορά ανά χρησμό.
+  window.manteioReviewForm = function (readingId, sessionId) {
+    var box = document.getElementById('reviewBox');
+    if (!box || !readingId || !sessionId || box.dataset.done) return;
+    try { if (localStorage.getItem('manteio_rev_' + readingId)) return; } catch (e) {}
+    box.dataset.done = '1';
+    addCss();
+    var wrap = el('div', 'review-box');
+    wrap.appendChild(el('p', 'review-warm', 'Ο χρησμός σου ολοκληρώθηκε. Θα ήταν μεγάλη χαρά για το Μαντείο να μάθει πώς τον ένιωσες. Η γνώμη σου, όσο μικρή κι αν είναι, βοηθά και άλλες γυναίκες να βρουν τον δρόμο τους.'));
+    // Τρεις ερωτήσεις, η καθεμιά με 5 αστέρια. Αρκεί να απαντήσει σε μία.
+    var QS = ['Πόσο σε άγγιξε ο χρησμός σου;', 'Πόσο καθαρά απάντησε σε αυτό που ήθελες να μάθεις;', 'Πόσο πιθανό είναι να το προτείνεις σε μια φίλη σου;'];
+    var ratings = [0, 0, 0];
+    QS.forEach(function (q, qi) {
+      wrap.appendChild(el('div', 'review-q', q));
+      var row = el('div', 'review-stars');
+      var btns = [];
+      for (var i = 1; i <= 5; i++) {
+        (function (n) {
+          var b = el('button', null, '★'); b.type = 'button'; b.setAttribute('aria-label', n + ' αστέρια');
+          b.addEventListener('click', function () { ratings[qi] = n; btns.forEach(function (x, k) { x.classList.toggle('on', k < n); }); });
+          btns.push(b); row.appendChild(b);
+        })(i);
+      }
+      wrap.appendChild(row);
+    });
+    var ta = el('textarea'); ta.maxLength = 400; ta.placeholder = 'Αν θέλεις, γράψε μας με δικά σου λόγια (προαιρετικό)';
+    wrap.appendChild(ta);
+    var name = el('input'); name.type = 'text'; name.maxLength = 20; name.placeholder = 'Το μικρό σου όνομα';
+    wrap.appendChild(name);
+    var lab = el('label', 'pub');
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true;
+    lab.appendChild(cb);
+    lab.appendChild(el('span', null, 'Επιτρέπω να δημοσιευτεί η κριτική μου στη σελίδα, μόνο με το μικρό μου όνομα.'));
+    wrap.appendChild(lab);
+    var send = el('div', 'enter-btn', 'Στείλε την κριτική σου');
+    send.style.padding = '10px 26px'; send.style.fontSize = '14px';
+    wrap.appendChild(send);
+    var msg = el('p', 'review-msg'); msg.style.display = 'none';
+    wrap.appendChild(msg);
+    box.appendChild(wrap);
+
+    send.addEventListener('click', function () {
+      if (!ratings[0] && !ratings[1] && !ratings[2]) { msg.textContent = 'Διάλεξε αστέρια σε μία τουλάχιστον ερώτηση.'; msg.style.display = 'block'; return; }
+      send.style.pointerEvents = 'none'; send.textContent = 'Αποστολή...';
+      fetch('/api/reviews', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reading_id: readingId, session_id: sessionId, r: ratings, text: ta.value, name: name.value, publish: cb.checked })
+      }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (x) {
+        if (!x.ok) throw new Error(x.d && x.d.error || 'σφάλμα');
+        try { localStorage.setItem('manteio_rev_' + readingId, '1'); } catch (e) {}
+        wrap.innerHTML = '';
+        wrap.appendChild(el('h3', null, 'Σε ευχαριστούμε μέσα από την καρδιά μας'));
+        wrap.appendChild(el('p', null, 'Η κριτική σου έφτασε στο Μαντείο.'));
+      }).catch(function (e) {
+        send.style.pointerEvents = 'auto'; send.textContent = 'Στείλε την κριτική σου';
+        msg.textContent = (e && e.message) || 'Κάτι πήγε στραβά, δοκίμασε ξανά.'; msg.style.display = 'block';
+      });
+    });
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { renderProof(); watchSeal(); });
+  else { renderProof(); watchSeal(); }
 })();
