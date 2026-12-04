@@ -33,6 +33,7 @@
   </div>
   <div id="err"></div>
   <div id="live"></div>
+  <div id="pay"></div>
   <div id="jr"></div>
   <div id="out"></div>
   <div id="rev"></div>
@@ -70,7 +71,7 @@ function funnel(V, E) {
   return `<div class="card"><h2>Σκάλα ανά υπηρεσία</h2><p class="muted" style="margin:0">Σε κάθε σκαλί, το ποσοστό δείχνει πόσοι πέρασαν από το προηγούμενο. Το «Διάλεξαν τρόπο πληρωμής» μετράει από 25/11 απόγευμα. Το «Άνοιξαν τη σελίδα» μετράει κάθε άνοιγμα, μαζί και τις ανανεώσεις. Το «Πάτησαν πληρωμή» μετράει και τη 2η και 3η ερώτηση, γι' αυτό μπορεί να είναι περισσότερα από τις δωρεάν απαντήσεις.</p>${rows || '<p class="muted">Τίποτα ακόμα.</p>'}</div>`;
 }
 async function load() {
-  $("err").textContent = ""; $("out").innerHTML = '<p class="muted">Φόρτωση…</p>';
+  $("err").textContent = ""; $("out").innerHTML = '<p class="muted">Φόρτωση…</p>'; $("pay").innerHTML = "";
   const k = $("k").value.trim(); const r = +$("r").value;
   try { localStorage.setItem("metrisi_k", k); } catch (e) {}
   const res = await fetch("/api/metrisi?days=" + Math.max(r, 2) + "&k=" + encodeURIComponent(k));
@@ -127,6 +128,8 @@ async function load() {
       `<table>${PL.map(x => `<tr><td><b style="color:#D9B25C">${r > 1 ? x.day.split("-").reverse().slice(0, 2).join("/") + " " : ""}${x.t || ""}</b> · ${PAGE["/" + x.p] || x.p} · ${QN[x.q] || x.q} · ${MET[x.m] || x.m} · ${SRC[x.s] || x.s}<div class="muted">${who(x)}</div></td></tr>`).join("")}</table>` +
       `<p class="muted" style="margin:8px 0 0">Η ώρα της πληρωμής είναι αυτή που δίνει το Stripe ή η Viva. Μετράει από 2/12 βράδυ. Όποιος έρθει από άλλο κινητό ή όταν ο browser του Instagram σβήσει τη μνήμη του, φαίνεται ως καινούργιος.</p></div>`;
   }
+  // Οι πληρωμές και οι αγορές μία μία μπαίνουν πάνω από τις «Διαδρομές σήμερα»
+  $("pay").innerHTML = html; html = "";
   KTR_G = KTR;
   if (KR.n || KR.r) html += `<div class="card"><h2>Όσοι πάτησαν πληρωμή</h2><p style="margin:4px 0">Πρώτη φορά στο site <b>${KR.n || 0}</b> · Είχαν ξαναέρθει <b>${KR.r || 0}</b></p><p class="muted" style="margin:0">Μετράει από 30/11 βράδυ. Όποιος έρθει από άλλο κινητό ή όταν ο browser του Instagram ή του TikTok σβήσει τη μνήμη του, φαίνεται ως νέος.</p></div>`;
   html += funnel(V, E);
