@@ -49,6 +49,11 @@ async function recordJourney(b, code, src) {
       if (Object.keys(data).length >= J_MAX_IDS) return;
       x = data[id] = { s: src, st: [] };
     } else if ((!x.s || x.s === "esoteriki") && src && src !== "esoteriki") x.s = src;
+    // Νέα ή ξαναήρθε: σε ποια επίσκεψη από αυτό το κινητό (vn) και πριν από πόσες μέρες ήρθε πρώτη φορά (dd, -1 = παλαιότερα)
+    if (x.vn == null && (b.h === 1 || b.h === "1")) {
+      const vn = parseInt(b.vn, 10); if (vn > 0) x.vn = Math.min(999, vn);
+      if (b.dd !== "" && b.dd != null && Number.isInteger(+b.dd)) x.dd = Math.min(999, Math.max(-1, +b.dd));
+    }
     const last = x.st[x.st.length - 1];
     if (last && last[1] === code) return;
     if (x.st.length >= J_MAX_STEPS) return;
@@ -146,7 +151,7 @@ export default async (req) => {
       const jd = (await store().get("j-" + athensDay(), { type: "json" })) || {};
       const j = Object.entries(jd).map(([id, x]) => {
         const l = all[id];
-        return { s: x.s || "", st: x.st || [], now: l && now - l.t < LIVE_MS ? l.w : "" };
+        return { s: x.s || "", st: x.st || [], vn: x.vn, dd: x.dd, now: l && now - l.t < LIVE_MS ? l.w : "" };
       });
       return json(200, { n, pages, src, w, at: now, j });
     }

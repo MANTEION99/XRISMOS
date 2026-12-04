@@ -219,6 +219,16 @@ function stepName(c) {
   if (a === "oroskopos") return "υπολόγισε Ωροσκόπο";
   return evName(v);
 }
+// Νέα ή ξαναήρθε, από το κινητό της: σε ποια επίσκεψη είναι και πότε ήρθε πρώτη φορά.
+function visitor(x) {
+  if (!(x.vn > 0)) return "";
+  if (x.vn === 1) return " · νέα, 1η επίσκεψη";
+  const n = x.vn + "η επίσκεψη";
+  if (x.dd === -1) return " · παλιά επισκέπτρια (από πριν τις 2/12), " + n;
+  if (x.dd === 0) return " · ξαναήρθε σήμερα, " + n;
+  if (x.dd > 0) return " · ξαναήρθε, " + n + " · πρώτη φορά πριν από " + x.dd + (x.dd === 1 ? " μέρα" : " μέρες");
+  return " · ξαναήρθε, " + n;
+}
 function drawJourneys() {
   const hm = (ms) => new Date(ms).toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Athens" });
   const paid = (x) => x.st.some(s => /^e:pliromi-koumpi:/.test(s[1]) || /^r:/.test(s[1]));
@@ -228,7 +238,7 @@ function drawJourneys() {
   const rest = all.filter(x => !x.now).sort((a, b) => last(b) - last(a));
   const row = (x) => `<div style="border-top:1px solid rgba(255,255,255,.08);padding:8px 0;font-size:14px;line-height:1.6">` +
     (x.now ? `<span style="color:#e0202f;font-weight:700">● ${NOW_W[x.now] || "τώρα"}</span><br>` : "") +
-    `<span class="muted">${SRC[x.s] || x.s || "Χωρίς πηγή"}</span><br>` + x.st.map(s => `<span class="muted">${hm(s[0])}</span> ${stepName(s[1])}`).join(" › ") + `</div>`;
+    `<span class="muted">${SRC[x.s] || x.s || "Χωρίς πηγή"}${visitor(x)}</span><br>` + x.st.map(s => `<span class="muted">${hm(s[0])}</span> ${stepName(s[1])}`).join(" › ") + `</div>`;
   const part = (id, label, list) => `<button type="button" class="opn" data-jr="${id}">${JR_OPEN[id] ? "Κλείσε" : label} (${list.length})</button>` +
     (JR_OPEN[id] ? (list.length ? list.map(row).join("") : '<p class="muted">Κανείς.</p>') : "");
   $("jr").innerHTML = `<div class="card" data-nc="1"><h2>Διαδρομές σήμερα: ${all.filter(paid).length} έφτασαν στην πληρωμή</h2>` +

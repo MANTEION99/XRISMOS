@@ -78,7 +78,7 @@
       return o + (en ? "/" + en : "");
     } catch (e) { return appSource(); }
   };
-  send({ t: "v", p: page, s: src0, r: ret, h: first, vn: first ? vn : 0 });
+  send({ t: "v", p: page, s: src0, r: ret, h: first, vn: first ? vn : 0, dd: first ? dd : "" });
   var tool = page.replace(/^\//, "") || "arxiki";
   var once = {};
   function ev(name) {
