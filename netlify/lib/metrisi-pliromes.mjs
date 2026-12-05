@@ -14,7 +14,7 @@ export function athensDay(d = new Date()) {
 }
 
 // Το όνομα της σελίδας όπως το γράφει η μέτρηση (π.χ. η υπηρεσία tyxeres ζει στη σελίδα tyxeres-meres).
-const PAGE_OF = { tyxeres: "tyxeres-meres" };
+const PAGE_OF = { tyxeres: "tyxeres-meres", naioxi: "nai-oxi", oroskoposplus: "oroskopos-synexeia" };
 function splitTool(tool) {
   const t = String(tool || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
   const m = /^(.*)_q([23])$/.exec(t);
