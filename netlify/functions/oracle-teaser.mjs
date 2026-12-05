@@ -62,6 +62,7 @@ export default async (req) => {
     const pick = (v, obj) => Object.prototype.hasOwnProperty.call(obj, v) ? v : "";
     p.dream = String(b.dream || "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 600);
     p.feel = pick(b.feel, ONEIRO.feel); p.repeat = pick(b.repeat, ONEIRO.repeat);
+    p.before = String(b.before || "").split(",").map(x => x.trim()).filter(x => Object.prototype.hasOwnProperty.call(ONEIRO.before, x)).slice(0, 7);
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const yearAgo = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Date.now() - 366 * 86400000));
     p.dreamDate = dateOk(b.dreamDate) && b.dreamDate <= today && b.dreamDate >= yearAgo ? b.dreamDate : today;
