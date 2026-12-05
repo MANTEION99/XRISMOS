@@ -4,7 +4,7 @@
 // Ένα δωρεάν άνοιγμα ανά email και ανά εργαλείο.
 
 import { json, normalizeEmail, isValidEmail, streamClaude, streamResponse, isAdult, ADULTS_ONLY } from "../lib/epistrofi-common.mjs";
-import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, MINIMA, ONEIRO, minimaBlockedPrompt, dataBlock, freeEndFor } from "../lib/oracle-tools.mjs";
+import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, MINIMA, ONEIRO, MOTIVO, minimaBlockedPrompt, dataBlock, freeEndFor } from "../lib/oracle-tools.mjs";
 
 import { oracleStore, emailsStore } from "../lib/oracle-store.mjs";
 import { describeCup, parseImages, TOPICS as CUP_TOPICS } from "../lib/flytzani.mjs";
@@ -70,6 +70,16 @@ export default async (req) => {
     if (p.dream.length < 15) return json(400, { error: "Γράψε το όνειρό σου, με λίγες λέξεις τουλάχιστον." });
     if (b.notice !== true) return json(400, { error: "Τσέκαρε ότι διάβασες την ειδοποίηση για τα σύμβολα των ονείρων." });
     p.situation = `όνειρο ${p.dreamDate} · ${ONEIRO.feel[p.feel] || ""} · ${ONEIRO.repeat[p.repeat] || ""}`;
+  }
+  // «Το μοτίβο σου»: σε τι και τι ξανασυμβαίνει, μόνο από τις γνωστές τιμές.
+  if (tool === "motivo") {
+    p.area = Object.prototype.hasOwnProperty.call(MOTIVO.area, b.area) ? b.area : "";
+    const opts = MOTIVO.what[p.area] || {};
+    p.what = Object.prototype.hasOwnProperty.call(opts, b.what) ? b.what : "";
+    p.whatOther = p.what === "allo" ? clip(b.whatOther, 80) : "";
+    if (!p.area) return json(400, { error: "Διάλεξε σε τι σου ξανασυμβαίνει." });
+    if (!p.what) return json(400, { error: "Διάλεξε τι ακριβώς ξανασυμβαίνει." });
+    p.situation = `μοτίβο ${MOTIVO.area[p.area]} · ${p.what === "allo" ? `άλλο: ${p.whatOther}` : opts[p.what]}`;
   }
   // Το φλιτζάνι: θέμα και φωτογραφίες (δεν αποθηκεύονται).
   const cupImages = tool === "flytzani" ? parseImages(b.images) : [];
