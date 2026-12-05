@@ -24,8 +24,8 @@ const DESCRIBE = `Είσαι έμπειρη καφεμάντισσα. Σου δ�
 Απάντησε ΜΟΝΟ με JSON, χωρίς τίποτα άλλο, σε αυτή τη μορφή:
 {"ok": true ή false, "reason": "αν ok=false, μία φιλική πρόταση στα ελληνικά τι να διορθώσει στη φωτογραφία, αλλιώς κενό",
  "overall": "μία πρόταση: πόσο κατακάθι, ανοιχτό ή σκοτεινό φλιτζάνι, καθαροί ή μπερδεμένοι δρόμοι",
- "shapes": [{"shape": "τι σχήμα, π.χ. πουλί, δρόμος, καρδιά, ψάρι, δαχτυλίδι, φίδι, σπίτι, βουνό, μάτι, πρόσωπο, γράμμα Μ", "where": "χείλος | τοιχώματα | πάτος | κοντά στο χερούλι | πιατάκι", "side": "δεξιά | αριστερά | απέναντι από το χερούλι | ", "size": "μικρό | μεσαίο | μεγάλο", "clear": "καθαρό | αχνό"}]}
-Δώσε από 4 έως 10 σχήματα αν το φλιτζάνι διαβάζεται. Όλα τα κείμενα στα ελληνικά.`;
+ "shapes": [{"spot": "πού ακριβώς να κοιτάξει για να το βρει, με το χερούλι ως σημείο αναφοράς (π.χ. «στο χείλος, ακριβώς απέναντι από το χερούλι», «στο τοίχωμα αριστερά του χερουλιού, στη μέση του ύψους», «στον πάτο, λίγο προς το χερούλι») και πώς μοιάζει (σκούρο, λεπτό, γεμάτο, με λευκό γύρω του)", "shape": "τι σχήμα, π.χ. πουλί, δρόμος, καρδιά, ψάρι, δαχτυλίδι, φίδι, σπίτι, βουνό, μάτι, πρόσωπο, γράμμα Μ", "where": "χείλος | τοιχώματα | πάτος | κοντά στο χερούλι | πιατάκι", "side": "δεξιά | αριστερά | απέναντι από το χερούλι | ", "size": "μικρό | μεσαίο | μεγάλο", "clear": "καθαρό | αχνό"}]}
+Δώσε από 4 έως 10 σχήματα αν το φλιτζάνι διαβάζεται. Γράψε όσο πιο συγκεκριμένα γίνεται, ώστε κοιτάζοντας το φλιτζάνι της να βρει κάθε σχήμα. Όλα τα κείμενα στα ελληνικά.`;
 
 export async function callOnce(model, content) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
@@ -48,13 +48,13 @@ export async function describeCup(images) {
   const d = JSON.parse(m[0]);
   const clean = (v, n) => String(v || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
   const shapes = (Array.isArray(d.shapes) ? d.shapes : []).slice(0, 12).map(s => ({
-    shape: clean(s.shape, 60), where: clean(s.where, 30), side: clean(s.side, 30), size: clean(s.size, 15), clear: clean(s.clear, 15)
+    shape: clean(s.shape, 60), spot: clean(s.spot, 220), where: clean(s.where, 30), side: clean(s.side, 30), size: clean(s.size, 15), clear: clean(s.clear, 15)
   })).filter(s => s.shape);
   return { ok: !!d.ok && shapes.length > 0, reason: clean(d.reason, 200), overall: clean(d.overall, 240), shapes };
 }
 
 export function cupBlock(p, cup) {
-  const lines = cup.shapes.map(s => `• ${s.shape} (${[s.size, s.clear].filter(Boolean).join(", ")}), ${s.where}${s.side ? ", " + s.side + " του χερουλιού" : ""}`);
+  const lines = cup.shapes.map(s => `• ${s.shape} (${[s.size, s.clear].filter(Boolean).join(", ")}), ${s.where}${s.side ? ", " + s.side + " του χερουλιού" : ""}${s.spot ? " · για να το βρει: " + s.spot : ""}`);
   return `ΤΟ ΦΛΙΤΖΑΝΙ ΤΟΥ/ΤΗΣ ${p.name1.toUpperCase()} (περιγραφή από τη φωτογραφία, τα ΜΟΝΑ σχήματα που υπάρχουν):
 Γενικά: ${cup.overall || "χωρίς σχόλιο"}.
 ${lines.join("\n")}
