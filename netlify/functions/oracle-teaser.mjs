@@ -7,6 +7,7 @@ import { json, normalizeEmail, isValidEmail, streamClaude, streamResponse, isAdu
 import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, MINIMA, ONEIRO, minimaBlockedPrompt, dataBlock, freeEndFor } from "../lib/oracle-tools.mjs";
 
 import { oracleStore, emailsStore } from "../lib/oracle-store.mjs";
+import { describeCup, parseImages, TOPICS as CUP_TOPICS } from "../lib/flytzani.mjs";
 
 const clip = (v, n) => String(v || "").trim().slice(0, n);
 const nameCase = (v) => clip(v, 60).replace(/(^|\s)(\S)/g, (m, sp, c) => sp + c.toLocaleUpperCase("el"));
@@ -70,12 +71,19 @@ export default async (req) => {
     if (b.notice !== true) return json(400, { error: "Τσέκαρε ότι διάβασες την ειδοποίηση για τα σύμβολα των ονείρων." });
     p.situation = `όνειρο ${p.dreamDate} · ${ONEIRO.feel[p.feel] || ""} · ${ONEIRO.repeat[p.repeat] || ""}`;
   }
+  // Το φλιτζάνι: θέμα και φωτογραφίες (δεν αποθηκεύονται).
+  const cupImages = tool === "flytzani" ? parseImages(b.images) : [];
+  if (tool === "flytzani") {
+    p.topic = Object.prototype.hasOwnProperty.call(CUP_TOPICS, b.topic) ? b.topic : "genika";
+    if (!cupImages.length) return json(400, { error: "Ανέβασε μια φωτογραφία από το εσωτερικό του φλιτζανιού σου." });
+    p.situation = `φλιτζάνι · ${CUP_TOPICS[p.topic]}`;
+  }
   const email = normalizeEmail(b.email);
   const marketingConsent = b.consent === true;
 
   // Έλεγχος στοιχείων ανά εργαλείο.
   if (!p.name1) return json(400, { error: t.child ? "Γράψε το όνομα του παιδιού." : "Γράψε το όνομά σου." });
-  if (t.kind !== "taro" && !dateOk(p.dob1)) return json(400, { error: t.child ? "Γράψε την ημερομηνία γέννησης του παιδιού." : "Γράψε την ημερομηνία γέννησής σου." });
+  if (t.kind !== "taro" && t.kind !== "flytzani" && !dateOk(p.dob1)) return json(400, { error: t.child ? "Γράψε την ημερομηνία γέννησης του παιδιού." : "Γράψε την ημερομηνία γέννησής σου." });
   if (t.child && p.dob1 > new Date().toISOString().slice(0, 10)) return json(400, { error: "Η ημερομηνία γέννησης δεν μπορεί να είναι στο μέλλον." });
   if (t.kind === "astro2" && !p.name2 && !t.optionalName2) return json(400, { error: "Γράψε και το όνομα του άλλου προσώπου." });
   if (t.needDob2 && !dateOk(p.dob2)) return json(400, { error: "Χρειάζεται και η ημερομηνία γέννησης του άλλου προσώπου." });
@@ -103,7 +111,12 @@ export default async (req) => {
   const alreadyUsed = await emails.get(emailKey);
   let data;
   try {
-    data = await computeData(tool, p);
+    if (tool === "flytzani") {
+      // Η φωτογραφία διαβάζεται μία φορά και πετιέται. Κρατάμε μόνο την περιγραφή των σχημάτων.
+      const cup = await describeCup(cupImages);
+      if (!cup.ok) return json(422, { error: cup.reason || "Η φωτογραφία δεν φαίνεται καθαρά. Τράβηξε μια άλλη, από πάνω, με καλό φως, να φαίνεται όλο το εσωτερικό του φλιτζανιού.", retake: true });
+      data = { cup };
+    } else data = await computeData(tool, p);
   } catch (e) {
     console.error(e);
     return json(502, { error: "Τα άστρα δεν απάντησαν αυτή τη φορά. Δοκίμασε ξανά σε λίγο." });
