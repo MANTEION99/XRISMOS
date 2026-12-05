@@ -97,10 +97,15 @@ async function load() {
     else REST[k] = E[k];
   }
   const paid = Object.values(PT).reduce((a, b) => a + b, 0);
+  // Τα ποσά που χρεώθηκαν πραγματικά (γράφονται από 5/12): ανά πρόβλεψη, πόσες αγορές σε κάθε τιμή.
+  const eur = (c) => (c / 100).toFixed(2).replace(".", ",") + "€";
+  const AM = {}; let REV = 0, NOAM = 0;
+  PL.forEach(x => { if (x.a > 0) { REV += x.a; const m = AM[x.p] || (AM[x.p] = {}); m[x.a] = (m[x.a] || 0) + 1; } else NOAM++; });
+  const amLine = (k) => { const m = AM[k]; if (!m) return PRICE[k] ? " (" + PRICE[k] + "€)" : ""; let sum = 0; const parts = Object.keys(m).sort((a, b) => b - a).map(c => { sum += c * m[c]; return m[c] + " × " + eur(+c); }); return "<div class='muted'>" + parts.join(", ") + " = " + eur(sum) + "</div>"; };
   const MET = { iris: "IRIS", karta: "Κάρτα, Apple Pay ή Google Pay" };
-  let html = `<div class="card" style="border-color:#D9B25C;background:rgba(217,178,92,.10)"><h2>Πληρωμές</h2><div class="big">${paid}</div>`;
+  let html = `<div class="card" style="border-color:#D9B25C;background:rgba(217,178,92,.10)"><h2>Πληρωμές</h2><div class="big">${paid}</div>${REV ? `<p style="margin:6px 0 0">Έσοδα: <b style="color:#D9B25C">${eur(REV)}</b>${NOAM ? `<span class="muted"> (χωρίς ${NOAM} ${NOAM === 1 ? "πληρωμή" : "πληρωμές"} πριν από τις 5/12, που δεν έχουν γραμμένο ποσό)</span>` : ""}</p>` : ""}`;
   if (paid) {
-    html += `<p class="muted" style="margin:10px 0 4px">Για ποια πρόβλεψη</p>${table(PT, k => (PAGE["/" + k] || k) + (PRICE[k] ? " (" + PRICE[k] + "€)" : ""))}`;
+    html += `<p class="muted" style="margin:10px 0 4px">Για ποια πρόβλεψη</p>${table(PT, k => (PAGE["/" + k] || k) + amLine(k))}`;
     if (Object.keys(PQ).length) html += `<p class="muted" style="margin:10px 0 4px">Ποια ερώτηση πλήρωσαν</p><table>${["q1", "q2", "q3"].map(q => `<tr><td>${{ q1: "1η ερώτηση (η τιμή του εργαλείου)", q2: "2η ερώτηση (11,99€)", q3: "3η ερώτηση (7,99€)" }[q]}</td><td class="n">${PQ[q] || 0}</td></tr>`).join("")}</table>`;
     html += `<p class="muted" style="margin:10px 0 4px">Με τι πλήρωσαν</p>${table(PM, k => MET[k] || k)}`;
     if (Object.keys(PS).length) html += `<p class="muted" style="margin:10px 0 4px">Από πού ήρθαν όσοι πλήρωσαν</p>${table(PS, k => SRC[k] || k)}`;
@@ -129,7 +134,7 @@ async function load() {
     const avg = vns.length ? (vns.reduce((a, b) => a + b, 0) / vns.length).toLocaleString("el-GR", { maximumFractionDigits: 1 }) : "";
     html += `<div class="card"><h2>Οι αγορές μία μία (${PL.length})</h2>` +
       (avg ? `<p style="margin:0 0 8px">Μέσος όρος επισκέψεων μέχρι την αγορά: <b>${avg}</b></p>` : "") +
-      `<table>${PL.map(x => `<tr><td><b style="color:#D9B25C">${r > 1 ? x.day.split("-").reverse().slice(0, 2).join("/") + " " : ""}${x.t || ""}</b> · ${PAGE["/" + x.p] || x.p} · ${QN[x.q] || x.q} · ${MET[x.m] || x.m} · ${SRC[x.s] || x.s}<div class="muted">${who(x)}</div></td></tr>`).join("")}</table>` +
+      `<table>${PL.map(x => `<tr><td><b style="color:#D9B25C">${r > 1 ? x.day.split("-").reverse().slice(0, 2).join("/") + " " : ""}${x.t || ""}</b> · ${PAGE["/" + x.p] || x.p} · ${QN[x.q] || x.q} · ${MET[x.m] || x.m}${x.a > 0 ? " · <b>" + eur(x.a) + "</b>" : ""} · ${SRC[x.s] || x.s}<div class="muted">${who(x)}</div></td></tr>`).join("")}</table>` +
       `<p class="muted" style="margin:8px 0 0">Η ώρα της πληρωμής είναι αυτή που δίνει το Stripe ή η Viva. Μετράει από 2/12 βράδυ. Όποιος έρθει από άλλο κινητό ή όταν ο browser του Instagram σβήσει τη μνήμη του, φαίνεται ως καινούργιος.</p></div>`;
   }
   // Οι πληρωμές και οι αγορές μία μία μπαίνουν πάνω από τις «Διαδρομές σήμερα»
