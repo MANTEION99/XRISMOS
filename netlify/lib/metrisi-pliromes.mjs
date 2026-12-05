@@ -64,7 +64,7 @@ function srcBucket(src) {
   return "alli";
 }
 
-export async function recordPayment({ id, tool, method, ts, src }) {
+export async function recordPayment({ id, tool, method, ts, src, amount }) {
   try {
     if (!id) return;
     const h = hashId(id), st = payStore();
@@ -92,7 +92,8 @@ export async function recordPayment({ id, tool, method, ts, src }) {
       if (rec.r === "n" || rec.r === "r") { d.pr = d.pr || {}; inc(d.pr, rec.r); }
       // Μία γραμμή για κάθε αγορά: ώρα, υπηρεσία, ερώτηση, τρόπος, πηγή και (αν ξέρουμε ήδη) την επίσκεψη. Κανένα προσωπικό στοιχείο.
       d.pl = d.pl || {};
-      d.pl[h] = { t: rec.t, p: page, q: stage, m, s: srcBucket(src), ...visitInfo(rec) };
+      const a = Math.round(Number(amount) || 0);   // ποσό που χρεώθηκε, σε λεπτά (από 5/12)
+      d.pl[h] = { t: rec.t, p: page, q: stage, m, s: srcBucket(src), ...(a > 0 ? { a } : {}), ...visitInfo(rec) };
     });
   } catch (e) {
     console.error("[metrisi-pliromes]", e.message);
@@ -135,12 +136,12 @@ export async function recordSession(s) {
     if (!s || !s.id) return;
     const tool = (s.metadata && s.metadata.tool) || "";
     const src = (s.metadata && s.metadata.src) || "";
-    if (s.viva) return recordPayment({ id: s.id, tool, method: "iris", ts: s.paid_at, src });
+    if (s.viva) return recordPayment({ id: s.id, tool, method: "iris", ts: s.paid_at, src, amount: s.amount_total });
     const pi = s.payment_intent && typeof s.payment_intent === "object" ? s.payment_intent : null;
     const final = pi ? pi.status === "succeeded" : s.payment_status === "paid";
     if (!final) return;
     const created = (pi && pi.created) || s.created;
-    return recordPayment({ id: s.id, tool, method: "karta", ts: created ? created * 1000 : Date.now(), src });
+    return recordPayment({ id: s.id, tool, method: "karta", ts: created ? created * 1000 : Date.now(), src, amount: (pi && (pi.amount_received || pi.amount)) || s.amount_total });
   } catch (e) {
     console.error("[metrisi-pliromes]", e.message);
   }

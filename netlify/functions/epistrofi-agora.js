@@ -54,7 +54,8 @@ async function capturePayment(session) {
     });
     // Η δέσμευση έγινε οριστική χρέωση: τώρα μετράει η πληρωμή, στη μέρα που έγινε.
     if (res.ok && session.id) await (await import("../lib/metrisi-pliromes.mjs")).recordPayment({
-      id: session.id, tool: session.metadata && session.metadata.tool, method: "karta", src: session.metadata && session.metadata.src, ts: (pi.created || 0) * 1000 || Date.now() });
+      id: session.id, tool: session.metadata && session.metadata.tool, method: "karta", src: session.metadata && session.metadata.src, ts: (pi.created || 0) * 1000 || Date.now(),
+      amount: pi.amount || session.amount_total });
   } catch (e) {
     console.error("[capture]", e.message);
   }
