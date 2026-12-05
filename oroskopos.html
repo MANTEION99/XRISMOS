@@ -159,6 +159,20 @@
     <p class="meaning" id="rText"></p>
     <div class="note" id="rNear" style="display:none"></div>
     <div class="place-line" id="rPlace"></div>
+    <div id="oSeal" style="display:none;margin:22px 0 6px;background:#fff;border:1px solid rgba(28,26,42,.12);border-radius:18px;padding:22px 18px 20px;text-align:center;box-shadow:0 6px 20px rgba(28,26,42,.08)">
+      <div style="font:600 12px/1 Inter,Arial,sans-serif;letter-spacing:2px;color:#7a1630;margin-bottom:8px">🔒 ΚΛΕΙΔΩΜΕΝΟ</div>
+      <h3 style="margin:0 0 14px;font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;line-height:1.15;color:#1c1a2a">Η συνέχεια του Ωροσκόπου σου</h3>
+      <p id="oLove" style="margin:0 0 6px;font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;line-height:1.4;color:#1c1a2a;font-style:italic"></p>
+      <p aria-hidden="true" style="margin:0 0 16px;filter:blur(5px);user-select:none;pointer-events:none;font-size:15px;line-height:1.6;color:#3a3650">όταν όλοι οι άλλοι φεύγουν, και η Αφροδίτη σου λέει καθαρά ποιος είναι. Μέσα στο 2027 ανοίγει η πιο δυνατή περίοδος της καρδιάς σου, και ο πλανήτης που κυβερνά τον Ωροσκόπο σου δείχνει τι πρέπει να αφήσεις πίσω σου για να έρθει.</p>
+      <p style="margin:0 0 16px;font:400 14px/1.55 Inter,Arial,sans-serif;color:#5f5a6e">Αυτό που διάβασες το μοιράζεσαι με όλους όσοι έχουν Ωροσκόπο στο ίδιο ζώδιο. Η συνέχεια είναι γραμμένη μόνο για σένα, από τη μοίρα και το λεπτό της γέννησής σου.</p>
+      <div style="font:700 13px/1 Inter,Arial,sans-serif;letter-spacing:1px;color:#1c1a2a;margin:0 0 12px;text-align:left">ΤΙ ΘΑ ΠΑΡΕΙΣ</div>
+      <ul style="list-style:none;padding:0;margin:0 0 16px;font:400 14.5px/1.45 Inter,Arial,sans-serif;color:#1c1a2a"><li style="display:flex;gap:9px;margin:0 0 9px;text-align:left"><span style="color:#7a1630;flex:0 0 auto">✦</span><span>Ποιος άνθρωπος είναι γραμμένος για σένα στην αγάπη, γιατί τραβάς αυτούς που τραβάς, και τι να κάνεις διαφορετικά για να έχεις επιτυχία στον έρωτα</span></li><li style="display:flex;gap:9px;margin:0 0 9px;text-align:left"><span style="color:#7a1630;flex:0 0 auto">✦</span><span>Πότε μέσα στο 2027 ανοίγει η καρδιά σου</span></li><li style="display:flex;gap:9px;margin:0 0 9px;text-align:left"><span style="color:#7a1630;flex:0 0 auto">✦</span><span>Ο πλανήτης που κυβερνά τον Ωροσκόπο σου, πού βρίσκεται και τι αλλάζει σε όλα όσα διάβασες</span></li><li style="display:flex;gap:9px;margin:0 0 9px;text-align:left"><span style="color:#7a1630;flex:0 0 auto">✦</span><span>Τι βλέπουν οι άλλοι σε σένα και τι κρύβεις από κάτω</span></li><li style="display:flex;gap:9px;margin:0 0 9px;text-align:left"><span style="color:#7a1630;flex:0 0 auto">✦</span><span>Σε τι έχεις χάρισμα και πού σε πάει η δουλειά</span></li><li style="display:flex;gap:9px;margin:0 0 9px;text-align:left"><span style="color:#7a1630;flex:0 0 auto">✦</span><span>Τι να κάνεις, τι να αποφύγεις, τι να προσέξεις, και η πιο δυνατή στιγμή σου</span></li></ul>
+      <label for="oEmail" style="display:block;text-align:left;font:500 13px/1.3 Inter,Arial,sans-serif;color:#5f5a6e;margin:0 0 6px">Το email σου, για να σου μείνει η απάντηση</label>
+      <input id="oEmail" type="email" autocomplete="email" placeholder="π.χ. maria@gmail.com" style="width:100%;box-sizing:border-box;padding:13px 12px;border:1px solid rgba(28,26,42,.2);border-radius:10px;font:16px Inter,Arial,sans-serif;margin:0 0 12px">
+      <button type="button" id="oBtn" style="display:block;width:100%;border:none;cursor:pointer;background:#7a1630 !important;color:#fff !important;border-radius:12px;padding:16px 12px;font:700 16px/1.2 Inter,Arial,sans-serif">Ξεκλείδωσε τη συνέχεια, 9,99€</button>
+      <div id="oErr" style="display:none;margin-top:10px;font:500 13.5px/1.4 Inter,Arial,sans-serif;color:#b3261e"></div>
+      <div style="margin-top:10px;font:400 12px/1.4 Inter,Arial,sans-serif;color:#8a8598">Χρεώνεσαι μόνο όταν ολοκληρωθεί η απάντησή σου.</div>
+    </div>
     <div class="ask" id="ask">
       <h3>Ρώτα τώρα Το Μαντείο</h3>
       <p class="lead">Διάλεξε αυτό που σε απασχολεί. Τα στοιχεία της γέννησής σου είναι ήδη συμπληρωμένα.</p>
@@ -199,6 +213,27 @@
 
 <script>
 const GLYPH = { Aries:"♈", Taurus:"♉", Gemini:"♊", Cancer:"♋", Leo:"♌", Virgo:"♍", Libra:"♎", Scorpio:"♏", Sagittarius:"♐", Capricorn:"♑", Aquarius:"♒", Pisces:"♓" };
+const ASC_TEXT_M = {
+  "Aries": "Μπαίνεις σε ένα δωμάτιο και ο κόσμος σε νιώθει πριν σε δει. Δείχνεις αποφασιστικός, γρήγορος, έτοιμος να κινηθείς. Οι άλλοι σε βλέπουν δυνατό, ακόμα κι όταν μέσα σου διστάζεις. Το ξεκίνημα είναι το χάρισμά σου: εσύ ανοίγεις τον δρόμο και οι άλλοι ακολουθούν.",
+  "Taurus": "Η πρώτη εντύπωση που αφήνεις είναι ηρεμία και σιγουριά. Δείχνεις άνθρωπος που δεν βιάζεται και δεν παρασύρεται, και αυτό εμπνέει εμπιστοσύνη. Σε βλέπουν ζεστό, γήινο, με γούστο. Δεν αλλάζεις εύκολα γνώμη, και όταν δίνεις τον λόγο σου τον κρατάς.",
+  "Gemini": "Ο κόσμος σε γνωρίζει από τη ματιά και την κουβέντα σου. Δείχνεις ζωηρός, περίεργος, πάντα με μια ερώτηση έτοιμη. Πιάνεις κουβέντα με όλους και μοιάζεις νεότερος από την ηλικία σου. Το μυαλό σου τρέχει γρήγορα, και οι άλλοι σε θυμούνται για το πνεύμα σου.",
+  "Cancer": "Δείχνεις τρυφερός και προσιτός, άνθρωπος που σε κάνει να νιώθεις σαν στο σπίτι σου. Οι άλλοι σε εμπιστεύονται γρήγορα και σου λένε πράγματα που δεν λένε αλλού. Πίσω από την ευγένεια όμως υπάρχει ένα προστατευτικό καβούκι. Ανοίγεσαι μόνο όταν νιώσεις ασφαλής.",
+  "Leo": "Δεν περνάς απαρατήρητος. Ακόμα κι όταν σωπαίνεις, έχεις παρουσία και ζεστασιά που τραβά τα βλέμματα. Οι άλλοι σε βλέπουν περήφανο, γενναιόδωρο, με αξιοπρέπεια. Θέλεις να σε σέβονται, και όταν σε εκτιμούν δίνεις τα πάντα.",
+  "Virgo": "Η πρώτη εντύπωση που δίνεις είναι προσεγμένη, σεμνή και έξυπνη. Ο κόσμος σε βλέπει άνθρωπο που προσέχει τη λεπτομέρεια και ξέρει τι λέει. Βοηθάς χωρίς να το διαφημίζεις. Δείχνεις συγκρατημένος στην αρχή, αλλά όποιος σε γνωρίσει βρίσκει μεγάλη καρδιά.",
+  "Libra": "Έχεις χάρη και ευγένεια που αφοπλίζουν. Ο κόσμος σε βλέπει γλυκό, κοινωνικό, με αίσθηση του ωραίου. Ξέρεις να ηρεμείς τα πνεύματα και να βρίσκεις τη μέση λύση. Το δύσκολο για σένα είναι να πεις όχι χωρίς να νιώσεις ότι πληγώνεις.",
+  "Scorpio": "Η ματιά σου διαπερνά. Οι άλλοι νιώθουν ότι καταλαβαίνεις περισσότερα απ' όσα λες, και συνήθως έχουν δίκιο. Δείχνεις μυστηριακός, δυνατός, με βάθος. Δεν εμπιστεύεσαι εύκολα, αλλά όταν δεθείς είσαι πιστός μέχρι το τέλος.",
+  "Sagittarius": "Φέρνεις φως και αισιοδοξία όπου μπαίνεις. Ο κόσμος σε βλέπει ανοιχτό, ειλικρινή, με χιούμορ και δίψα για ζωή. Λες αυτό που σκέφτεσαι, και αυτό άλλοτε γοητεύει και άλλοτε ξαφνιάζει. Χρειάζεσαι ελευθερία και ορίζοντα για να ανθίσεις.",
+  "Capricorn": "Δείχνεις σοβαρός, ώριμος και αξιόπιστος από την πρώτη στιγμή. Ο κόσμος σε βλέπει άνθρωπο που τα βγάζει πέρα μόνος του. Συχνά σου αναθέτουν ευθύνες πριν καν τις ζητήσεις. Με τα χρόνια μαλακώνεις και γίνεσαι πιο ανάλαφρος απ' ό,τι ήσουν στα νιάτα σου.",
+  "Aquarius": "Έχεις κάτι διαφορετικό που δεν μπαίνει σε καλούπι. Ο κόσμος σε βλέπει φιλικό αλλά ανεξάρτητο, με δικές σου ιδέες. Είσαι ίδιος με όλους, χωρίς να κάνεις διακρίσεις. Δένεσαι με τον τρόπο σου, και χρειάζεσαι χώρο για να μείνεις κοντά.",
+  "Pisces": "Δείχνεις ονειροπόλος, ευαίσθητος, με μια γλυκύτητα που αγγίζει. Ο κόσμος σε νιώθει πριν σε ακούσει, και συχνά σου ανοίγει την καρδιά του. Πιάνεις τη διάθεση ενός χώρου αμέσως. Πρέπει να προσέχεις να μην απορροφάς τον πόνο των άλλων σαν να ήταν δικός σου."
+};
+/* Το φύλο από το μικρό όνομα: αντρικά σε -ος, -ης, -ας, -ων, -ους και μερικά συνηθισμένα σε κλητική. Αλλιώς γυναικείο, όπως πριν. */
+function isMale(n) {
+  const w = String(n || "").trim().split(/\s+/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (!w) return false;
+  if (/(ος|ης|ας|ων|ους)$/.test(w)) return true;
+  return ["γιωργο","νικο","κωστα","γιαννη","πετρο","δημητρη","παναγιωτη","βασιλη","μιχαλη","σαββα","χρηστο","αλεξη","στελιο","θοδωρη","τακη","george","nick","john","alex","chris","peter","jim","mike"].indexOf(w) >= 0;
+}
 const ASC_TEXT = {
   Aries: "Μπαίνεις σε ένα δωμάτιο και ο κόσμος σε νιώθει πριν σε δει. Δείχνεις αποφασιστική, γρήγορη, έτοιμη να κινηθείς. Οι άλλοι σε βλέπουν δυνατή, ακόμα κι όταν μέσα σου διστάζεις. Το ξεκίνημα είναι το χάρισμά σου: εσύ ανοίγεις τον δρόμο και οι άλλοι ακολουθούν.",
   Taurus: "Η πρώτη εντύπωση που αφήνεις είναι ηρεμία και σιγουριά. Δείχνεις άνθρωπος που δεν βιάζεται και δεν παρασύρεται, και αυτό εμπνέει εμπιστοσύνη. Σε βλέπουν ζεστή, γήινη, με γούστο. Δεν αλλάζεις εύκολα γνώμη, και όταν δίνεις τον λόγο σου τον κρατάς.",
@@ -250,7 +285,8 @@ function show(d) {
   $("rSun").textContent = d.sun;
   $("rMoon").textContent = d.moon;
   $("rMc").textContent = d.mc;
-  $("rText").textContent = ASC_TEXT[d.asc.key] || "";
+  $("rText").textContent = (isMale(nm) ? ASC_TEXT_M[d.asc.key] : ASC_TEXT[d.asc.key]) || "";
+  if (window.oSealShow) window.oSealShow(d.asc.key);
   $("rPlace").textContent = "Τόπος υπολογισμού: " + d.place;
   if (d.near) {
     $("rNear").style.display = "block";
@@ -300,6 +336,47 @@ document.addEventListener("click", function (e) {
   else if (a.closest("#more")) manteioEvent("oroskopos-plaisio:" + h);
   else if (a.closest("#ask")) manteioEvent("oroskopos-apotelesma:" + h);
 }, true);
+</script>
+<script>
+/* Σφραγίδα «Η συνέχεια του Ωροσκόπου σου»: κρατά την απάντηση (χωρίς δωρεάν μέρος) και πάει κατευθείαν στην πληρωμή. */
+(function () {
+  var LOVE = {"Aries": "Ορμάς στην αγάπη με όλη σου την καρδιά, αλλά ο άνθρωπος που είναι γραμμένος για σένα είναι αυτός που σε κάνει να σταματήσεις…", "Taurus": "Δίνεσαι αργά και για πάντα, κι όμως τραβάς ανθρώπους με ένταση που σε ταράζουν…", "Gemini": "Σε κερδίζει όποιος σε κάνει να γελάς, αλλά η καρδιά σου ψάχνει κάποιον που θα σε πάει πολύ πιο μακριά…", "Cancer": "Αγαπάς για να προστατέψεις, και γι' αυτό τραβάς ανθρώπους που φαίνονται δυνατοί αλλά κλείνονται…", "Leo": "Θέλεις να σε θαυμάζουν, όμως ο άνθρωπος που σε αλλάζει είναι αυτός που δεν μοιάζει με κανέναν…", "Virgo": "Τα προσέχεις όλα στην αγάπη, κι όμως ερωτεύεσαι με όλη σου την ψυχή όποιον σε κάνει να ονειρεύεσαι…", "Libra": "Ζητάς ισορροπία, αλλά η καρδιά σου χτυπά πιο δυνατά για όποιον σε προκαλεί…", "Scorpio": "Σε ερωτεύονται βαθιά, αλλά σπάνια σε καταλαβαίνουν. Ο άνθρωπος που είναι γραμμένος για σένα είναι αυτός που μένει…", "Sagittarius": "Φοβάσαι να σε δέσουν, κι όμως σε κρατά όποιος σου μιλάει και δεν σε κουράζει ποτέ…", "Capricorn": "Δείχνεις πως δεν χρειάζεσαι κανέναν, αλλά η καρδιά σου περιμένει κάποιον που θα σε νιώσει σπίτι…", "Aquarius": "Κρατάς απόσταση για να μην πληγωθείς, όμως η αγάπη σου έρχεται από κάποιον που σε ζεσταίνει χωρίς να ρωτήσει…", "Pisces": "Δίνεις τα πάντα στην αγάπη, και ο άνθρωπος που σου αξίζει είναι αυτός που θα φροντίσει εσένα…"};
+  var $ = function (id) { return document.getElementById(id); };
+  window.oSealShow = function (key) {
+    if (!LOVE[key]) { $("oSeal").style.display = "none"; return; }
+    $("oLove").textContent = LOVE[key];
+    $("oSeal").style.display = "block";
+    try { var em = localStorage.getItem("manteio_email"); if (em && !$("oEmail").value) $("oEmail").value = em; } catch (e) {}
+    if (window.manteioEvent) window.manteioEvent("oroskopos-sfragida:emfanisi");
+  };
+  function err(m) { $("oErr").textContent = m; $("oErr").style.display = "block"; }
+  $("oBtn").addEventListener("click", async function () {
+    var email = $("oEmail").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err("Γράψε σωστά το email σου.");
+    $("oErr").style.display = "none";
+    var btn = this, orig = btn.textContent;
+    btn.disabled = true; btn.textContent = "Ετοιμάζεται η πληρωμή...";
+    if (window.manteioEvent) window.manteioEvent("oroskopos-sfragida:patima");
+    var f = { name1: $("nm").value.trim(), dob1: $("dob").value, tob1: $("tob").value, pob1: $("pob").value.trim() };
+    try {
+      var res = await fetch("/api/oracle-teaser", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool: "oroskoposplus", name1: f.name1, dob1: f.dob1, tob1: f.tob1, pob1: f.pob1, email: email, consent: false, src: "oroskopos" }) });
+      var rid = res.headers.get("X-Reading-Id");
+      if (!res.ok || !rid) { var j = {}; try { j = await res.json(); } catch (e) {} throw new Error(j.error || ""); }
+      var text = await res.text();
+      var pub = null; try { pub = JSON.parse(decodeURIComponent(escape(atob(res.headers.get("X-Oracle-Data") || "e30=")))); } catch (e) {}
+      try {
+        localStorage.setItem("manteio_oroskoposplus_teaser", JSON.stringify({ rid: rid, text: text, info: "", data: pub, ts: Date.now() }));
+        localStorage.setItem("manteio_oroskoposplus_fields", JSON.stringify(f));
+        localStorage.setItem("manteio_email", email);
+      } catch (e) {}
+      location.href = "/oroskopos-synexeia?pay=1";
+    } catch (e) {
+      btn.disabled = false; btn.textContent = orig;
+      err(e.message || "Κάτι πήγε στραβά. Δοκίμασε ξανά σε λίγο.");
+    }
+  });
+})();
 </script>
 <script src="/help.js" defer></script>
 </body>
