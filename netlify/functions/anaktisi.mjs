@@ -6,6 +6,14 @@ import { sendBrevo } from "../lib/brevo.mjs";
 import { getStore } from "@netlify/blobs";
 import { loadAll, toCSV } from "../lib/pelates-export.mjs";
 import { recentDocs } from "../lib/pelates-index.mjs";
+import { SIGN_GR } from "../lib/natal.mjs";
+
+// Η Συνέχεια του Ωροσκόπου δεν έχει ερώτηση: δείχνουμε στη λίστα σε ποιο ζώδιο είναι ο Ωροσκόπος της.
+const ASC_KEYS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+function ascNote(d) {
+  const a = Number(d && d.data && d.data.charts && d.data.charts.chart1 && d.data.charts.chart1.ascendant);
+  return Number.isFinite(a) ? "Ωροσκόπος: " + SIGN_GR[ASC_KEYS[Math.floor((((a % 360) + 360) % 360) / 30)]] : "";
+}
 
 const json = (s, b) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
@@ -14,6 +22,7 @@ export default async (req) => {
   if (req.method === "POST") {
     let b = {}; try { b = await req.json(); } catch (e) {}
     if (!isAdmin(b.k)) return json(401, { error: "Λάθος κωδικός." });
+    if (b.action === "ping") return json(200, { ok: true });
     if (b.action === "sent" && /^[0-9a-f-]{36}$/.test(String(b.rid || ""))) {
       await sentStore().setJSON(b.rid, { sentAt: new Date().toISOString() });
       return json(200, { ok: true });
@@ -54,7 +63,7 @@ export default async (req) => {
           rid: d.id, tool: d.tool || "epistrofi", title: TITLES[d.tool || "epistrofi"] || d.tool, kind: d.kind || "main", stage: d.stage || "",
           createdAt: d.createdAt, email: d.email || "", name1: i.name1 || "", dob1: i.dob1 || "", tob1: i.tob1 || "", pob1: i.pob1 || "",
           name2: i.name2 || "", dob2: i.dob2 || "", tob2: i.tob2 || "", pob2: i.pob2 || "",
-          question: d.question || i.question || "", story: i.story || "", situation: i.situation || "", paid: !!((d.paidSession && !d.redirect) || d.full || d.released),
+          question: d.question || i.question || "", story: i.story || "", situation: i.situation || (d.tool === "oroskoposplus" ? ascNote(d) : ""), paid: !!((d.paidSession && !d.redirect) || d.full || d.released),
           teaser: d.teaser || "", full: d.full || d.partial || "", genError: d.genError || "",
           // Ο προσωπικός σύνδεσμος της πληρωμένης απάντησης: ανοίγει την απάντηση και τη φόρμα κριτικής.
           reviewLink: d.full && d.paidSession && (d.kind || "main") === "main" && PATHS[d.tool || "epistrofi"]

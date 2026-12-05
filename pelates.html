@@ -17,6 +17,8 @@ async function search(q){$("sm").textContent="Φορτώνει...";$("sr").inner
   const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"search",q})});
   const d=await r.json().catch(()=>({}));if(!r.ok){$("sm").textContent=d.error||"Λάθος";return}
   $("sm").textContent=q?(d.count?`Βρέθηκαν ${d.count}`:"Δεν βρέθηκε τίποτα."):`Όλοι οι χρησμοί των τελευταίων 7 ημερών: ${d.count}`;
+  const isPaid=x=>!!(x.paid||x.viva.some(o=>o.paid));
+  d.list.sort((a,b)=>(isPaid(b)-isPaid(a))||(Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0)));
   $("sr").innerHTML=d.list.map(x=>{const vpaid=x.viva.some(o=>o.paid);const paid=x.paid||vpaid;const bad=paid&&!x.full;
   return `<div class="c" style="${bad?"border-color:#f0a0ac":""}"><div class="n">${esc(x.title)}${x.kind==="question"?` <span class="m">(${TT[x.stage]||"ερώτηση"})</span>`:""}</div>
   <div class="m">${new Date(x.createdAt).toLocaleString("el-GR")} · <b style="color:${bad?"#f0a0ac":paid?"#9be3b0":"#9C96AE"}">${bad?"Πλήρωσε, χωρίς απάντηση":paid?"Πλήρωσε":"Δωρεάν"}</b></div>
@@ -41,8 +43,9 @@ $("dl").onclick=async()=>{const b=$("dl");b.disabled=true;b.textContent="Ετο�
   if(r.ok){const blob=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="xrismoi-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();b.textContent="Κατέβασε αρχείο (Excel)"}
   else b.textContent="Λάθος, δοκίμασε ξανά";b.disabled=false};
 async function enter(){$("e").textContent="Φορτώνει...";
-  const r=await fetch("/api/anaktisi?k="+encodeURIComponent(K));
-  if(!r.ok){$("e").textContent="Λάθος κωδικός.";return}
-  try{sessionStorage.setItem("ek_k",K)}catch(e){} $("login").classList.add("hide");$("main").classList.remove("hide");search("");}
+  // Ένα μόνο φόρτωμα: ο κωδικός ελέγχεται με την ίδια κλήση που φέρνει τη λίστα.
+  const r=await fetch("/api/anaktisi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:K,action:"ping"})});
+  if(r.status===401){$("e").textContent="Λάθος κωδικός.";return}
+  try{sessionStorage.setItem("ek_k",K)}catch(e){} $("e").textContent="";$("login").classList.add("hide");$("main").classList.remove("hide");search("");}
 $("go").onclick=()=>{K=$("k").value;enter()}; if(K)enter();
 </script></body></html>
