@@ -32,14 +32,36 @@ export async function loadAll(days = 7) {
       name2: i.name2 || "", dob2: i.dob2 || "", tob2: i.tob2 || "", pob2: i.pob2 || "",
       question: d.question || i.question || "", story: i.story || "",
       paid, amount: vivaPaid.reduce((s, o) => s + (o.amount || 0) / 100, 0),
-      method: vivaPaid.length ? "IRIS/Viva" : (paid && d.paidSession ? "κάρτα" : ""),
+      method: vivaPaid.length ? "IRIS/Viva" : (paid && /^gf_/.test(String(d.paidSession || "")) ? "δώρο" : (paid && d.paidSession ? "κάρτα" : "")),
       freeAnswer: d.teaser ? "ναι" : "όχι",
       paidAnswer: paid ? (d.full ? "ναι" : "ΟΧΙ") : "",
       email: d.email || "",
       teaserText: d.teaser || "",
       fullText: d.full || ""
     };
-  }).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  }).concat(await giftRows(days)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+
+// Οι αγορές δώρου («Χάρισε έναν χρησμό»): μία γραμμή για τον αγοραστή. Ο παραλήπτης φαίνεται με τον δικό του χρησμό.
+async function giftRows(days) {
+  try {
+    const { store, GIFT_TOOLS } = await import("./doro.mjs");
+    const st = store(), from = Date.now() - days * 86400000;
+    const { blobs } = await st.list({ prefix: "g:" });
+    const rows = [];
+    for (const b of blobs) {
+      const g = await st.get(b.key, { type: "json" });
+      if (!g || g.status !== "paid" || (Date.parse(g.paidAt || g.createdAt) || 0) < from) continue;
+      const [day, time] = athens(g.paidAt || g.createdAt);
+      const what = g.tool === "any" ? "επιλογή του παραλήπτη" : ((GIFT_TOOLS[g.tool] || {}).title || g.tool);
+      rows.push({ day, time, createdAt: g.paidAt || g.createdAt, tool: "Δώρο: " + what, kind: "αγορά δώρου",
+        name1: g.anon ? "(κρυφός αγοραστής)" : g.fromName, dob1: "", tob1: "", pob1: "", name2: g.toName, dob2: "", tob2: "", pob2: "",
+        question: "Για: " + g.toName + " (" + g.toEmail + ") · αποστολή: " + (g.when === "now" ? "αμέσως" : g.when) + (g.sentAt ? " · στάλθηκε" : " · δεν στάλθηκε ακόμα") + (g.readingId ? " · ο παραλήπτης το άνοιξε" : ""),
+        story: g.message || "", paid: true, amount: /^vv_/.test(g.session || "") ? 19.99 : 0, method: /^vv_/.test(g.session || "") ? "IRIS/Viva" : "κάρτα",
+        freeAnswer: "", paidAnswer: "", email: g.buyerEmail || "", teaserText: "", fullText: "" });
+    }
+    return rows;
+  } catch (e) { return []; }
 }
 
 const COLS = [["day", "Ημερομηνία"], ["time", "Ώρα"], ["tool", "Εργαλείο"], ["kind", "Είδος"], ["name1", "Όνομα"], ["dob1", "Γέννηση"], ["tob1", "Ώρα γέννησης"], ["pob1", "Τόπος γέννησης"],
