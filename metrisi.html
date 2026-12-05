@@ -48,6 +48,7 @@ const EV = { "oroskopos-sfragida":"Ωροσκόπος, σφραγίδα συνέ
 const $ = (id) => document.getElementById(id);
 try { $("k").value = localStorage.getItem("metrisi_k") || ""; } catch (e) {}
 function add(a, b) { for (const k in b) a[k] = (a[k] || 0) + b[k]; }
+const PRICE = { epistrofi:"19,99", oikonomika:"19,99", symvatotita:"19,99", gamos:"19,99", erotima:"19,99", agapi:"19,99", alitheia:"19,99", numerology:"19,99", taro:"19,99", xanakerdise:"19,99", erotas:"19,99", minima:"9,99", oneiro:"19,99", flytzani:"19,99", motivo:"19,99", "nai-oxi":"4,99", palami:"19,99", "oroskopos-synexeia":"9,99", synomilia:"58,99", xartis:"68,99", xartis_plus:"98,99", imerologio:"48,99", paidi:"48,99", "tyxeres-meres":"9,99", doro:"19,99" };
 function table(obj, names) {
   const rows = Object.entries(obj).sort((a, b) => b[1] - a[1]);
   if (!rows.length) return '<p class="muted">Τίποτα ακόμα.</p>';
@@ -99,8 +100,8 @@ async function load() {
   const MET = { iris: "IRIS", karta: "Κάρτα, Apple Pay ή Google Pay" };
   let html = `<div class="card" style="border-color:#D9B25C;background:rgba(217,178,92,.10)"><h2>Πληρωμές</h2><div class="big">${paid}</div>`;
   if (paid) {
-    html += `<p class="muted" style="margin:10px 0 4px">Για ποια πρόβλεψη</p>${table(PT, k => PAGE["/" + k] || k)}`;
-    if (Object.keys(PQ).length) html += `<p class="muted" style="margin:10px 0 4px">Ποια ερώτηση πλήρωσαν</p><table>${["q1", "q2", "q3"].map(q => `<tr><td>${{ q1: "1η ερώτηση (19,99€)", q2: "2η ερώτηση", q3: "3η ερώτηση" }[q]}</td><td class="n">${PQ[q] || 0}</td></tr>`).join("")}</table>`;
+    html += `<p class="muted" style="margin:10px 0 4px">Για ποια πρόβλεψη</p>${table(PT, k => (PAGE["/" + k] || k) + (PRICE[k] ? " (" + PRICE[k] + "€)" : ""))}`;
+    if (Object.keys(PQ).length) html += `<p class="muted" style="margin:10px 0 4px">Ποια ερώτηση πλήρωσαν</p><table>${["q1", "q2", "q3"].map(q => `<tr><td>${{ q1: "1η ερώτηση (η τιμή του εργαλείου)", q2: "2η ερώτηση (11,99€)", q3: "3η ερώτηση (7,99€)" }[q]}</td><td class="n">${PQ[q] || 0}</td></tr>`).join("")}</table>`;
     html += `<p class="muted" style="margin:10px 0 4px">Με τι πλήρωσαν</p>${table(PM, k => MET[k] || k)}`;
     if (Object.keys(PS).length) html += `<p class="muted" style="margin:10px 0 4px">Από πού ήρθαν όσοι πλήρωσαν</p>${table(PS, k => SRC[k] || k)}`;
     html += nr(PR).replace("Νέοι", "Με την πρώτη επίσκεψη").replace("Ξαναήρθαν", "Όταν ξαναήρθαν");
