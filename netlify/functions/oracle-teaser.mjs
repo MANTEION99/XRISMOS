@@ -4,7 +4,7 @@
 // Ένα δωρεάν άνοιγμα ανά email και ανά εργαλείο.
 
 import { json, normalizeEmail, isValidEmail, streamClaude, streamResponse, isAdult, ADULTS_ONLY } from "../lib/epistrofi-common.mjs";
-import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, MINIMA, minimaBlockedPrompt, dataBlock, freeEndFor } from "../lib/oracle-tools.mjs";
+import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, MINIMA, ONEIRO, minimaBlockedPrompt, dataBlock, freeEndFor } from "../lib/oracle-tools.mjs";
 
 import { oracleStore, emailsStore } from "../lib/oracle-store.mjs";
 
@@ -56,6 +56,18 @@ export default async (req) => {
     if (!p.who) return json(400, { error: "Διάλεξε ποιος είναι." });
     if (!p.what) return json(400, { error: "Διάλεξε τι έγινε." });
     p.situation = [MINIMA.who[p.who], p.what === "allo" ? `άλλο: ${p.whatOther}` : MINIMA.what[p.what], MINIMA.since[p.since], `τελευταία: ${MINIMA.last[p.last] || ";"}`, MINIMA.block[p.block], p.sign2 ? `ζώδιο ${p.sign2}` : ""].filter(Boolean).join(" · ");
+  }
+  // Ονειροκρίτης: το όνειρο, η νύχτα που το είδε, πώς ένιωσε, και η συναίνεση ότι διάβασε την ειδοποίηση.
+  if (tool === "oneiro") {
+    const pick = (v, obj) => Object.prototype.hasOwnProperty.call(obj, v) ? v : "";
+    p.dream = String(b.dream || "").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 600);
+    p.feel = pick(b.feel, ONEIRO.feel); p.repeat = pick(b.repeat, ONEIRO.repeat);
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const yearAgo = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Date.now() - 366 * 86400000));
+    p.dreamDate = dateOk(b.dreamDate) && b.dreamDate <= today && b.dreamDate >= yearAgo ? b.dreamDate : today;
+    if (p.dream.length < 15) return json(400, { error: "Γράψε το όνειρό σου, με λίγες λέξεις τουλάχιστον." });
+    if (b.notice !== true) return json(400, { error: "Τσέκαρε ότι διάβασες την ειδοποίηση για τα σύμβολα των ονείρων." });
+    p.situation = `όνειρο ${p.dreamDate} · ${ONEIRO.feel[p.feel] || ""} · ${ONEIRO.repeat[p.repeat] || ""}`;
   }
   const email = normalizeEmail(b.email);
   const marketingConsent = b.consent === true;
