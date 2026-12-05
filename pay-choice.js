@@ -49,7 +49,7 @@
     document.head.appendChild(s);
   }
   // Τι αγοράζει και πόσο κοστίζει, για να το βλέπει μέσα στο παράθυρο πληρωμής.
-  var NAMES = { minima: "Να του/της στείλω μήνυμα;", doro: "Χάρισε έναν χρησμό", xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", erotas: "Θα γνωρίσω τον έρωτα της ζωής μου το 2027;", epistrofi: "Θα επιστρέψει;", agapi: "Με σκέφτεται ακόμα;", alitheia: "Μου κρύβει κάτι;", oikonomika: "Το οικονομικό σου μέλλον",
+  var NAMES = { oneiro: "Τι σημαίνει το όνειρό μου;", minima: "Να του/της στείλω μήνυμα;", doro: "Χάρισε έναν χρησμό", xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", erotas: "Θα γνωρίσω τον έρωτα της ζωής μου το 2027;", epistrofi: "Θα επιστρέψει;", agapi: "Με σκέφτεται ακόμα;", alitheia: "Μου κρύβει κάτι;", oikonomika: "Το οικονομικό σου μέλλον",
     symvatotita: "Ταιριάζετε; Η Συναστρία σας", gamos: "Θα παντρευτούμε;", erotima: "Η δική σου ερώτηση", numerology: "Ο Χρησμός της Αριθμολογίας", taro: "Το Τρίφυλλο Ταρώ", xartis_plus: "Ο Γενέθλιος Χάρτης σου και πρόβλεψη 12 μηνών", imerologio: "Οι καλές σου μέρες του 2027", tyxeres: "Οι τυχερές μέρες της εβδομάδας" };
   var QUESTION_TOOLS = /^(epistrofi|agapi|alitheia|oikonomika|symvatotita|gamos|erotima|numerology|taro|xanakerdise|erotas)(_q[23])?$/;
   function isQ1(t) { var m = String(t || "").match(QUESTION_TOOLS); return !!(m && !m[2]); }
@@ -68,7 +68,7 @@
       } else if (tool === "tyxeres") {
         var d2 = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
         price = 999;
-      } else price = { xartis: 6899, xartis_plus: 9899, paidi: 4899, doro: 1999, minima: 999 }[tool] || 0;
+      } else price = { xartis: 6899, xartis_plus: 9899, paidi: 4899, doro: 1999, minima: 999, oneiro: 1999 }[tool] || 0;
     }
     return { name: name, price: price ? eur(price) : "" };
   }
@@ -87,7 +87,7 @@
     } catch (e) {}
   }
   // Η τυχερή μέρα της εβδομάδας που έρχεται δίνεται με την πρώτη πληρωμένη απάντηση αυτών των εργαλείων (lucky.mjs).
-  var LUCKY_TOOLS = /^(epistrofi|agapi|alitheia|symvatotita|gamos|oikonomika|erotima|numerology|xanakerdise|erotas|minima)$/;
+  var LUCKY_TOOLS = /^(epistrofi|agapi|alitheia|symvatotita|gamos|oikonomika|erotima|numerology|xanakerdise|erotas|minima|oneiro)$/;
   function luckyLine(tool) {
     if (!LUCKY_TOOLS.test(String(tool || ""))) return "";
     return "<div style='text-align:center;margin:8px 0 2px'><div style='font:700 15px/1.3 Inter,Arial,sans-serif;letter-spacing:2px;color:#D9B25C'>ΔΩΡΕΑΝ</div>" +

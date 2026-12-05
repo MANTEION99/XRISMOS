@@ -7,7 +7,7 @@ export const PRICE_CENTS = 1290;
 export const NAME = "Οι Εκλεκτοί του Μαντείου";
 export const Q1_TOOLS = ["epistrofi", "agapi", "alitheia", "symvatotita", "gamos", "oikonomika", "erotima", "numerology", "taro", "xanakerdise", "erotas"];
 // Με την αγορά αυτών των υπηρεσιών (1η ερώτηση, τυχερές μέρες, χάρτες) δίνεται δώρο ένας μήνας στους Εκλεκτούς.
-export const GIFT_TOOLS = [...Q1_TOOLS, "tyxeres", "xartis", "paidi", "minima"];
+export const GIFT_TOOLS = [...Q1_TOOLS, "tyxeres", "xartis", "paidi", "minima", "oneiro"];
 export const GIFT_DAYS = 30;
 export const store = () => getStore({ name: "eklektoi", consistency: "strong" });
 export const validToken = (t) => /^[0-9a-f]{32}$/.test(String(t || ""));

@@ -2,7 +2,7 @@
    Πριν από την πληρωμή: μια γραμμή πάνω από το κουμπί πληρωμής. Μετά την πληρωμή: κουμπί ενεργοποίησης. */
 (function () {
   var P = location.pathname.replace(/\.html$/, "").replace(/-tool-agora$/, "");
-  var T = { "/epistrofi": "epistrofi", "/agapi": "agapi", "/alitheia": "alitheia", "/symvatotita": "symvatotita", "/xanakerdise": "xanakerdise", "/erotas": "erotas", "/minima": "minima", "/gamos": "gamos", "/oikonomika": "oikonomika",
+  var T = { "/epistrofi": "epistrofi", "/agapi": "agapi", "/alitheia": "alitheia", "/symvatotita": "symvatotita", "/xanakerdise": "xanakerdise", "/erotas": "erotas", "/minima": "minima", "/oneiro": "oneiro", "/gamos": "gamos", "/oikonomika": "oikonomika",
     "/erotima": "erotima", "/arithmologia": "numerology", "/numerology": "numerology", "/taro": "taro", "/xartis": "xartis",
     "/paidi": "paidi", "/eggoni": "paidi", "/tyxeres-meres": "tyxeres" };
   var tool = T[P];
