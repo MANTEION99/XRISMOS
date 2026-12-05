@@ -1311,6 +1311,18 @@ form.addEventListener('submit', (e) => {
   function fill(){ Object.keys(m).forEach(function(k){ var v=q.get(k), el=document.getElementById(m[k]); if(v && el && !el.value){ el.value=v; el.dispatchEvent(new Event("input",{bubbles:true})); el.dispatchEvent(new Event("change",{bubbles:true})); } }); if(window.syncDateFields) window.syncDateFields(); }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",fill); else fill(); }catch(e){} })();
 </script>
+<script>
+/* Η κατηγορία που διάλεξε στη σφραγίδα του Ωροσκόπου αλλάζει τη λίστα «τι θα πάρεις». */
+(function () {
+  var L = {"xrimata": ["Από πού έρχονται τα χρήματα για σένα και τι τα κάνει να φεύγουν", "Πότε μέσα στο 2027 ανοίγει ο δρόμος για τα χρήματα και τη δουλειά", "Ο πλανήτης που κυβερνά τον Ωροσκόπο σου, πού βρίσκεται και τι αλλάζει σε όλα όσα διάβασες", "Σε τι έχεις χάρισμα και ποια δουλειά σού ταιριάζει", "Τι να κάνεις, τι να αποφύγεις, τι να προσέξεις, και η πιο δυνατή στιγμή σου"], "genika": ["Ο πλανήτης που κυβερνά τον Ωροσκόπο σου, πού βρίσκεται και τι αλλάζει σε όλα όσα διάβασες", "Τι φέρνει το 2027 για σένα στην αγάπη, στα χρήματα και στη δουλειά", "Τι βλέπουν οι άλλοι σε σένα και τι κρύβεις από κάτω", "Σε τι έχεις χάρισμα", "Τι να κάνεις, τι να αποφύγεις, τι να προσέξεις, και η πιο δυνατή στιγμή σου"]};
+  var f = ""; try { f = localStorage.getItem("manteio_oroskoposplus_focus") || ""; } catch (e) {}
+  var items = L[f]; if (!items) return;
+  var box = document.querySelector(".sealed-box ul"); if (!box) return;
+  var li = box.querySelector("li"); if (!li) return;
+  var tpl = li.outerHTML;
+  box.innerHTML = items.map(function (t) { var d = document.createElement("div"); d.innerHTML = tpl; var x = d.firstChild; x.lastChild.nodeType === 3 ? (x.lastChild.textContent = t) : (x.lastChild.textContent = t); return x.outerHTML; }).join("");
+})();
+</script>
 <script src="/help.js" defer></script>
 </body>
 </html>
