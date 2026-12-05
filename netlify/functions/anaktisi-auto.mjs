@@ -9,7 +9,8 @@ import { recentDocs } from "../lib/pelates-index.mjs";
 
 const ORIGIN = "https://manteio.live";
 const MIN_AGE = 30 * 60000;      // 30 λεπτά μετά τη δωρεάν απάντηση
-const DAILY_CAP = 250;           // όριο ημέρας (το δωρεάν Brevo έχει 300)
+const DAILY_CAP = 400;           // όριο ημέρας (το πακέτο Brevo έχει 15.000 τον μήνα, ~500 τη μέρα για όλα)
+const MONTH_CAP = 12000;         // όριο μήνα: μένουν ~3.000 για πληρωμένες απαντήσεις, δώρα, Εκλεκτούς
 const PER_RUN = 40;              // όριο ανά τρέξιμο, για να τελειώνει γρήγορα
 const ADMIN = /pliromes2021|astroaiuk2025/i;
 
@@ -23,6 +24,9 @@ export default async () => {
   const capKey = "auto-count:" + athensToday();
   let count = Number(await st.get(capKey).catch(() => 0)) || 0;
   if (count >= DAILY_CAP) return;
+  const monthKey = "auto-month:" + athensToday().slice(0, 7);
+  let month = Number(await st.get(monthKey).catch(() => 0)) || 0;
+  if (month >= MONTH_CAP) return;
 
   const [docs, sentList, unsubList] = await Promise.all([
     recentDocs(2),
@@ -31,7 +35,7 @@ export default async () => {
   ]);
   const list = pickCandidates(docs, { days: 1, sent: sentList, unsub: unsubList, minAgeMs: MIN_AGE })
     .filter(d => (d.marketingConsent || Date.parse(d.createdAt || 0) >= NEW_FORM) && !ADMIN.test(d.email))
-    .slice(0, Math.min(PER_RUN, DAILY_CAP - count));
+    .slice(0, Math.min(PER_RUN, DAILY_CAP - count, MONTH_CAP - month));
 
   let ok = 0, fail = 0;
   for (const d of list) {
@@ -40,8 +44,9 @@ export default async () => {
     try {
       const id = await sendBrevo({ to: d.email, ...composeEmail(d, ORIGIN) });
       await st.setJSON(d.id, { sentAt: new Date().toISOString(), via: "auto", messageId: id });
-      ok++; count++;
+      ok++; count++; month++;
       await st.set(capKey, String(count));
+      await st.set(monthKey, String(month));
     } catch (e) {
       fail++;
       console.error("[anaktisi-auto]", d.id, e.message);
