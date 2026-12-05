@@ -14,8 +14,6 @@
   var d = document.createElement("div"); d.id = "mfl";
   d.innerHTML = "<a href='/oneiro?src=float-" + src + "'>Τι σημαίνει το όνειρό σου;<b>Ρώτα τον Ονειροκρίτη, 19,99€</b></a><button type='button' aria-label='Κλείσιμο'>×</button>";
   document.body.appendChild(d);
-  // Στην αρχική υπάρχει ήδη το κουμπί των Εκλεκτών κάτω αριστερά: το δικό μας μπαίνει από πάνω του.
-  if (document.getElementById("ekFloat")) d.style.bottom = "calc(62px + env(safe-area-inset-bottom))";
   d.querySelector("a").addEventListener("click", function () { if (window.manteioEvent) window.manteioEvent("float:oneiro"); });
   d.querySelector("button").addEventListener("click", function () {
     try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
