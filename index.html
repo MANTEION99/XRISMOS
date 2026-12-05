@@ -791,6 +791,14 @@
       <a href="/eklektoi?src=arxiki" onclick="window.manteioEvent&&manteioEvent('arxiki-kouti:eklektoi')">Μπες στην ομάδα των Εκλεκτών του Μαντείου</a>
     </div>
 
+    <div class="feat">
+      <div class="row">
+        <div><h2>Γιατί μου ξανασυμβαίνει το ίδιο;</h2><p>Ίδιοι άνθρωποι με άλλο όνομα, ίδιες απογοητεύσεις. Ο χάρτης σου δείχνει από πού ξεκινά το μοτίβο σου και πώς το σπας.</p></div>
+      </div>
+      <div class="free">Η πρώτη απάντηση είναι δωρεάν</div>
+      <a href="/motivo?src=arxiki" onclick="window.manteioEvent&&manteioEvent('arxiki-kouti:motivo')">Ρώτα Το Μαντείο</a>
+    </div>
+
     <div class="sigil-divider">
       <span class="line"></span>
       <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -800,17 +808,20 @@
     </div>
   </section>
 
-  <section class="grigores" aria-label="Γρήγορες απαντήσεις">
+  <section class="grigores gr-fast" aria-label="Γρήγορες απαντήσεις">
     <style>
-      .grigores{max-width:560px;margin:6px auto 26px;padding:0 14px}
-      .grigores .grwrap{background:linear-gradient(135deg,#FF5E4D,#FF9A3C);border-radius:20px;padding:20px 14px 16px;text-align:center;box-shadow:0 8px 22px rgba(255,94,77,.28)}
+      .grigores{max-width:560px;margin:6px auto 22px;padding:0 14px}
+      .grigores .grwrap{background:linear-gradient(160deg,#1d2347,#0f1430);border-radius:20px;padding:20px 12px 14px;text-align:center;box-shadow:0 8px 22px rgba(15,20,48,.25)}
       .grigores h2{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;line-height:1.15;color:#fff !important;-webkit-text-fill-color:#fff !important}
-      .grigores .gr-sub{margin:4px 0 14px;font:500 14px/1.4 Inter,Arial,sans-serif;color:#fff !important}
-      .grigores .gr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-      .grigores .gr-tile{display:flex;flex-direction:column;justify-content:space-between;min-height:132px;background:#fff;border-radius:14px;padding:12px 10px;text-decoration:none;color:#1c1a2a;text-align:center;box-sizing:border-box}
-      .grigores .gr-t{font:700 15px/1.25 Inter,Arial,sans-serif}
-      .grigores .gr-d{font:400 12.5px/1.35 Inter,Arial,sans-serif;color:#5f5a6e;margin:4px 0 6px}
-      .grigores .gr-p{font:800 19px/1 Inter,Arial,sans-serif;color:#E2432F}
+      .grigores .gr-sub{margin:4px 0 14px;font:500 14px/1.4 Inter,Arial,sans-serif;color:#dfe3f5 !important}
+      .grigores .gr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+      .grigores .gr-grid.two{grid-template-columns:1fr 1fr;gap:10px}
+      .grigores .gr-tile{display:flex;flex-direction:column;justify-content:space-between;min-height:150px;background:#fff;border-radius:14px;padding:12px 8px;text-decoration:none;color:#1c1a2a;text-align:center;box-sizing:border-box}
+      .grigores .gr-t{font:700 14.5px/1.25 Inter,Arial,sans-serif}
+      .grigores .gr-d{font:400 12px/1.35 Inter,Arial,sans-serif;color:#5f5a6e;margin:4px 0 6px}
+      .grigores .gr-p{font:800 18px/1 Inter,Arial,sans-serif;color:#1d2347}
+      .gr-fast .grwrap{background:linear-gradient(160deg,#7a1630,#3d0a18);box-shadow:0 8px 22px rgba(61,10,24,.25)}
+      .gr-fast .gr-p{color:#7a1630}
     </style>
     <div class="grwrap">
       <h2>Γρήγορες απαντήσεις</h2>
@@ -819,7 +830,17 @@
       <a class="gr-tile" href="/nai-oxi?src=arxiki-grigores" onclick="window.manteioEvent&&manteioEvent('arxiki-grigores:nai-oxi')"><span class="gr-t">Ναι ή όχι;</span><span class="gr-d">Ένα χαρτί ταρώ στη δική σου ερώτηση</span><span class="gr-p">4,99€</span></a>
       <a class="gr-tile" href="/minima?src=arxiki-grigores" onclick="window.manteioEvent&&manteioEvent('arxiki-grigores:minima')"><span class="gr-t">Να του/της στείλω μήνυμα;</span><span class="gr-d">Αν, πότε και τι να γράψεις</span><span class="gr-p">9,99€</span></a>
       <a class="gr-tile" href="/tyxeres-meres?src=arxiki-grigores" onclick="window.manteioEvent&&manteioEvent('arxiki-grigores:tyxeres-meres')"><span class="gr-t">Οι τυχερές μέρες της εβδομάδας</span><span class="gr-d">Ποιες μέρες σε ευνοούν</span><span class="gr-p">9,99€</span></a>
-      <a class="gr-tile" href="/flytzani?src=arxiki-grigores" onclick="window.manteioEvent&&manteioEvent('arxiki-grigores:flytzani')"><span class="gr-t">Το φλιτζάνι σου</span><span class="gr-d">Φωτογράφισε το φλιτζάνι, μάθε τι δείχνει</span><span class="gr-p">19,99€</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="grigores" aria-label="Παραδοσιακή μαντεία">
+    <div class="grwrap">
+      <h2>Παραδοσιακή μαντεία</h2>
+      <p class="gr-sub">Όπως τη διάβαζαν οι γιαγιάδες μας</p>
+      <div class="gr-grid two">
+      <a class="gr-tile" href="/flytzani?src=arxiki-paradosiaki" onclick="window.manteioEvent&&manteioEvent('arxiki-paradosiaki:flytzani')"><span class="gr-t">Το φλιτζάνι σου</span><span class="gr-d">Φωτογράφισε το φλιτζάνι, μάθε τι δείχνει</span><span class="gr-p">19,99€</span></a>
+      <a class="gr-tile" href="/palami?src=arxiki-paradosiaki" onclick="window.manteioEvent&&manteioEvent('arxiki-paradosiaki:palami')"><span class="gr-t">Η παλάμη σου</span><span class="gr-d">Φωτογράφισε την παλάμη, μάθε τι λένε οι γραμμές</span><span class="gr-p">19,99€</span></a>
       </div>
     </div>
   </section>
@@ -1002,13 +1023,6 @@
       <p>Ο Δίας σου δείχνει πού βρίσκεται η δική σου οικονομική δύναμη, ακόμα κι αν δεν έμαθες ποτέ να την εμπιστεύεσαι.</p>
       <div class="oracle-price">20&euro;</div>
       <a href="/oikonomika" class="cta-small">Ρώτησε το Μαντείο</a>
-    </article>
-
-    <article class="oracle-card">
-      <h3>Γιατί μου ξανασυμβαίνει το ίδιο;</h3>
-      <p>Ίδιοι άνθρωποι με άλλο όνομα, ίδιες απογοητεύσεις. Ο χάρτης σου δείχνει από πού ξεκινά το μοτίβο σου και πώς το σπας.</p>
-      <div class="oracle-price">19,99&euro;</div>
-      <a href="/motivo" class="cta-small">Ρώτησε το Μαντείο</a>
     </article>
 
     <article class="oracle-card">
