@@ -4,7 +4,7 @@
 // Ένα δωρεάν άνοιγμα ανά email και ανά εργαλείο.
 
 import { json, normalizeEmail, isValidEmail, streamClaude, streamResponse, isAdult, ADULTS_ONLY } from "../lib/epistrofi-common.mjs";
-import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, MINIMA, ONEIRO, MOTIVO, OROSKOPOS_LOVE, ascKeyOf, minimaBlockedPrompt, dataBlock, freeEndFor } from "../lib/oracle-tools.mjs";
+import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, MINIMA, ONEIRO, MOTIVO, OROSKOPOS_FOCUS, oroskoposOpening, ascKeyOf, minimaBlockedPrompt, dataBlock, freeEndFor } from "../lib/oracle-tools.mjs";
 
 import { oracleStore, emailsStore } from "../lib/oracle-store.mjs";
 import { describeCup, parseImages, TOPICS as CUP_TOPICS } from "../lib/flytzani.mjs";
@@ -73,6 +73,10 @@ export default async (req) => {
     p.situation = `όνειρο ${p.dreamDate} · ${ONEIRO.feel[p.feel] || ""} · ${ONEIRO.repeat[p.repeat] || ""}`;
   }
   if (tool === "oroskoposplus" && !/^\d{2}:\d{2}$/.test(p.tob1)) return json(400, { error: "Ο Ωροσκόπος χρειάζεται την ώρα γέννησης." });
+  if (tool === "oroskoposplus") {
+    p.focus = Object.prototype.hasOwnProperty.call(OROSKOPOS_FOCUS, b.focus) ? b.focus : "agapi";
+    p.situation = OROSKOPOS_FOCUS[p.focus];
+  }
   // «Το μοτίβο σου»: σε τι και τι ξανασυμβαίνει, μόνο από τις γνωστές τιμές.
   if (tool === "motivo") {
     p.area = Object.prototype.hasOwnProperty.call(MOTIVO.area, b.area) ? b.area : "";
@@ -152,7 +156,7 @@ export default async (req) => {
   // «Η συνέχεια του Ωροσκόπου σου»: δεν υπάρχει δωρεάν απάντηση. Η αρχή είναι η έτοιμη πρόταση για την αγάπη
   // από τον Ωροσκόπο της (ίδια με τη σφραγίδα), και η κράτηση δεν «καίει» κανένα δωρεάν.
   if (tool === "oroskoposplus") {
-    const love = OROSKOPOS_LOVE[ascKeyOf(data)] || "";
+    const love = oroskoposOpening(p.focus, ascKeyOf(data));
     if (!love) return json(400, { error: "Ο Ωροσκόπος χρειάζεται την ώρα γέννησης." });
     await readings.setJSON(readingId, { ...base, data, teaser: love });
     return streamResponse(async (write) => { write(love); }, { "X-Reading-Id": readingId, "X-Oracle-Data": pubHeader });
