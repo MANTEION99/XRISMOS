@@ -4,7 +4,7 @@
 // Ένα δωρεάν άνοιγμα ανά email και ανά εργαλείο.
 
 import { json, normalizeEmail, isValidEmail, streamClaude, streamResponse, isAdult, ADULTS_ONLY } from "../lib/epistrofi-common.mjs";
-import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, freeEndFor } from "../lib/oracle-tools.mjs";
+import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANAK, MINIMA, minimaBlockedPrompt, dataBlock, freeEndFor } from "../lib/oracle-tools.mjs";
 
 import { oracleStore, emailsStore } from "../lib/oracle-store.mjs";
 
@@ -45,6 +45,18 @@ export default async (req) => {
     // Μια γραμμή για τη σελίδα /pelates, για να φαίνεται η κατάσταση με μια ματιά.
     p.situation = [XANAK.who[p.who], p.what === "allo" ? `άλλο: ${p.whatOther}` : XANAK.what[p.what], XANAK.since[p.since], XANAK.talk[p.talk], p.sign2 ? `ζώδιο ${p.sign2}` : ""].filter(Boolean).join(" · ");
   }
+  // «Να του/της στείλω μήνυμα;»: οι επιλογές της φόρμας, μόνο από τις γνωστές τιμές.
+  const minima = tool === "minima";
+  if (minima) {
+    const pick = (v, obj) => Object.prototype.hasOwnProperty.call(obj, v) ? v : "";
+    p.who = pick(b.who, MINIMA.who); p.what = pick(b.what, MINIMA.what); p.since = pick(b.since, MINIMA.since);
+    p.last = pick(b.last, MINIMA.last); p.block = pick(b.block, MINIMA.block) || "oxi";
+    p.whatOther = p.what === "allo" ? clip(b.whatOther, 60) : "";
+    p.sign2 = XANAK.signs.includes(b.sign2) ? b.sign2 : "";
+    if (!p.who) return json(400, { error: "Διάλεξε ποιος είναι." });
+    if (!p.what) return json(400, { error: "Διάλεξε τι έγινε." });
+    p.situation = [MINIMA.who[p.who], p.what === "allo" ? `άλλο: ${p.whatOther}` : MINIMA.what[p.what], MINIMA.since[p.since], `τελευταία: ${MINIMA.last[p.last] || ";"}`, MINIMA.block[p.block], p.sign2 ? `ζώδιο ${p.sign2}` : ""].filter(Boolean).join(" · ");
+  }
   const email = normalizeEmail(b.email);
   const marketingConsent = b.consent === true;
 
@@ -52,7 +64,7 @@ export default async (req) => {
   if (!p.name1) return json(400, { error: t.child ? "Γράψε το όνομα του παιδιού." : "Γράψε το όνομά σου." });
   if (t.kind !== "taro" && !dateOk(p.dob1)) return json(400, { error: t.child ? "Γράψε την ημερομηνία γέννησης του παιδιού." : "Γράψε την ημερομηνία γέννησής σου." });
   if (t.child && p.dob1 > new Date().toISOString().slice(0, 10)) return json(400, { error: "Η ημερομηνία γέννησης δεν μπορεί να είναι στο μέλλον." });
-  if (t.kind === "astro2" && !p.name2) return json(400, { error: "Γράψε και το όνομα του άλλου προσώπου." });
+  if (t.kind === "astro2" && !p.name2 && !t.optionalName2) return json(400, { error: "Γράψε και το όνομα του άλλου προσώπου." });
   if (t.needDob2 && !dateOk(p.dob2)) return json(400, { error: "Χρειάζεται και η ημερομηνία γέννησης του άλλου προσώπου." });
   if (p.dob2 && !dateOk(p.dob2)) p.dob2 = "";
   if (t.needQuestion && p.question.length < 3) return json(400, { error: "Γράψε την ερώτησή σου." });
@@ -96,6 +108,16 @@ export default async (req) => {
   const first = firstFor(tool, p, data);
   if (first) base.first = first;
   await readings.setJSON(readingId, { ...base, data, teaser: "" });
+
+  // Ο άλλος την έχει μπλοκάρει: δωρεάν ήπια απάντηση, χωρίς μήνυμα και χωρίς πληρωμή (σεβασμός στο όριο).
+  if (minima && p.block === "nai") {
+    return streamResponse(async (write) => {
+      write("[ΑΝΑΚΑΤΕΥΘΥΝΣΗ] ");
+      const gentle = await streamClaude(minimaBlockedPrompt(p, dataBlock(tool, p, data)), 700, write, 60);
+      await emails.delete(emailKey);
+      await readings.setJSON(readingId, { ...base, data, teaser: "", redirect: gentle.trim(), blocked: true });
+    }, { "X-Reading-Id": readingId, "X-Oracle-Data": pubHeader });
+  }
 
   return streamResponse(async (write) => {
     const teaser = await streamClaude(teaserPromptFor(tool, p, data), 1200, write, 60);
