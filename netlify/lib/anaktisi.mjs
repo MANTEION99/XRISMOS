@@ -12,9 +12,9 @@ export const sentStore = () => getStore({ name: "anaktisi", consistency: "strong
 export const unsubStore = () => getStore({ name: "apeggrafi", consistency: "strong" });
 
 export const PATHS = { epistrofi: "/epistrofi", erotima: "/erotima", agapi: "/agapi", alitheia: "/alitheia", symvatotita: "/symvatotita", gamos: "/gamos",
-  oikonomika: "/oikonomika", numerology: "/arithmologia", taro: "/taro", xartis: "/xartis", paidi: "/paidi", tyxeres: "/tyxeres-meres", xanakerdise: "/xanakerdise", erotas: "/erotas", minima: "/minima", oneiro: "/oneiro", flytzani: "/flytzani" };
+  oikonomika: "/oikonomika", numerology: "/arithmologia", taro: "/taro", xartis: "/xartis", paidi: "/paidi", tyxeres: "/tyxeres-meres", xanakerdise: "/xanakerdise", erotas: "/erotas", minima: "/minima", oneiro: "/oneiro", flytzani: "/flytzani", motivo: "/motivo" };
 export const TITLES = { epistrofi: "Θα επιστρέψει;", erotima: "Η δική μου ερώτηση", agapi: "Με σκέφτεται ακόμα;", alitheia: "Μου κρύβει κάτι;",
-  symvatotita: "Ταιριάζουμε;", gamos: "Θα παντρευτούμε;", oikonomika: "Τα οικονομικά και η δουλειά μου", numerology: "Αριθμολογία", taro: "Ταρώ", xartis: "Ο Γενέθλιος Χάρτης σου", paidi: "Ο χάρτης του παιδιού", tyxeres: "Οι τυχερές μέρες της εβδομάδας", xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", erotas: "Θα γνωρίσω τον έρωτα της ζωής μου το 2027;", minima: "Να του/της στείλω μήνυμα;", oneiro: "Τι σημαίνει το όνειρό μου;", flytzani: "Το φλιτζάνι σου" };
+  symvatotita: "Ταιριάζουμε;", gamos: "Θα παντρευτούμε;", oikonomika: "Τα οικονομικά και η δουλειά μου", numerology: "Αριθμολογία", taro: "Ταρώ", xartis: "Ο Γενέθλιος Χάρτης σου", paidi: "Ο χάρτης του παιδιού", tyxeres: "Οι τυχερές μέρες της εβδομάδας", xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", erotas: "Θα γνωρίσω τον έρωτα της ζωής μου το 2027;", minima: "Να του/της στείλω μήνυμα;", oneiro: "Τι σημαίνει το όνειρό μου;", flytzani: "Το φλιτζάνι σου", motivo: "Γιατί μου ξανασυμβαίνει το ίδιο;" };
 
 export function isAdmin(k) {
   k = String(k || "");
@@ -87,7 +87,8 @@ const HOOKS = {
   erotas: "Είσαι ένα βήμα πριν μάθεις πότε ανοίγει η καρδιά σου μέσα στο 2027 και πώς θα είναι ο άνθρωπος που έρχεται.",
   minima: "Είσαι ένα βήμα πριν μάθεις την καλύτερη μέρα και ώρα για το μήνυμά σου και τι να γράψεις.",
   oneiro: "Είσαι ένα βήμα πριν μάθεις τι σημαίνουν όλα τα σύμβολα του ονείρου σου και τι σου λένε για τη ζωή σου τώρα.",
-  flytzani: "Είσαι ένα βήμα πριν δεις όλα τα σχήματα του φλιτζανιού σου και τι έρχεται."
+  flytzani: "Είσαι ένα βήμα πριν δεις όλα τα σχήματα του φλιτζανιού σου και τι έρχεται.",
+  motivo: "Είσαι ένα βήμα πριν μάθεις γιατί ξαναζείς το ίδιο και πώς το σπας."
 };
 const QUESTION_TOOLS = new Set(["erotima", "taro", "oikonomika"]);
 const capName = (s) => { s = String(s || "").trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; };
