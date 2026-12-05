@@ -238,7 +238,26 @@ function visitor(x) {
 }
 function drawJourneys() {
   const hm = (ms) => new Date(ms).toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Athens" });
-  const paid = (x) => x.st.some(s => /^e:pliromi-koumpi:/.test(s[1]) || /^r:/.test(s[1]));
+  const paid = (x) => x.st.some(s => /^e:(pliromi-koumpi|oroskopos-sfragida:patima)/.test(s[1]) || /^r:/.test(s[1]));
+  // Για όσους έφτασαν στην πληρωμή: ποιο εργαλείο και μέχρι πού έφτασαν.
+  const toolName = (t) => { t = String(t || "").replace(/_q[23]$/, ""); t = ALIAS[t] || t; return PAGE["/" + t] || t; };
+  const METH = { iris: "IRIS", karta: "κάρτα", eklektoi: "συνδρομή Εκλεκτών", melos: "ως μέλος" };
+  const payLine = (x) => {
+    let tool = "", out = [];
+    x.st.forEach(s => {
+      const c = s[1], v = c.slice(2), [a, b] = v.split(":");
+      if (c.startsWith("r:")) { if (!tool) tool = toolName(c.slice(2).replace(/^\//, "")); out.push("<b>πλήρωσε</b>"); return; }
+      if (!c.startsWith("e:")) return;
+      if (a === "oroskopos-sfragida" && b === "patima") { tool = tool || "Ωροσκόπος, συνέχεια"; out.push("πάτησε ξεκλείδωμα"); }
+      else if (a === "pliromi-koumpi") { tool = toolName(b); out.push("πάτησε πληρωμή"); }
+      else if (a === "epilogi-pliromis") out.push("διάλεξε " + (METH[b] || b));
+      else if (a === "pliromi-piso") out.push("πάτησε Πίσω");
+      else if (a === "pliromi-den-oloklirothike") out.push("δεν ολοκληρώθηκε");
+      else if (a === "pliromi-xanadokimi") out.push("δοκίμασε ξανά");
+    });
+    const dd = out.filter((w, i) => w !== out[i - 1]);
+    return `<div style="font-size:14px;line-height:1.6;padding:3px 0">${tool || "Άγνωστο εργαλείο"} · ${dd.join(" › ")}</div>`;
+  };
   const last = (x) => x.st[x.st.length - 1][0];
   const all = JR.filter(x => x.st.length);
   const live = all.filter(x => x.now).sort((a, b) => ((b.now === "pay") - (a.now === "pay")) || (last(b) - last(a)));
@@ -248,7 +267,7 @@ function drawJourneys() {
     `<span class="muted">${SRC[x.s] || x.s || "Χωρίς πηγή"}${visitor(x)}</span><br>` + x.st.map(s => `<span class="muted">${hm(s[0])}</span> ${stepName(s[1])}`).join(" › ") + `</div>`;
   const part = (id, label, list) => `<button type="button" class="opn" data-jr="${id}">${JR_OPEN[id] ? "Κλείσε" : label} (${list.length})</button>` +
     (JR_OPEN[id] ? (list.length ? list.map(row).join("") : '<p class="muted">Κανείς.</p>') : "");
-  $("jr").innerHTML = `<div class="card" data-nc="1"><h2>Διαδρομές σήμερα: ${all.filter(paid).length} έφτασαν στην πληρωμή</h2>` +
+  $("jr").innerHTML = `<div class="card" data-nc="1"><h2>Διαδρομές σήμερα: ${all.filter(paid).length} έφτασαν στην πληρωμή</h2>` + (all.filter(paid).length ? `<div style="margin:0 0 10px">${all.filter(paid).sort((a, b) => last(b) - last(a)).map(payLine).join("")}</div>` : "") +
     `<div>${part("live", "Live τώρα", live)}</div><div style="margin-top:6px">${part("rest", "Οι υπόλοιποι", rest)}</div></div>`;
   $("jr").querySelectorAll("button[data-jr]").forEach(b => b.onclick = () => {
     JR_OPEN[b.dataset.jr] = !JR_OPEN[b.dataset.jr]; try { localStorage.setItem("metrisi_jr", JSON.stringify(JR_OPEN)); } catch (e) {} drawJourneys();
