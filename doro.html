@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Χάρισε έναν χρησμό | Μαντείο</title>
+<meta name="description" content="Χάρισε έναν χρησμό από Το Μαντείο σε κάποιον που τον χρειάζεται. Γράφεις ένα προσωπικό μήνυμα και διαλέγεις πότε θα τον λάβει, ακόμα και την παραμονή των Χριστουγέννων.">
+<meta property="og:title" content="Χάρισε έναν χρησμό | Μαντείο">
+<meta property="og:description" content="Ένας χρησμός πάνω στον δικό του γενέθλιο χάρτη, με το μήνυμά σου, τη μέρα που θα διαλέξεις.">
+<meta property="og:image" content="https://manteio.live/images/iakovos.jpg">
+<meta property="og:url" content="https://manteio.live/doro">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="el_GR">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:0 12px 48px; overflow-x:hidden; }
+  .topbar{ display:flex; justify-content:space-between; align-items:center; gap:8px; max-width:520px; width:100%; margin:0 auto 10px; padding:9px 4px; }
+  .topbar .lg{ font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; letter-spacing:1px; text-decoration:none; color:var(--ink-main,#1c2230); }
+  .wrap{ max-width:520px; width:100%; background:#fff; border:1px solid #e4eaef; border-radius:18px; padding:26px 18px 24px; }
+  .eyebrow{ text-align:center; letter-spacing:3px; font-size:12px; text-transform:uppercase; color:#9a7a2e; margin-bottom:10px; }
+  h1{ font-family:'Cormorant Garamond',serif; text-align:center; font-size:32px; line-height:1.2; margin:0 0 12px; }
+  p.sub{ text-align:center; font-size:15.5px; line-height:1.65; margin:0 0 20px; }
+  .fld{ margin:0 0 16px; }
+  .fld label{ display:block; font-size:13.5px; font-weight:600; margin:0 0 6px; color:#1c2230; }
+  .fld input[type=text],.fld input[type=email],.fld input[type=date],.fld select,.fld textarea{ width:100%; font:16px 'Inter',sans-serif; padding:12px 12px; border-radius:10px; }
+  .fld textarea{ min-height:110px; resize:vertical; line-height:1.5; }
+  .hint{ font-size:12.5px; color:#5f6b7a; margin-top:5px; }
+  .count{ text-align:right; }
+  .chk{ display:flex; gap:8px; align-items:flex-start; font-size:14px; line-height:1.45; margin-top:8px; color:#3c4655; }
+  .chk input{ width:auto; margin:3px 0 0; accent-color:#1f5f6b; }
+  .when{ display:flex; gap:8px; }
+  .when label.opt{ flex:1; display:flex; gap:8px; align-items:center; justify-content:center; border:1px solid #e4eaef; border-radius:10px; padding:11px 8px; font-size:14.5px; font-weight:500; cursor:pointer; }
+  .when label.opt:has(input:checked){ border-color:#1f5f6b; background:#f1f7f8; }
+  .when input{ width:auto; margin:0; accent-color:#1f5f6b; }
+  #dateBox{ margin-top:10px; display:none; }
+  .price{ text-align:center; font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:700; margin:20px 0 4px; color:#1c2230; }
+  .pay{ display:block; width:100%; max-width:360px; margin:10px auto 0; padding:16px; cursor:pointer; }
+  .fine{ text-align:center; font-size:13px; line-height:1.55; color:#5f6b7a; margin:12px auto 0; max-width:400px; }
+  .err{ display:none; text-align:center; color:#b3261e; font-size:14px; margin-top:12px; }
+  .msg{ margin:18px auto 0; max-width:420px; padding:16px; border-left:2px solid #c9a55a; background:#faf5ea; font-family:'Cormorant Garamond',serif; font-size:20px; line-height:1.5; font-style:italic; white-space:pre-line; }
+  .msg .from{ margin-top:8px; font-style:normal; font-size:16px; color:#9a7a2e; }
+  .tools{ display:grid; gap:8px; margin:18px 0 0; }
+  .tools label{ display:flex; gap:10px; align-items:center; border:1px solid #e4eaef; border-radius:10px; padding:12px; cursor:pointer; font-size:15px; }
+  .tools label:has(input:checked){ border-color:#1f5f6b; background:#f1f7f8; }
+  .tools input{ width:auto; margin:0; accent-color:#1f5f6b; }
+  .center{ text-align:center; }
+  .hide{ display:none !important; }
+  .steps{ font-size:14.5px; line-height:1.65; color:#3c4655; margin:16px 0 0; padding-left:20px; }
+</style>
+<script src="/agegate.js"></script>
+<script src="/footer.js" defer></script>
+<script src="/trust.js" defer></script>
+<script src="/consent.js" defer></script>
+<script src="/metrisi.js"></script>
+<script src="/pay-choice.js" defer></script>
+<link rel="stylesheet" href="/theme-light.css">
+</head>
+<body>
+<div id="tbar" style="position:sticky;top:0;z-index:50;background:rgba(11,10,22,.92);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);width:100%;box-sizing:border-box;flex:0 0 100%;text-align:center;font:600 13px/1.4 Inter,Arial,sans-serif;color:#E9E3D3;padding:8px 10px 7px;letter-spacing:.2px">&nbsp;</div>
+<div class="topbar"><a class="lg" href="/">Το Μαντείο</a></div>
+
+<!-- Αγορά δώρου -->
+<main class="wrap" id="buyView">
+  <div class="eyebrow">Δώρο από Το Μαντείο</div>
+  <h1>Χάρισε έναν χρησμό σε κάποιον που τον χρειάζεται</h1>
+  <p class="sub">Ο άνθρωπός σου παίρνει ένα email με το μήνυμά σου και ανοίγει τον πλήρη χρησμό, πάνω στον δικό του γενέθλιο χάρτη, χωρίς να πληρώσει τίποτα. Εσύ διαλέγεις πότε θα τον λάβει.</p>
+
+  <div class="fld">
+    <label for="tool">Ποιον χρησμό χαρίζεις</label>
+    <select id="tool">
+      <option value="any">Άσε τον/την να διαλέξει</option>
+      <option value="epistrofi">Θα επιστρέψει;</option>
+      <option value="agapi">Με σκέφτεται ακόμα;</option>
+      <option value="alitheia">Μου κρύβει κάτι;</option>
+      <option value="symvatotita">Ταιριάζουμε;</option>
+      <option value="gamos">Θα παντρευτούμε;</option>
+      <option value="erotas">Θα γνωρίσω τον έρωτα της ζωής μου το 2027;</option>
+      <option value="oikonomika">Τα οικονομικά και η δουλειά μου</option>
+      <option value="erotima">Η δική μου ερώτηση</option>
+      <option value="numerology">Αριθμολογία</option>
+      <option value="taro">Ταρώ</option>
+    </select>
+  </div>
+  <div class="fld">
+    <label for="toName">Το όνομα του παραλήπτη</label>
+    <input type="text" id="toName" maxlength="40" autocomplete="off" placeholder="π.χ. Ελένη">
+  </div>
+  <div class="fld">
+    <label for="toEmail">Το email του παραλήπτη</label>
+    <input type="email" id="toEmail" maxlength="120" autocomplete="off" inputmode="email" placeholder="εκεί θα πάει το δώρο">
+  </div>
+  <div class="fld">
+    <label for="message">Το μήνυμά σου</label>
+    <textarea id="message" maxlength="300" placeholder="Λίγα λόγια από την καρδιά σου. Θα τα διαβάσει μέσα στο email."></textarea>
+    <div class="hint count"><span id="cnt">0</span> / 300</div>
+  </div>
+  <div class="fld">
+    <label for="fromName">Από ποιον</label>
+    <input type="text" id="fromName" maxlength="40" autocomplete="off" placeholder="το όνομά σου">
+    <label class="chk"><input type="checkbox" id="anon"> Να μείνω κρυφός/κρυφή. Το email θα γράφει «Κάποιος που σε αγαπά».</label>
+  </div>
+  <div class="fld">
+    <label>Πότε θα το λάβει</label>
+    <div class="when">
+      <label class="opt"><input type="radio" name="when" value="now" checked> Τώρα</label>
+      <label class="opt"><input type="radio" name="when" value="day"> Σε μια μέρα που διαλέγω</label>
+    </div>
+    <div id="dateBox">
+      <input type="date" id="day">
+      <div class="hint">Το email φεύγει εκείνη τη μέρα στις 9 το πρωί.</div>
+    </div>
+  </div>
+  <div class="fld">
+    <label for="buyerEmail">Το δικό σου email</label>
+    <input type="email" id="buyerEmail" maxlength="120" autocomplete="email" inputmode="email" placeholder="για την επιβεβαίωση">
+  </div>
+
+  <div class="price">19,99€</div>
+  <button type="button" class="pay" id="unlockBtn">Συνέχεια στην πληρωμή</button>
+  <div class="err" id="err"></div>
+  <p class="fine">Το δώρο ανοίγει έναν πλήρη χρησμό, μία φορά. Ό,τι γράφεις εδώ το βλέπει μόνο ο παραλήπτης.</p>
+</main>
+
+<!-- Ολοκλήρωση αγοράς που έμεινε στη μέση, ή επιβεβαίωση μετά την πληρωμή -->
+<main class="wrap hide" id="doneView">
+  <div class="eyebrow">Δώρο από Το Μαντείο</div>
+  <h1 id="doneTitle">Μια στιγμή…</h1>
+  <p class="sub" id="doneText">Επιβεβαιώνουμε την πληρωμή σου.</p>
+  <button type="button" class="pay hide" id="resumeBtn">Ολοκλήρωσε την πληρωμή · 19,99€</button>
+  <p class="fine hide" id="doneFine">Αν ο παραλήπτης δεν βρει το email, να κοιτάξει στα Ανεπιθύμητα ή στις Προωθήσεις.</p>
+</main>
+
+<!-- Ο παραλήπτης ανοίγει το δώρο -->
+<main class="wrap hide" id="openView">
+  <div class="eyebrow">Ένα δώρο για σένα</div>
+  <h1 id="openTitle">Κάποιος που σε αγαπά σου χάρισε έναν χρησμό</h1>
+  <div class="msg hide" id="openMsg"></div>
+  <p class="sub" id="openText" style="margin-top:18px"></p>
+  <div class="tools hide" id="toolList"></div>
+  <button type="button" class="pay" id="openBtn">Ξεκίνα τον χρησμό σου</button>
+  <ol class="steps" id="openSteps">
+    <li>Γράφεις τα στοιχεία της γέννησής σου.</li>
+    <li>Διαβάζεις την αρχή του χρησμού.</li>
+    <li>Πατάς «Άνοιξε το δώρο σου» και διαβάζεις ολόκληρο τον χρησμό, χωρίς πληρωμή.</li>
+  </ol>
+  <div class="err" id="openErr"></div>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var ev = function (e) { try { if (window.manteioEvent) manteioEvent(e); } catch (x) {} };
+  function show(id) { ["buyView", "doneView", "openView"].forEach(function (v) { $(v).classList.toggle("hide", v !== id); }); }
+  function err(el, t) { el.textContent = t; el.style.display = t ? "block" : "none"; }
+  var athens = function (d) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(d); };
+  var dayLabel = function (d) { var p = d.split("-"); return (+p[2]) + "/" + (+p[1]); };
+
+  // Πληρωμή: το κοινό παράθυρο (κάρτα ή IRIS) ανοίγει μόνο του από το pay-choice.js.
+  function pay(id, btn) {
+    var orig = btn.textContent;
+    btn.textContent = "Μεταφορά στην ασφαλή πληρωμή..."; btn.style.pointerEvents = "none";
+    return fetch("/.netlify/functions/create-checkout", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tool: "doro", reading_id: id, returnUrl: location.origin + "/doro?buy=" + id, src: window.manteioSource ? window.manteioSource() : "" }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!d.url) throw new Error("no url"); location.href = d.url; })
+      .catch(function () { btn.textContent = orig; btn.style.pointerEvents = "auto"; err($("err"), "Κάτι πήγε στραβά με την πληρωμή, δοκίμασε ξανά."); });
+  }
+
+  /* ---------- Αγορά ---------- */
+  var today = athens(new Date());
+  $("day").min = today; $("day").max = athens(new Date(Date.now() + 90 * 86400000));
+  $("message").addEventListener("input", function () { $("cnt").textContent = this.value.length; });
+  document.querySelectorAll("input[name=when]").forEach(function (r) { r.addEventListener("change", function () { $("dateBox").style.display = this.value === "day" && this.checked ? "block" : "none"; }); });
+  $("anon").addEventListener("change", function () { $("fromName").disabled = this.checked; });
+  var giftId = null;
+  $("unlockBtn").addEventListener("click", function () {
+    err($("err"), "");
+    var whenV = document.querySelector("input[name=when]:checked").value;
+    if (whenV === "day" && !$("day").value) return err($("err"), "Διάλεξε τη μέρα που θα σταλεί το δώρο.");
+    var body = { action: "create", tool: $("tool").value, toName: $("toName").value, toEmail: $("toEmail").value, message: $("message").value,
+      fromName: $("fromName").value, anon: $("anon").checked, when: whenV === "day" ? $("day").value : "now", buyerEmail: $("buyerEmail").value,
+      src: window.manteioSource ? window.manteioSource() : "" };
+    var btn = this;
+    ev("doro-agora:" + body.tool);
+    // Αν πάτησε ξανά χωρίς να αλλάξει τίποτα, κρατάμε το ίδιο δώρο.
+    var key = JSON.stringify(body);
+    if (giftId && btn.getAttribute("data-k") === key) return pay(giftId, btn);
+    fetch("/api/doro", { method: "POST", headers: { "Content-Type": "application/json" }, body: key })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.id) return err($("err"), d.error || "Κάτι πήγε στραβά, δοκίμασε ξανά.");
+        giftId = d.id; btn.setAttribute("data-k", key);
+        pay(d.id, btn);
+      }).catch(function () { err($("err"), "Κάτι πήγε στραβά, δοκίμασε ξανά."); });
+  });
+
+  /* ---------- Μετά την πληρωμή ή συνέχεια αγοράς ---------- */
+  var buy = q.get("buy"), sid = q.get("session_id");
+  if (buy) {
+    show("doneView");
+    if (sid) {
+      var tries = 0;
+      (function confirm() {
+        fetch("/api/doro", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "confirm", id: buy, session_id: sid }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d.ok) { if (++tries < 5) return setTimeout(confirm, 2500); $("doneTitle").textContent = "Η πληρωμή δεν επιβεβαιώθηκε ακόμα"; $("doneText").textContent = "Αν χρεώθηκες, μην ανησυχείς: το δώρο θα σταλεί αυτόματα μόλις την επιβεβαιώσει η τράπεζα. Για οτιδήποτε, γράψε μας στο Instagram (to_manteio)."; return; }
+            ev("doro-pliromi");
+            $("doneTitle").textContent = "Το δώρο σου είναι έτοιμο";
+            $("doneText").textContent = d.when === "now"
+              ? "Ο/Η " + d.toName + " μόλις πήρε στο email του/της το δώρο σου, μαζί με το μήνυμά σου. Σου στείλαμε κι εσένα επιβεβαίωση."
+              : "Ο/Η " + d.toName + " θα πάρει το δώρο σου στις " + dayLabel(d.when) + ", στις 9 το πρωί. Σου στείλαμε επιβεβαίωση, και θα σου γράψουμε ξανά όταν σταλεί.";
+            $("doneFine").classList.remove("hide");
+            try { history.replaceState(null, "", "/doro?buy=" + buy); } catch (e) {}
+          }).catch(function () { if (++tries < 5) setTimeout(confirm, 2500); });
+      })();
+    } else {
+      fetch("/api/doro?buy=" + encodeURIComponent(buy)).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.status === "paid") { $("doneTitle").textContent = "Αυτό το δώρο έχει ήδη πληρωθεί"; $("doneText").textContent = "Θα φτάσει στον/στην " + d.toName + " όπως το όρισες."; return; }
+        if (!d.id) { show("buyView"); return; }
+        $("doneTitle").textContent = "Το δώρο σου για τον/την " + d.toName + " περιμένει";
+        $("doneText").textContent = "Τα στοιχεία και το μήνυμά σου είναι κρατημένα. Χρειάζεται μόνο η πληρωμή.";
+        var ob = $("unlockBtn"); if (ob) ob.id = "unlockBtnBuy"; var rb = $("resumeBtn"); rb.classList.remove("hide"); rb.id = "unlockBtn";
+        rb.onclick = function () { pay(d.id, rb); };
+      }).catch(function () { show("buyView"); });
+    }
+  }
+
+  /* ---------- Ο παραλήπτης ---------- */
+  var code = (q.get("c") || "").toUpperCase();
+  if (code) {
+    show("openView");
+    ev("doro-email-anoigma");
+    fetch("/api/doro?c=" + encodeURIComponent(code)).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { $("openTitle").textContent = "Δεν βρήκαμε αυτό το δώρο"; $("openText").textContent = d.error || ""; $("openBtn").classList.add("hide"); $("openSteps").classList.add("hide"); return; }
+      $("openTitle").textContent = d.toName + ", κάποιος που σε αγαπά σου χάρισε έναν χρησμό";
+      if (d.message) {
+        $("openMsg").textContent = d.message;
+        var f = document.createElement("div"); f.className = "from"; f.textContent = d.from || "Κάποιος που σε αγαπά"; $("openMsg").appendChild(f);
+        $("openMsg").classList.remove("hide");
+      }
+      var chosen = d.tool !== "any" ? d.tool : "";
+      if (d.used && d.usedPath) {
+        $("openText").textContent = "Ο χρησμός σου έχει ήδη ανοίξει. Μπορείς να τον ξαναδιαβάσεις όποτε θέλεις.";
+        $("openSteps").classList.add("hide");
+        $("openBtn").textContent = "Διάβασε τον χρησμό σου";
+        $("openBtn").onclick = function () { location.href = d.usedPath + "?rid=" + encodeURIComponent(d.usedReading) + "&session_id=gf_" + code; };
+        return;
+      }
+      if (chosen) {
+        $("openText").textContent = "Το δώρο σου είναι ο χρησμός «" + d.toolTitle + "», γραμμένος πάνω στον δικό σου γενέθλιο χάρτη.";
+      } else {
+        $("openText").textContent = "Διάλεξε ποιον χρησμό θέλεις. Γράφεται πάνω στον δικό σου γενέθλιο χάρτη.";
+        var tl = $("toolList"); tl.classList.remove("hide");
+        Object.keys(d.tools).forEach(function (k, i) {
+          var l = document.createElement("label"), inp = document.createElement("input");
+          inp.type = "radio"; inp.name = "gt"; inp.value = k; if (!i) inp.checked = true;
+          l.appendChild(inp); l.appendChild(document.createTextNode(d.tools[k].title)); tl.appendChild(l);
+        });
+      }
+      $("openBtn").onclick = function () {
+        var t = chosen || (document.querySelector("input[name=gt]:checked") || {}).value;
+        if (!t || !d.tools[t]) return err($("openErr"), "Διάλεξε χρησμό.");
+        try { localStorage.setItem("manteio_gift", JSON.stringify({ c: code, t: t, ts: Date.now() })); } catch (e) {}
+        ev("doro-xekina:" + t);
+        location.href = d.tools[t].path + "?utm_source=doro&utm_campaign=doro";
+      };
+    }).catch(function () { $("openTitle").textContent = "Κάτι πήγε στραβά"; $("openText").textContent = "Δοκίμασε ξανά σε λίγο."; });
+  }
+})();
+</script>
+</body>
+</html>

@@ -49,7 +49,7 @@
     document.head.appendChild(s);
   }
   // Τι αγοράζει και πόσο κοστίζει, για να το βλέπει μέσα στο παράθυρο πληρωμής.
-  var NAMES = { xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", erotas: "Θα γνωρίσω τον έρωτα της ζωής μου το 2027;", epistrofi: "Θα επιστρέψει;", agapi: "Με σκέφτεται ακόμα;", alitheia: "Μου κρύβει κάτι;", oikonomika: "Το οικονομικό σου μέλλον",
+  var NAMES = { doro: "Χάρισε έναν χρησμό", xanakerdise: "Πώς ξανακερδίζεις κάποιον που πλήγωσες", erotas: "Θα γνωρίσω τον έρωτα της ζωής μου το 2027;", epistrofi: "Θα επιστρέψει;", agapi: "Με σκέφτεται ακόμα;", alitheia: "Μου κρύβει κάτι;", oikonomika: "Το οικονομικό σου μέλλον",
     symvatotita: "Ταιριάζετε; Η Συναστρία σας", gamos: "Θα παντρευτούμε;", erotima: "Η δική σου ερώτηση", numerology: "Ο Χρησμός της Αριθμολογίας", taro: "Το Τρίφυλλο Ταρώ", xartis_plus: "Ο Γενέθλιος Χάρτης σου και πρόβλεψη 12 μηνών", imerologio: "Οι καλές σου μέρες του 2027", tyxeres: "Οι τυχερές μέρες της εβδομάδας" };
   var QUESTION_TOOLS = /^(epistrofi|agapi|alitheia|oikonomika|symvatotita|gamos|erotima|numerology|taro|xanakerdise|erotas)(_q[23])?$/;
   function isQ1(t) { var m = String(t || "").match(QUESTION_TOOLS); return !!(m && !m[2]); }
@@ -68,7 +68,7 @@
       } else if (tool === "tyxeres") {
         var d2 = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
         price = 999;
-      } else price = { xartis: 6899, xartis_plus: 9899, paidi: 4899 }[tool] || 0;
+      } else price = { xartis: 6899, xartis_plus: 9899, paidi: 4899, doro: 1999 }[tool] || 0;
     }
     return { name: name, price: price ? eur(price) : "" };
   }
@@ -167,12 +167,45 @@
     d.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:99999;max-width:520px;margin:0 auto;background:#3a1420;border:1px solid #e07a8c;border-radius:14px;padding:12px 14px;color:#fff;font:14px/1.45 Inter,Arial,sans-serif";
     d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 15000);
   }
+  // Δώρο: όποιος ήρθε από το /doro με κωδικό δώρου, στο ίδιο εργαλείο, ανοίγει τον χρησμό χωρίς πληρωμή.
+  var GIFT_PATHS = { "/epistrofi": "epistrofi", "/agapi": "agapi", "/alitheia": "alitheia", "/symvatotita": "symvatotita", "/gamos": "gamos", "/erotas": "erotas",
+    "/oikonomika": "oikonomika", "/erotima": "erotima", "/arithmologia": "numerology", "/numerology": "numerology", "/taro": "taro" };
+  function giftFor(tool) {
+    try {
+      var g = JSON.parse(localStorage.getItem("manteio_gift") || "null");
+      if (g && /^[A-HJ-NP-Z2-9]{12}$/.test(g.c || "") && g.t === tool && Date.now() - (g.ts || 0) < 90 * 86400000) return g;
+    } catch (e) {}
+    return null;
+  }
+  try {
+    var pageTool = GIFT_PATHS[location.pathname.replace(/\.html$/, "").replace(/-tool-agora$/, "")];
+    if (pageTool && giftFor(pageTool)) {
+      var gTries = 0, gIv = setInterval(function () {
+        if (++gTries > 900) { clearInterval(gIv); return; }
+        var ub = document.getElementById("unlockBtn");
+        if (!ub || ub.offsetParent === null || ub.getAttribute("data-gift")) return;
+        ub.setAttribute("data-gift", "1");
+        ub.textContent = "Άνοιξε το δώρο σου";
+        var note = document.createElement("div");
+        note.style.cssText = "max-width:360px;margin:4px auto 12px;text-align:center;font:600 15px/1.5 Inter,Arial,sans-serif;color:#B08A3E";
+        note.textContent = "Αυτός ο χρησμός σού είναι δώρο. Δεν πληρώνεις τίποτα.";
+        ub.parentNode.insertBefore(note, ub);
+      }, 1000);
+    }
+  } catch (e) {}
+
   var of = window.fetch;
   if (of) window.fetch = function (u, opts) {
     try {
       var url = typeof u === "string" ? u : (u && u.url) || "";
       if (/create-checkout/.test(url) && opts && typeof opts.body === "string") {
         var b = JSON.parse(opts.body);
+        var gf = !b.provider && giftFor(b.tool);
+        if (gf && b.returnUrl) {
+          try { if (window.manteioEvent) manteioEvent("doro-anoigma:" + b.tool); } catch (e) {}
+          var gru = b.returnUrl; location.href = gru + (gru.indexOf("?") >= 0 ? "&" : "?") + "session_id=gf_" + gf.c;
+          return new Promise(function () {});
+        }
         if (!b.provider && (ready || isQ1(b.tool))) {
           var self = this;
           return choose(b.tool).then(function (p) {
