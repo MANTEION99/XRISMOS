@@ -416,6 +416,11 @@ export async function verifyStripeSession(sessionId, tool, readingId) {
     const { claimCredit } = await import("./eklektoi.mjs");
     return claimCredit(sessionId, tool, readingId);
   }
+  // Δώρο: ο κωδικός που χάρισε κάποιος άλλος, χωρίς πληρωμή από τον παραλήπτη.
+  if (/^gf_[A-HJ-NP-Z2-9]{12}$/.test(String(sessionId || ""))) {
+    const { claimGift } = await import("./doro.mjs");
+    return claimGift(sessionId, tool, readingId);
+  }
   if (/^vv_/.test(String(sessionId || ""))) {
     const { vivaSession } = await import("./viva.mjs");
     const v = await vivaSession(sessionId, tool, readingId);

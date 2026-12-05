@@ -18,7 +18,7 @@ export default async () => {
     for (const d of docs) {
       if (granted + extended >= PER_RUN) break;
       const sid = String(d.paidSession || "");
-      if (!/^(cs|vv)_[A-Za-z0-9_]+$/.test(sid) || /^cs_test_/.test(sid)) continue;
+      if (!/^(cs|vv|gf)_[A-Za-z0-9_]+$/.test(sid) || /^cs_test_/.test(sid)) continue;
       const email = String(d.email || "").trim().toLowerCase();
       if (!email || ADMIN.test(email)) continue;
       const tool = d.tool || "epistrofi";

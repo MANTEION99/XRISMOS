@@ -41,7 +41,9 @@ const PRODUCTS = {
   imerologio: { name: "Οι καλές σου μέρες του 2027, προσωπικό ημερολόγιο", price: 4899 },
   paidi: { name: "Ο χάρτης του παιδιού ή του εγγονιού", price: 4899 },
   // Η τιμή ορίζεται τη στιγμή της πληρωμής: 2,99€ ως και τις 2/12/2026, μετά 4,99€.
-  tyxeres: { name: "Οι τυχερές μέρες της εβδομάδας", price: 999 }
+  tyxeres: { name: "Οι τυχερές μέρες της εβδομάδας", price: 999 },
+  // Δώρο: ένας χρησμός για κάποιον άλλον. Το reading_id είναι το id του δώρου.
+  doro: { name: "Χάρισε έναν χρησμό", price: 1999 }
 };
 
 // Ίδιος κανόνας με το netlify/lib/imerologio.mjs (priceNow).
@@ -183,7 +185,9 @@ exports.handler = async function (event) {
       // χρησμός γραφτεί ολόκληρος. Αν δεν γραφτεί, η δέσμευση ακυρώνεται και η πελάτισσα δεν χρεώνεται.
       // Το ίδιο και για την 2η/3η ερώτηση της Επιστροφής: χρέωση μόνο όταν δοθεί απάντηση.
       // Το ημερολόγιο και οι τυχερές μέρες είναι έτοιμα από πριν, οπότε χρεώνονται κανονικά, χωρίς δέσμευση.
-      ...(((reading_id && tool !== "imerologio" && tool !== "tyxeres") || tool === "epistrofi_q2" || tool === "epistrofi_q3") ? { payment_intent_data: { capture_method: "manual", metadata } } : {})
+      ...(((reading_id && tool !== "imerologio" && tool !== "tyxeres" && tool !== "doro") || tool === "epistrofi_q2" || tool === "epistrofi_q3") ? { payment_intent_data: { capture_method: "manual", metadata } } : {}),
+      // Δώρο: χρεώνεται κανονικά. Τα στοιχεία μπαίνουν και στην πληρωμή, για να βρεθεί αν ο αγοραστής δεν γυρίσει στο site.
+      ...(tool === "doro" ? { payment_intent_data: { metadata } } : {})
     });
 
     const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {

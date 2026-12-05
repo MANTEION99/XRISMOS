@@ -44,6 +44,8 @@ export function pickCandidates(docs, { now = Date.now(), days = 3, sent = new Se
   for (const d of docs) {
     if (!d || !d.id || !d.email || /pliromes2021/i.test(d.email)) continue;
     if (d.kind && d.kind !== "main") continue;
+    // Όσοι ήρθαν με δώρο (src «doro») δεν πρέπει να πληρώσουν: δεν τους στέλνουμε δεύτερη ευκαιρία.
+    if (/^doro/.test(String(d.src || ""))) continue;
     const tool = toolOf(d);
     if (!PATHS[tool] || isPaid(d)) continue;
     // Τυχερές μέρες: δεν έχουν κείμενο δωρεάν απάντησης· έχουν νόημα μόνο όσο δεν έχει τελειώσει η εβδομάδα τους.
