@@ -27,7 +27,7 @@ const DESCRIBE = `Είσαι έμπειρη καφεμάντισσα. Σου δ�
  "shapes": [{"shape": "τι σχήμα, π.χ. πουλί, δρόμος, καρδιά, ψάρι, δαχτυλίδι, φίδι, σπίτι, βουνό, μάτι, πρόσωπο, γράμμα Μ", "where": "χείλος | τοιχώματα | πάτος | κοντά στο χερούλι | πιατάκι", "side": "δεξιά | αριστερά | απέναντι από το χερούλι | ", "size": "μικρό | μεσαίο | μεγάλο", "clear": "καθαρό | αχνό"}]}
 Δώσε από 4 έως 10 σχήματα αν το φλιτζάνι διαβάζεται. Όλα τα κείμενα στα ελληνικά.`;
 
-async function callOnce(model, content) {
+export async function callOnce(model, content) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },

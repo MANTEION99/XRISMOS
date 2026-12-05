@@ -8,6 +8,7 @@ import { TOOLS, isTool, computeData, publicData, teaserPromptFor, firstFor, XANA
 
 import { oracleStore, emailsStore } from "../lib/oracle-store.mjs";
 import { describeCup, parseImages, TOPICS as CUP_TOPICS } from "../lib/flytzani.mjs";
+import { describePalm, HANDS } from "../lib/palami.mjs";
 
 const clip = (v, n) => String(v || "").trim().slice(0, n);
 const nameCase = (v) => clip(v, 60).replace(/(^|\s)(\S)/g, (m, sp, c) => sp + c.toLocaleUpperCase("el"));
@@ -82,7 +83,15 @@ export default async (req) => {
     p.situation = `μοτίβο ${MOTIVO.area[p.area]} · ${p.what === "allo" ? `άλλο: ${p.whatOther}` : opts[p.what]}`;
   }
   // Το φλιτζάνι: θέμα και φωτογραφίες (δεν αποθηκεύονται).
-  const cupImages = tool === "flytzani" ? parseImages(b.images) : [];
+  const cupImages = tool === "flytzani" || tool === "palami" ? parseImages(b.images) : [];
+  // Η παλάμη: θέμα, ποιο χέρι γράφει και φωτογραφίες (δεν αποθηκεύονται).
+  if (tool === "palami") {
+    p.topic = Object.prototype.hasOwnProperty.call(CUP_TOPICS, b.topic) ? b.topic : "genika";
+    p.hand = Object.prototype.hasOwnProperty.call(HANDS, b.hand) ? b.hand : "dexi";
+    p.otherHand = cupImages.length > 1;
+    if (!cupImages.length) return json(400, { error: "Ανέβασε μια φωτογραφία από την παλάμη σου." });
+    p.situation = `παλάμη · ${HANDS[p.hand]} · ${CUP_TOPICS[p.topic]}`;
+  }
   if (tool === "flytzani") {
     p.topic = Object.prototype.hasOwnProperty.call(CUP_TOPICS, b.topic) ? b.topic : "genika";
     if (!cupImages.length) return json(400, { error: "Ανέβασε μια φωτογραφία από το εσωτερικό του φλιτζανιού σου." });
@@ -93,7 +102,7 @@ export default async (req) => {
 
   // Έλεγχος στοιχείων ανά εργαλείο.
   if (!p.name1) return json(400, { error: t.child ? "Γράψε το όνομα του παιδιού." : "Γράψε το όνομά σου." });
-  if (t.kind !== "taro" && t.kind !== "flytzani" && !dateOk(p.dob1)) return json(400, { error: t.child ? "Γράψε την ημερομηνία γέννησης του παιδιού." : "Γράψε την ημερομηνία γέννησής σου." });
+  if (t.kind !== "taro" && t.kind !== "flytzani" && t.kind !== "palami" && !dateOk(p.dob1)) return json(400, { error: t.child ? "Γράψε την ημερομηνία γέννησης του παιδιού." : "Γράψε την ημερομηνία γέννησής σου." });
   if (t.child && p.dob1 > new Date().toISOString().slice(0, 10)) return json(400, { error: "Η ημερομηνία γέννησης δεν μπορεί να είναι στο μέλλον." });
   if (t.kind === "astro2" && !p.name2 && !t.optionalName2) return json(400, { error: "Γράψε και το όνομα του άλλου προσώπου." });
   if (t.needDob2 && !dateOk(p.dob2)) return json(400, { error: "Χρειάζεται και η ημερομηνία γέννησης του άλλου προσώπου." });
@@ -126,6 +135,11 @@ export default async (req) => {
       const cup = await describeCup(cupImages);
       if (!cup.ok) return json(422, { error: cup.reason || "Η φωτογραφία δεν φαίνεται καθαρά. Τράβηξε μια άλλη, από πάνω, με καλό φως, να φαίνεται όλο το εσωτερικό του φλιτζανιού.", retake: true });
       data = { cup };
+    } else if (tool === "palami") {
+      // Όπως στο φλιτζάνι: η φωτογραφία διαβάζεται μία φορά και πετιέται.
+      const palm = await describePalm(cupImages);
+      if (!palm.ok) return json(422, { error: palm.reason || "Οι γραμμές δεν φαίνονται καθαρά. Τράβηξε μια άλλη φωτογραφία, με την παλάμη ανοιχτή, από κοντά και με καλό φως.", retake: true });
+      data = { palm };
     } else data = await computeData(tool, p);
   } catch (e) {
     console.error(e);
