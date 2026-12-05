@@ -20,7 +20,7 @@ const json = (status, body, extra = {}) => new Response(JSON.stringify(body), {
 
 const TOOL_NAMES = {
   epistrofi: "Η Επιστροφή της Χαμένης Αγάπης", erotima: "Ρώτα το Μαντείο", agapi: "Ο Χρησμός της Αγάπης",
-  alitheia: "Ο Χρησμός της Αλήθειας", symvatotita: "Ταιριάζετε;", xanakerdise: "Πώς ξανακερδίζεις κάποιον", erotas: "Ο έρωτας της ζωής μου", minima: "Να του/της στείλω μήνυμα;", oneiro: "Ονειροκρίτης", flytzani: "Το φλιτζάνι σου", motivo: "Γιατί μου ξανασυμβαίνει το ίδιο;", gamos: "Θα παντρευτούμε;", oikonomika: "Οικονομική Αρχή",
+  alitheia: "Ο Χρησμός της Αλήθειας", symvatotita: "Ταιριάζετε;", xanakerdise: "Πώς ξανακερδίζεις κάποιον", erotas: "Ο έρωτας της ζωής μου", minima: "Να του/της στείλω μήνυμα;", oneiro: "Ονειροκρίτης", flytzani: "Το φλιτζάνι σου", motivo: "Γιατί μου ξανασυμβαίνει το ίδιο;", naioxi: "Ναι ή όχι;", gamos: "Θα παντρευτούμε;", oikonomika: "Οικονομική Αρχή",
   numerology: "Αριθμολογία", taro: "Το Τρίφυλλο Ταρώ", oroskopos: "Δωρεάν Ωροσκόπος"
 };
 
