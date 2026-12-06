@@ -131,6 +131,23 @@ function offlineLookup(text, tries) {
     const r = rows[0];
     return { name: r[0], country: r[1], lat: r[2], lon: r[3], tzName: DATA.tz[r[4]], source: "local" };
   }
+  // Ο κόσμος γράφει και «Ρόδο», «Βόλου», «Λάρισας», «Κω»: δοκιμάζουμε και την ονομαστική.
+  if (!tries.__case) {
+    const alt = [];
+    for (const t of tries) {
+      const f = fold(t);
+      if (!/^[α-ω ]+$/.test(f) || f.length < 2) continue;
+      if (/ο$/.test(f)) alt.push(f + "σ");
+      if (/ου$/.test(f)) alt.push(f.slice(0, -2) + "οσ", f.slice(0, -2) + "ο");
+      if (/ασ$/.test(f)) alt.push(f.slice(0, -1));
+      if (/ησ$/.test(f)) alt.push(f.slice(0, -1));
+      if (/ων$/.test(f)) alt.push(f.slice(0, -2) + "α", f.slice(0, -2) + "εσ");
+      if (/ω$/.test(f)) alt.push(f + "σ");
+      if (/α$/.test(f)) alt.push(f + "σ");
+      if (/η$/.test(f)) alt.push(f + "σ");
+    }
+    if (alt.length) { alt.__case = true; return offlineLookup(text, alt); }
+  }
   return null;
 }
 
