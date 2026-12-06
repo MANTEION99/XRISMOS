@@ -3,7 +3,7 @@
 // Ξαναελέγχει την πληρωμή, γιατί η διεύθυνση είναι δημόσια. Χρεώνει οριστικά μόνο στο τέλος.
 
 import { verifyStripeSession, capturePayment, streamClaude } from "../lib/epistrofi-common.mjs";
-import { TOOLS, fullPromptFor, questionPromptFor, paidToolsFor, natalChapterPrompt, addSolar } from "../lib/oracle-tools.mjs";
+import { TOOLS, fullPromptFor, questionPromptFor, paidToolsFor, natalChapterPrompt, addSolar, stepOf, stepPromptFor } from "../lib/oracle-tools.mjs";
 import { skyScore, scoreRule, fixPct } from "../lib/sky-score.mjs";
 import { chapterList, chapterTitle, CHAPTER_MARK } from "../lib/natal.mjs";
 import { oracleStore } from "../lib/oracle-store.mjs";
@@ -15,7 +15,7 @@ const REDIRECT = /\[\s*ΑΝΑΚΑΤΕΥΘΥΝΣΗ\s*\]/;
 async function verifyAny(sessionId, reading, readingId) {
   for (const tool of paidToolsFor(reading)) {
     const s = await verifyStripeSession(sessionId, tool, readingId);
-    if (s) return s;
+    if (s) { s.paidTool = tool; return s; }
   }
   return null;
 }
@@ -37,21 +37,25 @@ export default async (req) => {
   const piId = session.payment_intent && (session.payment_intent.id || session.payment_intent);
 
   const isQuestion = reading.kind === "question";
+  // Η σκάλα των Οικονομικών: ποιο σκαλί πληρώθηκε (s1, s2, s3) ή null για τον ολόκληρο χρησμό.
+  const step = stepOf(reading, session.paidTool);
   if ((reading.tool === "xartis" || reading.tool === "paidi") && !isQuestion) {
     return natalGenerate({ reading, readings, readingId, sessionId, genId, session, piId });
   }
-  const prompt = isQuestion
+  const prompt = step
+    ? stepPromptFor(reading.tool, reading.inputs, reading.data, reading.kind === "step" ? (reading.rootTeaser || "") : (reading.teaser || ""), reading.previous || [], step)
+    : isQuestion
     ? questionPromptFor(reading.tool, reading.inputs, reading.data, reading.previous || [], reading.question, reading.stage)
     : fullPromptFor(reading.tool, reading.inputs, reading.data, reading.teaser || "", reading.first || null);
   // Η βάση του ποσοστού από τους χάρτες, μόνο για τα εργαλεία που δίνουν ποσοστό (όχι στις 2η και 3η ερώτηση).
   let score = null;
-  if (!isQuestion && TOOLS[reading.tool] && TOOLS[reading.tool].pctLabel && reading.data && reading.data.charts) {
+  if (!isQuestion && !step && TOOLS[reading.tool] && TOOLS[reading.tool].pctLabel && reading.data && reading.data.charts) {
     try { score = skyScore(reading.tool, reading.inputs, reading.data.charts); } catch (e) { console.error("[score]", e.message); }
   }
   const promptFull = prompt + scoreRule(score);
-  const maxTokens = isQuestion ? 1500 : 5000;
+  const maxTokens = step === "s1" ? 700 : step === "s2" ? 1500 : step === "s3" ? 3500 : isQuestion ? 1500 : 5000;
   // Οι απαντήσεις σε ερωτήσεις είναι σύντομες (και η ανακατεύθυνση ακόμα πιο σύντομη), οπότε εκεί δεν ζητάμε ελάχιστο μήκος.
-  const minWords = isQuestion ? 0 : 380;
+  const minWords = step === "s1" ? 0 : step === "s2" ? 160 : step === "s3" ? 300 : isQuestion ? 0 : 380;
 
   const rawPrefix = reading.partial || "";
   const cut = Math.max(rawPrefix.lastIndexOf("."), rawPrefix.lastIndexOf("!"), rawPrefix.lastIndexOf(";"), rawPrefix.lastIndexOf("]"));
@@ -113,7 +117,7 @@ export default async (req) => {
     }
 
     await readings.setJSON(readingId, {
-      ...reading, full, partial: null, paidSession: sessionId, textFixes: fixes, textChecks: checks,
+      ...reading, ...(step && reading.kind !== "step" ? { variant: session.paidTool } : {}), full, partial: null, paidSession: sessionId, textFixes: fixes, textChecks: checks,
       paidAt: new Date().toISOString(), generatingSince: null, genError: null
     });
     console.log(`[oracle-bg] ${reading.tool}/${reading.stage} done words=${full.split(/\s+/).length}`);

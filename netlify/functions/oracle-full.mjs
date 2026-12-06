@@ -17,7 +17,7 @@ const MAX_ATTEMPTS = 6;
 async function verifyAny(sessionId, reading) {
   for (const tool of paidToolsFor(reading)) {
     const s = await verifyStripeSession(sessionId, tool, reading.id);
-    if (s) return s;
+    if (s) { s.paidTool = tool; return s; }
   }
   return null;
 }
@@ -38,7 +38,10 @@ export default async (req) => {
   const base = {
     teaser: reading.teaser || "", question: reading.question || "",
     data: publicData(reading.tool, reading.data), tool: reading.tool, stage: reading.stage || "q1",
-    rootId: reading.rootId || reading.id
+    rootId: reading.rootId || reading.id,
+    // Η σκάλα των Οικονομικών: ποιο σκαλί είναι αυτό και τι έχει ήδη διαβάσει.
+    kind: reading.kind || "main", variant: reading.variant || "",
+    ...(reading.kind === "step" ? { prev: reading.previous || [], rootTeaser: reading.rootTeaser || "" } : {})
   };
 
   if (reading.released) return json(200, { ...base, status: "released", text: "" });
@@ -51,7 +54,7 @@ export default async (req) => {
     reading.firstPaidAt = reading.firstPaidAt || Date.now();
     // Η πληρωμή κρατιέται αμέσως, ώστε και η «ανακατεύθυνση» να γνωρίζει την πληρωμή.
     reading.paidSession = sessionId;
-    reading.variant = paid.metadata && paid.metadata.tool;
+    reading.variant = paid.paidTool || (paid.metadata && paid.metadata.tool);
     await readings.setJSON(readingId, reading);
   }
 

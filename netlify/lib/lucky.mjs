@@ -103,6 +103,8 @@ const cap = (s) => s.charAt(0).toLocaleUpperCase("el") + s.slice(1);
 export async function luckyFor(reading, store, key) {
   if (!reading || reading.lucky !== undefined) return reading ? reading.lucky : null;
   if (!CFG[reading.tool] || (reading.stage && reading.stage !== "q1")) return null;
+  // Η τυχερή μέρα δίνεται μόνο με τον ολόκληρο χρησμό, όχι με τη σύντομη απάντηση της σκάλας (4,99€).
+  if (/_s\d$/.test(String(reading.variant || ""))) return null;
   const p = reading.inputs || {};
   let lucky = null;
   try {
