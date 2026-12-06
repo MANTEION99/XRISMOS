@@ -33,8 +33,16 @@
     d.textContent = "100% βασισμένο στην αστρολογία: πλανήτες, οίκοι, όψεις και διελεύσεις, υπολογισμένα πάνω στον πραγματικό ουρανό.";
     sn.parentNode.insertBefore(d, sn.nextSibling);
   }
+  // Σταθερή σελίδα όσο γράφεται η απάντηση (CLS): ο χώρος της κρατά ύψος μιας οθόνης από την αρχή,
+  // ώστε ό,τι είναι από κάτω να μη σπρώχνεται μπροστά στα μάτια της, και χωρίς κέρσορα που πηδάει γραμμή.
+  function steady() {
+    if (!document.getElementById("result") || document.getElementById("mcls")) return;
+    var st = document.createElement("style"); st.id = "mcls";
+    st.textContent = "#result .reading.typing,#loading.show{min-height:calc(100vh - 40px);min-height:calc(100svh - 40px)}.typing::after{content:none!important}";
+    document.head.appendChild(st);
+  }
   function start() {
-    add(); disc(); astroLine();
+    add(); disc(); astroLine(); steady();
     var r = document.getElementById("result");
     if (r && window.MutationObserver) new MutationObserver(function () { if (!document.getElementById("mdisc")) disc(); else if (r.lastElementChild && r.lastElementChild.id !== "mdisc") r.appendChild(document.getElementById("mdisc")); }).observe(r, { childList: true });
   }
