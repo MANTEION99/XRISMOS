@@ -18,8 +18,9 @@ const PAGE_OF = { tyxeres: "tyxeres-meres", naioxi: "nai-oxi", oroskoposplus: "o
 function splitTool(tool) {
   const t = String(tool || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
   const m = /^(.*)_q([23])$/.exec(t);
-  const base = m ? m[1] : t;
-  return { page: PAGE_OF[base] || base || "agnosti", stage: m ? "q" + m[2] : "q1" };
+  const sm = /^(.*)_(s[123])$/.exec(t);   // η σκάλα των Οικονομικών
+  const base = m ? m[1] : sm ? sm[1] : t;
+  return { page: PAGE_OF[base] || base || "agnosti", stage: m ? "q" + m[2] : sm ? sm[2] : "q1" };
 }
 
 // Αλλαγή στη μέρα της μέτρησης, με προστασία όταν γράφουν δύο ταυτόχρονα.

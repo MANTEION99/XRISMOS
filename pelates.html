@@ -10,7 +10,7 @@
 const $=id=>document.getElementById(id); let K=""; try{K=sessionStorage.getItem("ek_k")||""}catch(e){}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cap=s=>{s=String(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):""};
-const TT={q2:"2η ερώτηση",q3:"3η ερώτηση"};
+const TT={q2:"2η ερώτηση",q3:"3η ερώτηση",s1:"σύντομη 4,99€",s2:"συνέχεια +5€",s3:"συνέχεια +10€"};
 const pre=t=>`<div style="white-space:pre-wrap;background:#f1f4f7;color:#1a1a1a;border:1px solid #dde3ea;border-radius:8px;padding:8px;margin-top:6px;font-size:14px;max-height:260px;overflow:auto">${esc(t)}</div>`;
 const row=(l,v)=>v?`<div><span class="m">${l}:</span> ${esc(v)}</div>`:"";
 async function search(q){$("sm").textContent="Φορτώνει...";$("sr").innerHTML="";
@@ -20,7 +20,7 @@ async function search(q){$("sm").textContent="Φορτώνει...";$("sr").inner
   const isPaid=x=>!!(x.paid||x.viva.some(o=>o.paid));
   d.list.sort((a,b)=>(isPaid(b)-isPaid(a))||(Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0)));
   $("sr").innerHTML=d.list.map(x=>{const vpaid=x.viva.some(o=>o.paid);const paid=x.paid||vpaid;const bad=paid&&!x.full;
-  return `<div class="c" style="${bad?"border-color:#f0a0ac":""}"><div class="n">${esc(x.title)}${x.kind==="question"?` <span class="m">(${TT[x.stage]||"ερώτηση"})</span>`:""}</div>
+  return `<div class="c" style="${bad?"border-color:#f0a0ac":""}"><div class="n">${esc(x.title)}${x.kind==="question"||x.kind==="step"||x.stage==="s1"?` <span class="m">(${TT[x.stage]||"ερώτηση"})</span>`:""}</div>
   <div class="m">${new Date(x.createdAt).toLocaleString("el-GR")} · <b style="color:${bad?"#f0a0ac":paid?"#9be3b0":"#9C96AE"}">${bad?"Πλήρωσε, χωρίς απάντηση":paid?"Πλήρωσε":"Δωρεάν"}</b></div>
   <div style="margin-top:6px"><b>${esc(x.email)}</b> <button class="s cp" data-t="${esc(x.email)}">Αντιγραφή email</button>${x.reviewLink?` <button class="s cp" data-t="${esc(x.reviewLink)}">Αντιγραφή συνδέσμου κριτικής</button>`:""}</div>
   ${row("Όνομα",cap(x.name1))}${row("Γέννηση",[x.dob1,x.tob1,x.pob1].filter(Boolean).join(" · "))}

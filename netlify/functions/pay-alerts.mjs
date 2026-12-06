@@ -12,10 +12,11 @@ const alerted = () => getStore({ name: "pay-alerts", consistency: "strong" });
 const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const athens = (t) => new Date(t).toLocaleString("el-GR", { timeZone: "Europe/Athens", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 const euro = (c) => (Number(c || 0) / 100).toFixed(2).replace(".", ",") + "€";
-const baseTool = (t) => String(t || "").replace(/_q[23]$/, "");
+const baseTool = (t) => String(t || "").replace(/_q[23]$|_s[123]$/, "");
+const STEP_NAME = { s1: "σύντομη απάντηση 4,99€", s2: "συνέχεια +5€", s3: "συνέχεια +10€" };
 const toolName = (t) => {
-  const b = baseTool(t), m = /_q([23])$/.exec(String(t || ""));
-  return (TITLES[b] || b || "άγνωστο") + (m ? `, ${m[1]}η ερώτηση` : "");
+  const b = baseTool(t), m = /_q([23])$/.exec(String(t || "")), st = /_(s[123])$/.exec(String(t || ""));
+  return (TITLES[b] || b || "άγνωστο") + (m ? `, ${m[1]}η ερώτηση` : "") + (st ? `, ${STEP_NAME[st[1]]}` : "");
 };
 
 async function readingOf(id) {

@@ -14,7 +14,7 @@ export function composePaidEmail(d) {
   const name = capName(d.inputs && d.inputs.name1);
   const q = String(d.question || (d.inputs && d.inputs.question) || "").trim();
   const title = TITLES[tool] || "Ο χρησμός σου";
-  const stage = d.stage === "q2" ? " · 2η ερώτηση" : d.stage === "q3" ? " · 3η ερώτηση" : "";
+  const stage = d.stage === "q2" ? " · 2η ερώτηση" : d.stage === "q3" ? " · 3η ερώτηση" : d.stage === "s2" ? " · τι δείχνει ο χάρτης και πότε" : d.stage === "s3" ? " · ημερομηνίες και καθοδήγηση" : /_s1$/.test(String(d.variant || "")) ? " · η σύντομη απάντηση" : "";
   const subject = "Η Σφραγισμένη Πρόβλεψή σου";
   const greet = name ? `Γεια σου ${name},` : "Γεια σου,";
   const intro = "Αυτή είναι η Σφραγισμένη Πρόβλεψή σου, όπως τη γράψαμε για σένα. Κράτησέ τη, για να τη διαβάζεις όποτε θέλεις.";

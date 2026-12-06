@@ -60,7 +60,7 @@ export default async (req) => {
       const list = found.map(d => {
         const i = d.inputs || {};
         return {
-          rid: d.id, tool: d.tool || "epistrofi", title: TITLES[d.tool || "epistrofi"] || d.tool, kind: d.kind || "main", stage: d.stage || "",
+          rid: d.id, tool: d.tool || "epistrofi", title: TITLES[d.tool || "epistrofi"] || d.tool, kind: d.kind || "main", stage: d.stage || (/_s1$/.test(String(d.variant || "")) ? "s1" : ""),
           createdAt: d.createdAt, email: d.email || "", name1: i.name1 || "", dob1: i.dob1 || "", tob1: i.tob1 || "", pob1: i.pob1 || "",
           name2: i.name2 || "", dob2: i.dob2 || "", tob2: i.tob2 || "", pob2: i.pob2 || "",
           question: d.question || i.question || "", story: i.story || "", situation: d.tool === "oroskoposplus" ? [ascNote(d), i.situation].filter(Boolean).join(" · ") : (i.situation || ""), paid: !!((d.paidSession && !d.redirect) || d.full || d.released),
