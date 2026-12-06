@@ -195,3 +195,18 @@ svg [fill="#D9B25C" i],svg [fill="#d4af37" i],svg [fill="#F6DD8A" i],svg [fill="
 #xmas a > span:last-child{ background:#1f4d3a !important; color:#ffffff !important; border-color:#1f4d3a !important; }
 /* Όσο γράφεται η δωρεάν απάντηση, ό,τι είναι από κάτω της μένει κρυφό και εμφανίζεται μόλις τελειώσει, για να μην πηδάει η σελίδα */
 #teaserText.typing ~ .teaser-note, #teaserText.typing ~ #socialProof, #teaserText.typing ~ .support-line{ display:none !important; }
+
+/* ===== Ύφος Instagram (6/12): ελεφαντόδοντο, χρυσό, σκούρα κουμπιά με χρυσά γράμματα ===== */
+:root{ --ice:#f3eee3; --white:#fbf8f1; --ink-main:#2a2118; --ink-soft:#4a4036; --ink-mute:#6e6456; --hair:#e3d6b8; --accent:#8c6420; --btn:#1f1712; }
+html,body{ background:#f3eee3 radial-gradient(ellipse 120% 60% at 50% 0%,#fbf7ee 0%,#f3eee3 70%) no-repeat !important; }
+a.cta,.cta,.feat a,button,.btn,[class*="btn"]{ background:#1f1712 !important; color:#E2C27A !important; -webkit-text-fill-color:#E2C27A !important; border:1px solid #b8913f !important; border-radius:8px !important; letter-spacing:.04em !important; }
+.sigil-divider .line{ background:linear-gradient(90deg,transparent,#c9a45a) !important; }
+.sigil-divider .line.right{ background:linear-gradient(90deg,#c9a45a,transparent) !important; }
+.feat{ background:#fbf8f1 !important; border:1px solid #e3d6b8 !important; box-shadow:0 6px 22px rgba(90,70,30,.08) !important; }
+.feat img.sym{ display:block; width:84px; height:84px; margin:-4px auto 6px; border-radius:50% !important; }
+.grigores .grwrap{ background:radial-gradient(ellipse at 50% 18%,#3a4f7c 0%,#16223f 45%,#050b18 100%) !important; box-shadow:0 10px 26px rgba(5,11,24,.35) !important; }
+.gr-fast .grwrap{ background:radial-gradient(ellipse at 50% 18%,#a3302a 0%,#6e1514 45%,#240404 100%) !important; }
+.gr-dream .grwrap{ background:radial-gradient(ellipse at 50% 18%,#2f6a52 0%,#0f3a2e 45%,#03110d 100%) !important; }
+.grigores h2{ color:#E2C27A !important; -webkit-text-fill-color:#E2C27A !important; letter-spacing:.02em; }
+.grigores .gr-sub{ color:#efe4c8 !important; }
+.grigores .gr-tile{ background:#fbf8f1 !important; border:1px solid #e3d6b8 !important; }
