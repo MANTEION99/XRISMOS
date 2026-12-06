@@ -2,6 +2,7 @@
    Τα σχόλια του Facebook είναι ΠΡΑΓΜΑΤΙΚΑ σχόλια από τη σελίδα (μόνο μικρό όνομα και αρχικό),
    αυτούσια. Οι κριτικές έρχονται μόνο από πελάτισσες με επιβεβαιωμένη αγορά (/api/reviews). */
 (function () {
+  var PIN = /19 μέρες μετά/;
   var FB_COMMENTS = [
     ['Dimitrios A.', 'Ότι γράφει είναι απλά αλήθεια......!!!'],
     ['Olga K.', 'Αλήθεια κ ικανοποίηση ταυτόχρονα!!!'],
@@ -75,6 +76,8 @@
 
     fetch('/api/reviews').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (!d || !d.count) return;
+      // Η κριτική της Ειρήνης («19 μέρες μετά…») μπαίνει πάντα πρώτη.
+      if (d.items && d.items.length) d.items.sort(function (a, b) { return PIN.test(b.text || '') - PIN.test(a.text || ''); });
       reviewsWrap.appendChild(el('h3', null, 'Τι λένε όσες πήραν τον χρησμό τους'));
       reviewsWrap.appendChild(el('p', 'proof-sub', stars(Math.round(d.avg)) + '  ' + String(d.avg).replace('.', ',') + ' από 5 · ' + d.count + (d.count === 1 ? ' κριτική' : ' κριτικές')));
       var s = el('div', 'proof-strip');
@@ -96,7 +99,7 @@
     var btn = document.getElementById('unlockBtn');
     if (!btn || !d || !d.count || document.getElementById('proofMini')) return;
     var ok = (d.items || []).filter(function (it) { return it.text && it.text.length <= 170 && it.rating >= 4; });
-    var pick = ok.filter(function (it) { return it.t === TOOL; })[0] || ok.filter(function (it) { return it.t && it.t !== 'oroskopos'; })[0] || ok[0];
+    var pick = ok.filter(function (it) { return PIN.test(it.text || ''); })[0] || ok.filter(function (it) { return it.t === TOOL; })[0] || ok.filter(function (it) { return it.t && it.t !== 'oroskopos'; })[0] || ok[0];
     var w = el('div', 'proof-mini'); w.id = 'proofMini';
     w.appendChild(el('div', 'pm-stars', stars(Math.round(d.avg)) + '  ' + String(d.avg).replace('.', ',') + ' από 5 · ' + d.count + (d.count === 1 ? ' κριτική' : ' κριτικές')));
     if (pick) {
