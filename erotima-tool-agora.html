@@ -414,6 +414,29 @@
       </div>
       <div class="field">
         <label for="question">Τι θέλεις να ρωτήσεις;</label>
+        <div id="nyQs" style="display:none;margin:2px 0 10px;">
+          <div style="font:600 13px/1.4 Inter,Arial,sans-serif;color:#8C6420 !important;-webkit-text-fill-color:#8C6420 !important;margin:0 0 8px;">Ερωτήσεις για τη νέα χρονιά</div>
+          <span class="nyq" role="button" tabindex="0" style="display:inline-block;margin:0 6px 8px 0;padding:8px 12px;border:1px solid #B08A3E;border-radius:18px;background:rgba(217,178,92,.10);color:#1c2230 !important;-webkit-text-fill-color:#1c2230 !important;font:500 13.5px/1.35 Inter,Arial,sans-serif;cursor:pointer;text-align:left">Θα είναι το 2027 η καλύτερή μου χρονιά;</span><span class="nyq" role="button" tabindex="0" style="display:inline-block;margin:0 6px 8px 0;padding:8px 12px;border:1px solid #B08A3E;border-radius:18px;background:rgba(217,178,92,.10);color:#1c2230 !important;-webkit-text-fill-color:#1c2230 !important;font:500 13.5px/1.35 Inter,Arial,sans-serif;cursor:pointer;text-align:left">Θα είναι το 2027 η καλύτερη χρονιά για τα αισθηματικά μου;</span><span class="nyq" role="button" tabindex="0" style="display:inline-block;margin:0 6px 8px 0;padding:8px 12px;border:1px solid #B08A3E;border-radius:18px;background:rgba(217,178,92,.10);color:#1c2230 !important;-webkit-text-fill-color:#1c2230 !important;font:500 13.5px/1.35 Inter,Arial,sans-serif;cursor:pointer;text-align:left">Θα βελτιωθούν τα οικονομικά μου το 2027;</span><span class="nyq" role="button" tabindex="0" style="display:inline-block;margin:0 6px 8px 0;padding:8px 12px;border:1px solid #B08A3E;border-radius:18px;background:rgba(217,178,92,.10);color:#1c2230 !important;-webkit-text-fill-color:#1c2230 !important;font:500 13.5px/1.35 Inter,Arial,sans-serif;cursor:pointer;text-align:left">Ποιοι μήνες του 2027 είναι οι πιο τυχεροί για μένα;</span>
+        </div>
+        <script>
+        // Ερωτήσεις για τη νέα χρονιά: φαίνονται ως τις 6 Ιανουαρίου. Με ένα πάτημα γράφονται στο κουτί και αλλάζουν ελεύθερα.
+        (function () {
+          try {
+            var d = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+            if (d > "2027-01-06") return;
+            var box = document.getElementById("nyQs"); box.style.display = "block";
+            box.querySelectorAll(".nyq").forEach(function (c) {
+              var put = function () {
+                var t = document.getElementById("question"); if (!t) return;
+                t.value = c.textContent; t.dispatchEvent(new Event("input", { bubbles: true })); t.focus();
+                try { if (window.manteioEvent) manteioEvent("erotisi-neas-xronias:" + (Array.prototype.indexOf.call(box.querySelectorAll(".nyq"), c) + 1)); } catch (e) {}
+              };
+              c.addEventListener("click", put);
+              c.addEventListener("keydown", function (e) { if (e.key === "Enter") put(); });
+            });
+          } catch (e) {}
+        })();
+        </script>
         <textarea id="question" placeholder="π.χ. Θα βρει δουλειά ο γιος μου φέτος; Να μετακομίσω; Τι μου φέρνει ο χειμώνας;"></textarea>
         <div class="time-note">Γράψε με δικά σου λόγια αυτό που σε απασχολεί. Όσο πιο συγκεκριμένα, τόσο πιο καθαρή η απάντηση.</div>
       </div>
